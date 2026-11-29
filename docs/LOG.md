@@ -1,0 +1,55 @@
+# Log
+
+Every step, newest at the bottom. Format:
+
+```
+## YYYY-MM-DD · short title
+- Did: what changed (files)
+- Why: the reason or the request
+- Checked: tests / typecheck / lint / build / what you looked at
+- Next: what's open, or "nothing"
+```
+
+## 2026-11-29 · Idea and research
+- Did: scoped a local "control desk" for coding-agent sessions. Searched GitHub for prior art.
+- Why: the owner runs several agent sessions (terminal + desktop app) and loses track of them.
+- Checked: launchers/GUIs are crowded (vibe-kanban ~29k★, opcode ~22k★, claudecodeui ~15k★,
+  claude-squad ~9k★); file-conflict warnings, stuck detection and history-based skill/tool suggestions
+  had nothing above ~20★. Decided to lead with those and observe existing sessions.
+- Next: prototype.
+
+## 2026-11-29 · v0 radar
+- Did: Electron + React + TS scaffold (electron-vite). `src/main/radar.ts` (lights, stuck, collisions),
+  `sources.ts` (reads `~/.claude/sessions` + transcript tails), a card grid UI, a menu-bar tray.
+- Why: prove the data is there. It is: session files carry `status` busy/idle and a `name`.
+- Checked: 8 tests; launched against 6 real sessions (2 terminal, 4 desktop).
+- Next: real design, more screens.
+
+## 2026-11-29 · Name, contract, parallel build
+- Did: named it Pointsman ("signalbox" was already an agent tool on GitHub). Wrote `src/shared/api.ts`
+  as the backend/UI contract. A backend agent built `history.ts`, `toolbox*.ts`, `github.ts`, `pty.ts`,
+  `ipc.ts`, `demo.ts`; the UI was designed in parallel. A third agent made the logo, README, LICENSE
+  and the GitHub repo.
+- Why: owner asked for design + backend at the same time, and the repo started early.
+- Checked: backend smoke test against real data: 237 skills, 2 plugins, 6 MCP, 5 missing tools,
+  journey in 44 ms, PTY echo. node-pty's `spawn-helper` needed `chmod +x` (now in postinstall).
+- Next: finish UI.
+
+## 2026-11-29 · v0.1 screens (commit 08bc4ad)
+- Did: Desk, Board, Journey, Today, Toolbox, Console. Design system in `src/renderer/src/styles/`.
+  Fixed desk objects that were inline spans (zero size), moved the mug and lamp, set conflict notes to
+  session names. Demo screenshots in `assets/`.
+- Why: owner's brief: MechForAll-style hardware look + engineering drawings, a desk with Mac, monitor,
+  keyboard, mouse, office whiteboard and personal board; run commands; show plugins.
+- Checked: 28 tests, typecheck 0 errors, lint clean, build ok; Playwright screenshots of every screen in
+  demo and real mode, shell command run in the console. README/description/commits checked for the
+  vendor name: none.
+- Next: see HANDOFF "Next steps".
+
+## 2026-11-29 · Handoff docs and log rule
+- Did: `AGENTS.md` (how to work here), `docs/HANDOFF.md` (current state), this log, and
+  `.githooks/pre-commit` that blocks code commits without a LOG entry; `npm install` enables it
+  (`prepare` script sets `core.hooksPath`).
+- Why: owner wants every step saved so any other agent can pick up the work.
+- Checked: hook rejects a code-only commit and accepts one with a LOG entry.
+- Next: nothing.

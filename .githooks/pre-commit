@@ -1,0 +1,11 @@
+#!/bin/sh
+# Every step leaves a trace: a commit that changes code must also add a docs/LOG.md entry.
+# See AGENTS.md. Bypass once (pure typo fixes only): git commit --no-verify
+staged=$(git diff --cached --name-only)
+code=$(printf '%s\n' "$staged" | grep -E '^(src/|package\.json$|electron)' || true)
+log=$(printf '%s\n' "$staged" | grep -x 'docs/LOG.md' || true)
+if [ -n "$code" ] && [ -z "$log" ]; then
+  echo "pointsman: code changed but docs/LOG.md didn't."
+  echo "  Add an entry (Did / Why / Checked / Next) and update docs/HANDOFF.md if the state changed."
+  exit 1
+fi
