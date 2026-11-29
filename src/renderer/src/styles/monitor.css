@@ -1,0 +1,58 @@
+/* Monitor: a wall of live agent tiles. Colour only where the agent needs you (lamp, state word, errors, hot ring). */
+
+.mon { padding: 20px 24px 32px; }
+
+.mon-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 18px; }
+.mon-filter { margin-left: auto; display: flex; gap: 2px; align-self: center; }
+
+.mon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+
+.mon-tile {
+  display: grid; gap: 10px; min-width: 0; padding: 14px;
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-1);
+}
+.mon-tile.hot { box-shadow: 0 0 0 1.5px var(--signal), var(--shadow-2); }
+
+/* header: lamp, name, project · model, time, Go */
+.mon-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mon-head .lamp { flex: none; margin: 0 3px; }
+.mon-name { flex: 0 1 auto; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-sub { flex: 1 1 0; min-width: 0; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-ago { flex: none; font-size: 12px; color: var(--muted); }
+.mon-head .btn { flex: none; }
+
+.mon-state { min-width: 0; font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-state b { font-weight: 600; color: var(--ink); }
+.mon-tile.hot .mon-state b { color: var(--signal); }
+.mon-tile.idle .mon-state b, .mon-tile.idle .mon-name { color: var(--muted); }
+
+/* the screen */
+.mon-feed {
+  height: 220px; overflow-y: auto; padding: 8px 10px;
+  background: #fbfaf8; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  box-shadow: inset 0 1px 2px rgba(28, 27, 25, 0.05);
+  font-size: 12px; line-height: 1.5;
+}
+.mon-feed::-webkit-scrollbar-thumb { border-color: #fbfaf8; }
+.mon-tile.idle .mon-feed { opacity: 0.75; }
+.mon-line { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; align-items: start; padding: 2px 0; }
+.mon-line svg { margin-top: 1px; color: var(--muted); }
+.mon-text { min-width: 0; overflow-wrap: anywhere; }
+.mon-line.you .mon-text { color: var(--ink); font-weight: 550; }
+.mon-line.tool .mon-text { color: var(--ink-2); }
+.mon-line.error .mon-text, .mon-line.error svg { color: var(--signal); }
+.mon-line.said .mon-text {
+  color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.mon-new { animation: mon-in 300ms ease-out; }
+@keyframes mon-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mon-new { animation: none; } }
+
+/* orders */
+.mon-order { display: grid; gap: 6px; }
+.mon-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.mon-chip { height: 24px; padding: 0 8px; font-size: 12px; }
+.mon-sent { margin-left: auto; font-size: 12px; color: var(--muted); }
+.mon-send { display: flex; gap: 8px; }
+.mon-send .input { flex: 1; }

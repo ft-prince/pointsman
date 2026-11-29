@@ -89,7 +89,7 @@ async function readTail(path: string): Promise<string[]> {
 const cache = new Map<string, { mtimeMs: number; lines: string[] }>()
 
 async function summarize(s: RawSession, now: number): Promise<TranscriptSummary> {
-  const empty: TranscriptSummary = { editedFiles: [] }
+  const empty: TranscriptSummary = { editedFiles: [], recent: [] }
   const path = await findTranscript(s)
   if (!path) return empty
   try {

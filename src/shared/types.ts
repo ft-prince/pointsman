@@ -2,6 +2,16 @@
 
 export type Light = 'working' | 'waiting' | 'stuck' | 'idle'
 
+/** One step in an agent's live feed: your request, a tool call, an error, or what it said. */
+export type FeedKind = 'you' | 'tool' | 'error' | 'said'
+
+export interface FeedItem {
+  at?: number
+  kind: FeedKind
+  /** one line, already shortened; tool steps use the "Tool · detail" label form */
+  text: string
+}
+
 export interface SessionView {
   pid: number
   sessionId: string
@@ -24,6 +34,8 @@ export interface SessionView {
   stuckReason?: string
   /** model id from the newest reply, e.g. "claude-opus-5-5" */
   model?: string
+  /** the last steps, oldest first (at most 15) */
+  recent?: FeedItem[]
 }
 
 /** Two or more sessions edited the same file recently. */
@@ -179,6 +191,11 @@ export interface PtyInfo {
   /** the shell's process id; agents started in it are its children */
   pid: number
   kind: PtyKind
+}
+
+/** Where an order was typed: a dock tab, a Terminal tab or an iTerm session. */
+export interface SendResult {
+  via: 'dock' | 'terminal' | 'iterm'
 }
 
 /** Where Go landed: a dock tab (ptyId) when the agent runs inside Pointsman, else its own app. */

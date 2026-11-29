@@ -18,7 +18,8 @@ const api: PointsmanApi = {
     onSnapshot: (cb) => on<[RadarSnapshot]>('radar:snapshot', cb)
   },
   sessions: {
-    focus: (sessionId) => ipcRenderer.invoke('sessions:focus', sessionId)
+    focus: (sessionId) => ipcRenderer.invoke('sessions:focus', sessionId),
+    send: (sessionId, text) => ipcRenderer.invoke('sessions:send', sessionId, text)
   },
   discover: {
     trending: (topic, days) => ipcRenderer.invoke('discover:trending', topic, days),

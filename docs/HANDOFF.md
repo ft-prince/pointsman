@@ -18,6 +18,7 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 | Part | File | Data |
 |---|---|---|
 | Agents (home): live sessions grouped by project, needs-you first, Go, open a row in place; model shown per agent | `screens/Agents.tsx`, `format.ts` | snapshot, `journey.get(id)` |
+| Monitor (⌘2): a wall of live tiles, one per agent: its last 15 steps (you / tool / error / said), state, Go, quick orders and an order box | `screens/Monitor.tsx`, `monitor.ts`, `styles/monitor.css` | `SessionView.recent` (from `feedItems` in `radar.ts`), `sessions.send` |
 | Discover: "find something for a task" (ask the assistant / GitHub / Google) + GitHub trending by topic | `screens/Discover.tsx` | `discover.trending`, `discover.webSearch`, `toolbox.search/installCommand` |
 | Tools: installed skills, plugins, MCP, missing tools | `screens/Toolbox.tsx` | `toolbox.*` |
 | Dock: the assistant + terminal/agent tabs; left, right or bottom (drag the grip onto an edge, or the 3 layout buttons), resizable, hideable; remembered in localStorage | `components/Dock.tsx`, `components/Terminal.tsx`, `termRegistry.ts`, `useTerminals.ts`, `dockLayout.ts` | `pty.*` |
@@ -32,9 +33,13 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   by default (everyday coding); Opus 5.5 high for multi-file refactors, migrations, architecture, hard debugging;
   Fable 5.2 high for long, from-scratch or research work. "careful/thorough/production/critical" adds one effort
   level, capped at xhigh. Keyword rules, not a model call: cheap, offline, predictable.
+- **Orders** (`sessions.send` → `sendToSession` in `focus.ts`): typed into a dock tab (pty write), a Terminal tab
+  (`do script … in tab`, plus an empty one to submit) or an iTerm session (`write text`), found by tty. Refused unless
+  the agent is the foreground process of its terminal (`ps -o stat` has "+"), so text can't reach a shell prompt;
+  refused for the desktop app (no way to type into it). Text: control characters become spaces, max 2000 chars.
 - Menu bar: app icon + number of agents that need you. A macOS notification fires when an agent starts waiting or gets
   stuck (`alerts.ts`, not on the first tick, not while Pointsman is focused); clicking it opens the window.
-- Keys (App.tsx, capture phase so terminals don't swallow them): ⌘N new agent, ⌘1-3 views, ⌘J dock, ⌘T terminal.
+- Keys (App.tsx, capture phase so terminals don't swallow them): ⌘N new agent, ⌘1-4 views, ⌘J dock, ⌘T terminal.
 - Design: `styles/app.css` (rules in its header) + `styles/dialog.css`. Terminals use a light theme to match.
 
 ## Architecture
@@ -99,6 +104,9 @@ renderer (React)  ──window.pointsman──▶  preload  ──ipcRenderer─
 - Missing tools aren't filtered by frequency (one-off typos show up).
 - Skill usage counts only `Skill` tool calls and slash commands; plugins that work through hooks look unused.
 - No packaged release yet (`npm run build:mac` untested); Windows/Linux untested.
+
+- Orders: a tiny gap between the foreground check and the typing (if the agent quits in that moment the text
+  reaches the shell). Terminal/iTerm ask for Automation permission the first time.
 
 ## Next steps (suggested order)
 

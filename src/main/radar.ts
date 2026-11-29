@@ -1,7 +1,7 @@
 // Pure logic: turn raw session files + transcript lines into what the Radar shows.
 // No fs here, so it's all testable (radar.test.ts).
 
-import type { FileCollision, Light, SessionView, SharedFolder } from '../shared/types'
+import type { FeedItem, FileCollision, Light, SessionView, SharedFolder } from '../shared/types'
 
 /** Recent window for "edited recently", collisions and "waiting for you". */
 export const RECENT_MS = 10 * 60 * 1000
@@ -12,6 +12,9 @@ export const ERROR_STREAK = 3
 /** Edits to one file within the recent tool calls that count as going in circles. */
 export const SAME_FILE_EDITS = 5
 const RECENT_TOOL_CALLS = 20
+/** Steps kept for the Monitor feed, and how long one line may be. */
+export const FEED_LENGTH = 15
+const FEED_TEXT_MAX = 200
 
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
 
@@ -35,6 +38,7 @@ export interface TranscriptSummary {
   editedFiles: string[]
   stuckReason?: string
   model?: string
+  recent?: FeedItem[]
 }
 
 interface ToolCall {
@@ -65,6 +69,48 @@ function toolLabel(call: ToolCall): string {
   return typeof cmd === 'string' ? `${name} · ${cmd.split('\n')[0].slice(0, 60)}` : name
 }
 
+/** First non-empty line, shortened. */
+const oneLine = (text: string): string => {
+  const line =
+    text
+      .split('\n')
+      .find((l) => l.trim())
+      ?.trim() ?? ''
+  return line.length > FEED_TEXT_MAX ? `${line.slice(0, FEED_TEXT_MAX - 1)}…` : line
+}
+
+const textOf = (content: unknown): string =>
+  typeof content === 'string'
+    ? content
+    : Array.isArray(content)
+      ? content
+          .map(asRecord)
+          .map((b) => (typeof b.text === 'string' ? b.text : ''))
+          .join('\n')
+      : ''
+
+/** Feed lines from one transcript entry. Plumbing (meta lines, command wrappers, reminders) is skipped. */
+export function feedItems(entry: Record<string, unknown>, at?: number): FeedItem[] {
+  if (entry.isMeta === true || entry.isSidechain === true) return []
+  const content = asRecord(entry.message).content
+  const item = (kind: FeedItem['kind'], text: string): FeedItem[] => {
+    const line = oneLine(text)
+    return line && !line.startsWith('<') ? [{ at, kind, text: line }] : []
+  }
+  if (entry.type === 'user' && typeof content === 'string') return item('you', content)
+  if (!Array.isArray(content)) return []
+  return content.map(asRecord).flatMap((b): FeedItem[] => {
+    if (entry.type === 'user' && b.type === 'text' && typeof b.text === 'string')
+      return item('you', b.text)
+    if (b.type === 'tool_result' && b.is_error === true) return item('error', textOf(b.content))
+    if (b.type === 'tool_use' && typeof b.name === 'string')
+      return item('tool', toolLabel({ name: b.name, input: asRecord(b.input), at: 0 }))
+    if (entry.type === 'assistant' && b.type === 'text' && typeof b.text === 'string')
+      return item('said', b.text)
+    return []
+  })
+}
+
 /** Parse JSONL lines (tail of a transcript). Unknown or broken lines are skipped. */
 export function summarizeTranscript(lines: string[], now: number): TranscriptSummary {
   const calls: ToolCall[] = []
@@ -72,6 +118,7 @@ export function summarizeTranscript(lines: string[], now: number): TranscriptSum
   let branch: string | undefined
   let lastActivityAt: number | undefined
   let model: string | undefined
+  const recent: FeedItem[] = []
 
   for (const line of lines) {
     let entry: Record<string, unknown>
@@ -85,6 +132,7 @@ export function summarizeTranscript(lines: string[], now: number): TranscriptSum
     if (!Number.isNaN(at)) lastActivityAt = at
     if (typeof entry.gitBranch === 'string' && entry.gitBranch) branch = entry.gitBranch
 
+    recent.push(...feedItems(entry, Number.isNaN(at) ? undefined : at))
     const message = asRecord(entry.message)
     if (
       entry.type === 'assistant' &&
@@ -127,7 +175,8 @@ export function summarizeTranscript(lines: string[], now: number): TranscriptSum
     lastActivityAt,
     editedFiles,
     stuckReason: stuckReason(calls, errors),
-    model
+    model,
+    recent: recent.slice(-FEED_LENGTH)
   }
 }
 
@@ -178,7 +227,8 @@ export function toView(raw: RawSession, summary: TranscriptSummary, now: number)
     lastActivityAt: summary.lastActivityAt ?? raw.statusUpdatedAt ?? raw.updatedAt,
     editedFiles: summary.editedFiles,
     stuckReason: summary.stuckReason,
-    model: summary.model
+    model: summary.model,
+    recent: summary.recent
   }
 }
 

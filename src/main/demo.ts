@@ -2,7 +2,14 @@
 // machine; times are relative to "now" so the screens always look live.
 
 import { findCollisions, findSharedFolders } from './radar'
-import type { AgentPlan, Inventory, Journey, RadarSnapshot, SessionView } from '../shared/types'
+import type {
+  AgentPlan,
+  FeedItem,
+  Inventory,
+  Journey,
+  RadarSnapshot,
+  SessionView
+} from '../shared/types'
 
 export const isDemo = process.env.POINTSMAN_DEMO === '1'
 
@@ -116,8 +123,67 @@ function sessions(now: number): SessionView[] {
   ]
 }
 
+/** Made-up live feeds for the Monitor wall: [minutes ago, kind, text], oldest first. */
+const FEEDS: Record<string, [number, FeedItem['kind'], string][]> = {
+  [ID.orders]: [
+    [6, 'you', 'Update the API docs and open a draft PR.'],
+    [5.5, 'said', 'I will document ?cursor and the deprecation of ?page first.'],
+    [5, 'tool', 'Read · orders.md'],
+    [4, 'tool', 'Edit · orders.md'],
+    [2, 'tool', 'Bash · git checkout -b feat/orders-cursor'],
+    [1, 'tool', 'Read · orders.ts'],
+    [0.2, 'tool', 'Edit · orders.ts']
+  ],
+  [ID.refunds]: [
+    [9, 'you', 'Refunds sometimes retry twice. Make the retries idempotent.'],
+    [8, 'tool', 'Read · refund.ts'],
+    [7, 'tool', 'Edit · refund.ts'],
+    [5, 'tool', 'Bash · npm test -- refunds'],
+    [4.8, 'error', 'expected 1 refund row, got 2 (duplicate created_at)'],
+    [3, 'tool', 'Edit · queries.ts'],
+    [2, 'tool', 'Bash · npm test -- refunds'],
+    [1.8, 'error', 'expected 1 refund row, got 2 (duplicate created_at)'],
+    [0.6, 'tool', 'Bash · npm test -- refunds'],
+    [0.5, 'error', 'expected 1 refund row, got 2 (duplicate created_at)']
+  ],
+  [ID.hero]: [
+    [12, 'you', 'Build the new hero with the product shot and the headline we picked.'],
+    [10, 'tool', 'Read · Hero.tsx'],
+    [8, 'tool', 'Write · Hero.tsx'],
+    [6, 'tool', 'Bash · npm run build'],
+    [
+      4,
+      'said',
+      'The hero is in. Should it use the dark or the light product shot? Both are in /public.'
+    ]
+  ],
+  [ID.copy]: [
+    [3, 'you', 'Tighten the pricing page copy. Keep every plan under 40 words.'],
+    [2, 'said', 'Reading the current copy and the plan limits first.'],
+    [0.1, 'tool', 'Read · pricing.md']
+  ],
+  [ID.watering]: [
+    [20, 'you', 'Add a daily watering reminder per plant.'],
+    [17, 'tool', 'Edit · schedule.dart'],
+    [14, 'tool', 'Bash · flutter test'],
+    [
+      12,
+      'said',
+      'Reminders work and tests pass. Ship them on by default, or off until a plant is set up?'
+    ]
+  ],
+  [ID.sync]: [
+    [100, 'you', 'Spike: can we queue edits offline and sync later?'],
+    [97, 'tool', 'Edit · queue.dart'],
+    [95, 'said', 'A queue in local storage works for edits. Deletes need a tombstone; parked here.']
+  ]
+}
+
+const feedFor = (id: string, now: number): FeedItem[] =>
+  (FEEDS[id] ?? []).map(([ago, kind, text]) => ({ at: now - ago * MIN, kind, text }))
+
 export function demoSnapshot(now = Date.now()): RadarSnapshot {
-  const list = sessions(now)
+  const list = sessions(now).map((s) => ({ ...s, recent: feedFor(s.sessionId, now) }))
   return {
     at: now,
     sessions: list,

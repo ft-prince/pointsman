@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  feedItems,
   findCollisions,
   findSharedFolders,
   lightFor,
@@ -116,5 +117,37 @@ describe('tool labels', () => {
     const s = summarizeTranscript([toolUse('mcp__ccd_turn__wrap_up', {})], NOW)
 
     expect(s.lastTool).toBe('ccd_turn · wrap_up')
+  })
+})
+
+describe('feedItems', () => {
+  it('turns a transcript entry into feed lines and skips plumbing', () => {
+    // Arrange
+    const assistant = {
+      type: 'assistant',
+      message: {
+        content: [
+          { type: 'text', text: 'Looking at the tests.\nMore detail here.' },
+          { type: 'tool_use', name: 'Bash', input: { command: 'npm test' } },
+          { type: 'thinking', thinking: 'hidden' }
+        ]
+      }
+    }
+    const failed = {
+      type: 'user',
+      message: { content: [{ type: 'tool_result', is_error: true, content: 'Error: 2 failed' }] }
+    }
+
+    // Act + Assert
+    expect(feedItems(assistant, 5)).toEqual([
+      { at: 5, kind: 'said', text: 'Looking at the tests.' },
+      { at: 5, kind: 'tool', text: 'Bash · npm test' }
+    ])
+    expect(feedItems(failed)).toEqual([{ at: undefined, kind: 'error', text: 'Error: 2 failed' }])
+    expect(feedItems({ type: 'user', message: { content: 'Fix the refund retries' } })).toEqual([
+      { at: undefined, kind: 'you', text: 'Fix the refund retries' }
+    ])
+    expect(feedItems({ type: 'user', isMeta: true, message: { content: 'plumbing' } })).toEqual([])
+    expect(feedItems({ type: 'user', message: { content: '<command-name>/clear' } })).toEqual([])
   })
 })

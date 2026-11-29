@@ -4,6 +4,7 @@
 import type {
   AgentPlan,
   FocusResult,
+  SendResult,
   TrendingTopic,
   Inventory,
   Journey,
@@ -22,6 +23,11 @@ export interface PointsmanApi {
   sessions: {
     /** bring a live session forward: its dock tab (returned), its Terminal/iTerm tab, or its app; macOS */
     focus(sessionId: string): Promise<FocusResult>
+    /**
+     * type `text` into the agent and press Enter: dock tabs, Terminal and iTerm only, and only while the agent is
+     * the foreground program there (so it can never land at a shell prompt). Rejects with a plain reason otherwise.
+     */
+    send(sessionId: string, text: string): Promise<SendResult>
   }
   discover: {
     /** repos created in the last `days` days on a topic, most stars first, via `gh`; rejects when gh fails */

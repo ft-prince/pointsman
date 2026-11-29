@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appBundleOf, ttyOf } from './focus'
+import { appBundleOf, isForeground, ttyOf } from './focus'
 
 describe('appBundleOf', () => {
   it('finds the terminal app above a shell', () => {
@@ -33,5 +33,14 @@ describe('ttyOf', () => {
   it('rejects no-terminal and junk', () => {
     expect(ttyOf('??')).toBeUndefined()
     expect(ttyOf('ttys1; rm')).toBeUndefined()
+  })
+})
+
+describe('isForeground', () => {
+  it('trusts only processes in the terminal foreground group', () => {
+    expect(isForeground('S+')).toBe(true)
+    expect(isForeground('Ss')).toBe(false)
+    expect(isForeground('T')).toBe(false)
+    expect(isForeground('')).toBe(false)
   })
 })

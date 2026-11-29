@@ -4,7 +4,7 @@
 import { statSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { demoInventory, demoJourney, demoPlans, isDemo } from './demo'
-import { focusSession } from './focus'
+import { focusSession, sendToSession } from './focus'
 import { installCommand, MAX_QUERY_LENGTH, search, trending } from './github'
 import { getJourney, getPlans } from './history'
 import { createPty, killPty, listPtys, ptyForPids, resizePty, writePty, type Send } from './pty'
@@ -27,6 +27,7 @@ const MAX_TASK_LENGTH = 8 * 1024
 const MAX_TITLE_LENGTH = 200
 const MAX_TERMINAL_SIZE = 10_000
 const MAX_TRENDING_DAYS = 90
+const MAX_ORDER_LENGTH = 2000
 const GOOGLE_SEARCH = 'https://www.google.com/search?q='
 const SEARCH_KINDS: readonly SearchKind[] = ['skill', 'plugin', 'mcp']
 
@@ -219,6 +220,18 @@ function registerSessions(getSnapshot: () => RadarSnapshot | null): void {
       const session = getSnapshot()?.sessions.find((s) => s.sessionId === sessionId)
       if (!session) return fail('session (not running)')
       return focusSession(session.pid, ptyForPids)
+    })
+  )
+  ipcMain.handle(
+    'sessions:send',
+    logged('sessions.send', async (id: unknown, t: unknown) => {
+      const sessionId = str(id, 'session id', MAX_ID_LENGTH, 1)
+      const text = oneLine(str(t, 'order', MAX_ORDER_LENGTH, 1))?.trim()
+      if (!text) return fail('order (empty)')
+      if (isDemo) return { via: 'dock' as const }
+      const session = getSnapshot()?.sessions.find((s) => s.sessionId === sessionId)
+      if (!session) return fail('session (not running)')
+      return sendToSession(session.pid, text, ptyForPids, writePty)
     })
   )
 }

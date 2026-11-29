@@ -136,3 +136,17 @@ Every step, newest at the bottom. Format:
 - Checked: tests, typecheck, lint; demo build: keys sent to the focused terminal switched views, toggled the dock and
   opened the dialog.
 - Next: nothing.
+
+## 2026-11-29 · Monitor: watch every agent live and give it orders
+- Did: contract `FeedItem`, `SessionView.recent`, `SendResult`, `sessions.send`. `radar.ts feedItems()` (+ test):
+  last 15 steps per session from the transcript tail (skips meta lines, command wrappers, thinking).
+  `focus.ts sendToSession()` (+ `isForeground` test): types into a dock tab, Terminal tab or iTerm session by tty,
+  only if the agent is the foreground process; `ipc.ts` validates the order (≤ 2000 chars, control chars → spaces).
+  `screens/Monitor.tsx` + `monitor.ts` (+ tests) + `styles/monitor.css` (a helper agent): tile wall, needs-you first
+  with a signal outline, live feed with fade-in, quick orders, order box; desktop tiles point to Go. View at ⌘2.
+  Demo feeds in `demo.ts`.
+- Why: owner: "monitoring my agents like CCTV and giving orders to them".
+- Checked: 84 tests, typecheck, lint, build; demo build at 1600×1000: wall renders, an order shows "Sent". Real
+  process check: the Terminal agent is `S+` (foreground), desktop agents have no tty. Not tried: a real order into
+  Terminal (needs the owner's Automation permission). The drive disconnected mid-step; App.tsx wiring was redone.
+- Next: owner sends a real order to a Terminal agent and to a dock agent.

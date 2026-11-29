@@ -8,14 +8,16 @@ import { NewAgentDialog } from './components/NewAgentDialog'
 import { needsYou } from './format'
 import { Agents } from './screens/Agents'
 import { Discover } from './screens/Discover'
+import { Monitor } from './screens/Monitor'
 import { Toolbox } from './screens/Toolbox'
 import { useTerminals } from './useTerminals'
 
 const TOAST_MS = 4000
 const api = window.pointsman
-type View = 'agents' | 'discover' | 'tools'
+type View = 'agents' | 'monitor' | 'discover' | 'tools'
 const VIEWS: { id: View; label: string }[] = [
   { id: 'agents', label: 'Agents' },
+  { id: 'monitor', label: 'Monitor' },
   { id: 'discover', label: 'Discover' },
   { id: 'tools', label: 'Tools' }
 ]
@@ -75,7 +77,7 @@ export default function App(): React.JSX.Element {
 
   useEffect(() => api.radar.onSnapshot(setSnap), [])
 
-  // ⌘N new agent · ⌘1-3 views · ⌘J dock · ⌘T new terminal. Capture phase, so a focused terminal doesn't eat them.
+  // ⌘N new agent · ⌘1-4 views · ⌘J dock · ⌘T new terminal. Capture phase, so a focused terminal doesn't eat them.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
   useEffect(() => {
     keys.current = (e) => {
@@ -185,6 +187,7 @@ export default function App(): React.JSX.Element {
               <Agents snap={snap} go={go} newAgent={(cwd) => setDialog({ folder: cwd })} />
             </div>
           )}
+          {view === 'monitor' && <Monitor snap={snap} go={go} onError={showToast} />}
           {view === 'discover' && <Discover onAskAssistant={ask} />}
           {view === 'tools' && <Toolbox inventory={inventory} rescan={rescan} />}
         </main>
