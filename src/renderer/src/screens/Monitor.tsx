@@ -17,6 +17,8 @@ interface Props {
   go: (s: SessionView) => void
   /** shows a toast */
   onError: (message: string) => void
+  /** the List / Wall switch, shown top right */
+  switcher: React.ReactNode
 }
 
 const MAX_ORDER = 2000
@@ -25,7 +27,7 @@ const SENT_MS = 2000
 const STICK_PX = 24
 const QUICK_ORDERS = ['Continue', 'Run the tests', "Explain what you're doing"] as const
 
-export function Monitor({ snap, go, onError }: Props): React.JSX.Element {
+export function Monitor({ snap, go, onError, switcher }: Props): React.JSX.Element {
   const [filter, setFilter] = useState<MonitorFilter>('all')
   if (!snap)
     return (
@@ -46,11 +48,12 @@ export function Monitor({ snap, go, onError }: Props): React.JSX.Element {
   return (
     <div className="mon">
       <header className="mon-top">
-        <h1 className="page-title">Monitor</h1>
-        <p className="note">Every agent, live. Type an order to send it straight to that agent.</p>
+        <h1 className="page-title">Agents</h1>
+        <p className="note">Live. Type an order to send it straight to that agent.</p>
         <span className="mon-filter">
           <FilterButton label="All" value="all" filter={filter} setFilter={setFilter} />
           <FilterButton label="Needs you" value="needs-you" filter={filter} setFilter={setFilter} />
+          {switcher}
         </span>
       </header>
       {shown.length === 0 ? (

@@ -160,3 +160,11 @@ Every step, newest at the bottom. Format:
   "hello from pointsman" via `sendToSession`; in raw mode the tab got `hello from pointsman^M^M` (text + Enter, then a
   harmless second Enter), which is what an agent's prompt needs to submit. Windows closed afterwards.
 - Next: owner retries an order and Go on a real Terminal agent.
+
+## 2026-11-29 · One Agents view: List or Wall
+- Did: removed the separate Monitor tab; Agents has a List / Wall switch (`components/LayoutSwitch.tsx`, remembered
+  as `pointsman.agentsLayout`). List gets a title row; the wall's header says "Agents" with All / Needs you + the
+  switch. Views back to Agents · Discover · Tools (⌘1-3). New list/wall/check icons.
+- Why: owner asked to rethink the UI; the same agents in two tabs repeated the "confusing" problem.
+- Checked: tests, typecheck, lint; demo build screenshots of both layouts with the dock open.
+- Next: order delivery status.

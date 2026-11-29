@@ -3,6 +3,7 @@ import type { AgentStart, Inventory, RadarSnapshot, SessionView } from '../../sh
 import { DropZones, Dock, Splitter } from './components/Dock'
 import { useDockLayout } from './dockLayout'
 import { Icon } from './components/Icon'
+import { LayoutSwitch, type AgentsLayout } from './components/LayoutSwitch'
 import { Logo } from './components/Logo'
 import { NewAgentDialog } from './components/NewAgentDialog'
 import { needsYou } from './format'
@@ -13,11 +14,11 @@ import { Toolbox } from './screens/Toolbox'
 import { useTerminals } from './useTerminals'
 
 const TOAST_MS = 4000
+const LAYOUT_KEY = 'pointsman.agentsLayout'
 const api = window.pointsman
-type View = 'agents' | 'monitor' | 'discover' | 'tools'
+type View = 'agents' | 'discover' | 'tools'
 const VIEWS: { id: View; label: string }[] = [
   { id: 'agents', label: 'Agents' },
-  { id: 'monitor', label: 'Monitor' },
   { id: 'discover', label: 'Discover' },
   { id: 'tools', label: 'Tools' }
 ]
@@ -68,6 +69,14 @@ function Summary({ sessions }: { sessions: SessionView[] }): React.JSX.Element |
 export default function App(): React.JSX.Element {
   const [snap, setSnap] = useState<RadarSnapshot | null>(null)
   const [view, setView] = useState<View>('agents')
+  const [agentsLayout, setAgentsLayout] = useState<AgentsLayout>(() =>
+    localStorage.getItem(LAYOUT_KEY) === 'wall' ? 'wall' : 'list'
+  )
+  const chooseLayout = (l: AgentsLayout): void => {
+    localStorage.setItem(LAYOUT_KEY, l)
+    setAgentsLayout(l)
+  }
+  const switcher = <LayoutSwitch value={agentsLayout} onChange={chooseLayout} />
   const [inventory, rescan] = useInventory()
   const [toast, showToast] = useToast()
   const [layout, updateLayout] = useDockLayout()
@@ -77,7 +86,7 @@ export default function App(): React.JSX.Element {
 
   useEffect(() => api.radar.onSnapshot(setSnap), [])
 
-  // ⌘N new agent · ⌘1-4 views · ⌘J dock · ⌘T new terminal. Capture phase, so a focused terminal doesn't eat them.
+  // ⌘N new agent · ⌘1-3 views · ⌘J dock · ⌘T new terminal. Capture phase, so a focused terminal doesn't eat them.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
   useEffect(() => {
     keys.current = (e) => {
@@ -182,12 +191,19 @@ export default function App(): React.JSX.Element {
         style={{ '--dock-size': `${layout.size}px` } as React.CSSProperties}
       >
         <main className="page">
-          {view === 'agents' && (
+          {view === 'agents' && agentsLayout === 'list' && (
             <div className="page-inner">
+              <div className="view-top">
+                <h1 className="page-title">Agents</h1>
+                <p className="note">Grouped by project. Go takes you to each one.</p>
+                <span className="end">{switcher}</span>
+              </div>
               <Agents snap={snap} go={go} newAgent={(cwd) => setDialog({ folder: cwd })} />
             </div>
           )}
-          {view === 'monitor' && <Monitor snap={snap} go={go} onError={showToast} />}
+          {view === 'agents' && agentsLayout === 'wall' && (
+            <Monitor snap={snap} go={go} onError={showToast} switcher={switcher} />
+          )}
           {view === 'discover' && <Discover onAskAssistant={ask} />}
           {view === 'tools' && <Toolbox inventory={inventory} rescan={rescan} />}
         </main>

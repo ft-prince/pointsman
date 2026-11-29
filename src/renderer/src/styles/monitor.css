@@ -3,7 +3,8 @@
 .mon { padding: 20px 24px 32px; }
 
 .mon-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 18px; }
-.mon-filter { margin-left: auto; display: flex; gap: 2px; align-self: center; }
+.mon-filter { margin-left: auto; display: flex; align-items: center; gap: 2px; align-self: center; }
+.mon-filter .layout-switch { margin-left: 10px; }
 
 .mon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
 
