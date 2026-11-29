@@ -35,18 +35,19 @@ export const ttyOf = (raw: string): string | undefined => {
   return /^ttys\d+$/.test(t) ? `/dev/${t}` : undefined
 }
 
-async function ps(field: string, pid: number): Promise<string> {
-  const { stdout } = await run('ps', ['-o', `${field}=`, '-p', String(pid)])
+/** `ps` with every column's header blanked (one `-o name=` per field; `-o a,b=` would still print a header). */
+async function ps(fields: string[], pid: number): Promise<string> {
+  const { stdout } = await run('ps', [...fields.flatMap((f) => ['-o', `${f}=`]), '-p', String(pid)])
   return stdout
 }
 
 /** `ps -o ppid=,comm=` from the process up to launchd, and every pid on the way. */
-async function ancestry(pid: number): Promise<{ lines: string[]; pids: number[] }> {
+export async function ancestry(pid: number): Promise<{ lines: string[]; pids: number[] }> {
   const lines: string[] = []
   const pids: number[] = []
   let p = pid
   for (let i = 0; i < MAX_ANCESTORS && p > 1; i++) {
-    const line = (await ps('ppid,comm', p).catch(() => '')).trim()
+    const line = (await ps(['ppid', 'comm'], p).catch(() => '')).trim()
     if (!line) break
     pids.push(p)
     lines.push(line)
@@ -110,7 +111,7 @@ export async function focusSession(
   const app = appBundleOf(lines)
   if (!app) throw new Error('Could not find the app this agent runs in.')
   const script = SELECT_TAB[app.split('/').pop() ?? '']
-  const tty = ttyOf(await ps('tty', pid).catch(() => ''))
+  const tty = ttyOf(await ps(['tty'], pid).catch(() => ''))
   // ponytail: other terminals (VS Code, Ghostty, Warp…) just come to the front; add their tab scripts when needed
   if (script && tty) await osascript(script, tty)
   else await run('open', ['-a', app])
@@ -163,12 +164,12 @@ export async function sendToSession(
   const ptyId = dockTabFor(pids)
   const appName = appBundleOf(lines)?.split('/').pop() ?? ''
   const script = TYPE_INTO[appName]
-  const tty = ttyOf(await ps('tty', pid).catch(() => ''))
+  const tty = ttyOf(await ps(['tty'], pid).catch(() => ''))
   if (!ptyId && (!script || !tty))
     throw new Error(
       'Orders can be typed into the dock, Terminal or iTerm only. Use Go to open this one.'
     )
-  if (!isForeground(await ps('stat', pid).catch(() => '')))
+  if (!isForeground(await ps(['stat'], pid).catch(() => '')))
     throw new Error(
       'It is not the program in front in its terminal right now, so nothing was typed.'
     )

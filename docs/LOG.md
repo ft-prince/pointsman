@@ -150,3 +150,13 @@ Every step, newest at the bottom. Format:
   process check: the Terminal agent is `S+` (foreground), desktop agents have no tty. Not tried: a real order into
   Terminal (needs the owner's Automation permission). The drive disconnected mid-step; App.tsx wiring was redone.
 - Next: owner sends a real order to a Terminal agent and to a dock agent.
+
+## 2026-11-29 · Fix: Go and orders didn't reach Terminal agents
+- Did: `focus.ts ps()` now passes one `-o field=` per column. `-o ppid,comm=` still printed a "PPID" header, so the
+  parent walk read the header as data: no app found, Go ran `open -a PPID`, orders were refused. New
+  `focus.process.test.ts` runs the real `ps` on the test process (fails if a header sneaks in).
+- Why: owner: "the order didn't reach my terminal agent". The dev log showed `open -a PPID`.
+- Checked: tests, typecheck, lint. End to end on this Mac: a throwaway Terminal tab running `cat` received
+  "hello from pointsman" via `sendToSession`; in raw mode the tab got `hello from pointsman^M^M` (text + Enter, then a
+  harmless second Enter), which is what an agent's prompt needs to submit. Windows closed afterwards.
+- Next: owner retries an order and Go on a real Terminal agent.
