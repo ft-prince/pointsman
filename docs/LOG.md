@@ -168,3 +168,11 @@ Every step, newest at the bottom. Format:
 - Why: owner asked to rethink the UI; the same agents in two tabs repeated the "confusing" problem.
 - Checked: tests, typecheck, lint; demo build screenshots of both layouts with the dock open.
 - Next: order delivery status.
+
+## 2026-11-29 · Order delivery status
+- Did: `screens/Monitor.tsx` OrderBar: Sending… → "Sent “…”. Waiting for it to show up in its history…" →
+  "Delivered: it got “…”" (when the order appears as a `you` line in the agent's feed), or after 20 s "hasn't shown
+  up yet… check with Go". `isDelivered()` in `monitor.ts` (+ 2 tests). Replaces the bare "Sent".
+- Why: owner's order didn't arrive and the UI couldn't tell them; now delivery is proven from the agent's own history.
+- Checked: tests, typecheck, lint; demo build: a quick order shows the waiting line (demo agents never receive it).
+- Next: owner sends a real order and sees "Delivered".

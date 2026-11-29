@@ -37,6 +37,8 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   (`do script … in tab`, plus an empty one to submit) or an iTerm session (`write text`), found by tty. Refused unless
   the agent is the foreground process of its terminal (`ps -o stat` has "+"), so text can't reach a shell prompt;
   refused for the desktop app (no way to type into it). Text: control characters become spaces, max 2000 chars.
+  Each tile tracks its last order: Sending → Sent, waiting → Delivered once it appears as your message in the agent's
+  history (`isDelivered` in `monitor.ts`), or "hasn't shown up yet" after 20 s (busy, or a prompt is waiting).
 - Menu bar: app icon + number of agents that need you. A macOS notification fires when an agent starts waiting or gets
   stuck (`alerts.ts`, not on the first tick, not while Pointsman is focused); clicking it opens the window.
 - Keys (App.tsx, capture phase so terminals don't swallow them): ⌘N new agent, ⌘1-3 views, ⌘J dock, ⌘T terminal.

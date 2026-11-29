@@ -54,6 +54,8 @@
 .mon-order { display: grid; gap: 6px; }
 .mon-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .mon-chip { height: 24px; padding: 0 8px; font-size: 12px; }
-.mon-sent { margin-left: auto; font-size: 12px; color: var(--muted); }
+.mon-delivery { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: var(--muted); }
+.mon-delivery.delivered { color: var(--ink); }
+.mon-delivery.unseen svg { color: var(--signal); }
 .mon-send { display: flex; gap: 8px; }
 .mon-send .input { flex: 1; }

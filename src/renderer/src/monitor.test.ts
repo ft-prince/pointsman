@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionView } from '../../shared/types'
-import { feedKeys, feedLineText, filterSessions, plainError, sortForMonitor } from './monitor'
+import {
+  feedKeys,
+  feedLineText,
+  filterSessions,
+  isDelivered,
+  plainError,
+  sortForMonitor
+} from './monitor'
 
 const s = (over: Partial<SessionView>): SessionView => ({
   pid: 1,
@@ -106,5 +113,21 @@ describe('plainError', () => {
 
   it('handles values that are not errors', () => {
     expect(plainError('offline')).toBe('offline')
+  })
+})
+
+describe('isDelivered', () => {
+  const sentAt = 1_000_000
+  it('is true once the order appears as your message after it was sent', () => {
+    const items = [{ at: sentAt + 2000, kind: 'you' as const, text: 'Run   the tests please' }]
+    expect(isDelivered('run the tests please', sentAt, items)).toBe(true)
+  })
+
+  it('ignores the same words from earlier, or said by the agent', () => {
+    const items = [
+      { at: sentAt - 60_000, kind: 'you' as const, text: 'Continue' },
+      { at: sentAt + 1000, kind: 'said' as const, text: 'Continue' }
+    ]
+    expect(isDelivered('Continue', sentAt, items)).toBe(false)
   })
 })

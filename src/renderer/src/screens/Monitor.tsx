@@ -3,6 +3,7 @@ import type { FeedItem, FeedKind, RadarSnapshot, SessionView } from '../../../sh
 import { Icon, type IconName } from '../components/Icon'
 import { describeState, modelLabel, needsYou, timeAgo } from '../format'
 import {
+  isDelivered,
   feedKeys,
   feedLineText,
   filterSessions,
@@ -22,7 +23,10 @@ interface Props {
 }
 
 const MAX_ORDER = 2000
-const SENT_MS = 2000
+/** How long "Delivered" stays, and how long to wait for an order to show up before saying it hasn't. */
+const DELIVERED_MS = 4000
+const UNSEEN_MS = 20_000
+const clock = (): number => Date.now()
 /** px from the bottom that still counts as "following the feed" */
 const STICK_PX = 24
 const QUICK_ORDERS = ['Continue', 'Run the tests', "Explain what you're doing"] as const
@@ -187,6 +191,13 @@ function Feed({ name, items }: { name: string; items: FeedItem[] }): React.JSX.E
   )
 }
 
+type Delivery =
+  | { kind: 'idle' }
+  | { kind: 'sending' }
+  | { kind: 'waiting'; text: string; at: number }
+  | { kind: 'delivered'; text: string }
+  | { kind: 'unseen'; text: string }
+
 function OrderBar({
   s,
   onError
@@ -195,26 +206,33 @@ function OrderBar({
   onError: (message: string) => void
 }): React.JSX.Element {
   const [text, setText] = useState('')
-  const [sending, setSending] = useState(false)
-  const [sent, setSent] = useState(false)
+  const [delivery, setDelivery] = useState<Delivery>({ kind: 'idle' })
+  const sending = delivery.kind === 'sending'
+  const recent = s.recent ?? []
+
+  // waiting shows as delivered as soon as the order is in its history; it clears after a moment,
+  // and a waiting order that never shows up turns into "unseen"
+  const arrived = delivery.kind === 'waiting' && isDelivered(delivery.text, delivery.at, recent)
+  const shown: Delivery =
+    delivery.kind === 'waiting' && arrived ? { kind: 'delivered', text: delivery.text } : delivery
   useEffect(() => {
-    if (!sent) return
-    const t = setTimeout(() => setSent(false), SENT_MS)
+    if (delivery.kind !== 'waiting') return
+    const next: Delivery = arrived ? { kind: 'idle' } : { kind: 'unseen', text: delivery.text }
+    const t = setTimeout(() => setDelivery(next), arrived ? DELIVERED_MS : UNSEEN_MS)
     return () => clearTimeout(t)
-  }, [sent])
+  }, [delivery, arrived])
 
   const send = async (order: string): Promise<void> => {
     const trimmed = order.trim()
     if (!trimmed || sending) return
-    setSending(true)
+    setDelivery({ kind: 'sending' })
     try {
       await window.pointsman.sessions.send(s.sessionId, trimmed)
       setText('')
-      setSent(true)
+      setDelivery({ kind: 'waiting', text: trimmed, at: clock() })
     } catch (err) {
+      setDelivery({ kind: 'idle' })
       onError(plainError(err))
-    } finally {
-      setSending(false)
     }
   }
 
@@ -244,12 +262,8 @@ function OrderBar({
             {order}
           </button>
         ))}
-        {sent && (
-          <span className="mon-sent" role="status">
-            Sent
-          </span>
-        )}
       </div>
+      <DeliveryLine d={shown} />
       <div className="mon-send">
         <input
           className="input"
@@ -264,5 +278,27 @@ function OrderBar({
         </button>
       </div>
     </form>
+  )
+}
+
+/** What happened to the last order, in plain words. */
+function DeliveryLine({ d }: { d: Delivery }): React.JSX.Element | null {
+  if (d.kind === 'idle') return null
+  const quote = 'text' in d ? `“${d.text.length > 48 ? `${d.text.slice(0, 47)}…` : d.text}”` : ''
+  const line: Record<Exclude<Delivery['kind'], 'idle'>, [IconName | null, string]> = {
+    sending: [null, 'Sending…'],
+    waiting: [null, `Sent ${quote}. Waiting for it to show up in its history…`],
+    delivered: ['check', `Delivered: it got ${quote}`],
+    unseen: [
+      'warning',
+      `Sent ${quote}, but it hasn't shown up yet. It may be busy or asking you something; check with Go.`
+    ]
+  }
+  const [icon, words] = line[d.kind]
+  return (
+    <p className={`mon-delivery ${d.kind}`} role="status">
+      {icon && <Icon name={icon} size={14} />}
+      {words}
+    </p>
   )
 }

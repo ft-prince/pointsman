@@ -48,3 +48,17 @@ export function plainError(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err)
   return message.replace(/^.*Error: /, '') || 'Could not send the order.'
 }
+
+/** Transcript times and the app clock come from the same Mac; allow a little drift anyway. */
+const CLOCK_SLACK_MS = 5000
+const MATCH_CHARS = 40
+const norm = (t: string): string => t.replace(/\s+/g, ' ').trim().toLowerCase()
+
+/** True once the order shows up in the agent's own history as your message (the proof it got it). */
+export function isDelivered(order: string, sentAt: number, items: FeedItem[]): boolean {
+  const want = norm(order).slice(0, MATCH_CHARS)
+  return items.some(
+    (i) =>
+      i.kind === 'you' && (i.at ?? 0) >= sentAt - CLOCK_SLACK_MS && norm(i.text).startsWith(want)
+  )
+}
