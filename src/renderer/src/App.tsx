@@ -1,207 +1,126 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { AgentPlan, Inventory, PtyInfo, PtyRequest, RadarSnapshot } from '../../shared/types'
-import { useBoards, useChecklist, type BoardKind } from './boards'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Inventory, RadarSnapshot, SessionView } from '../../shared/types'
+import { Icon } from './components/Icon'
 import { Logo } from './components/Logo'
-import { LIGHT_LABEL, LIGHT_ORDER } from './format'
-import { TABS, type Go, type Tab } from './nav'
-import { Board } from './screens/Board'
-import { Console } from './screens/Console'
-import { Desk } from './screens/Desk'
-import { Journey } from './screens/Journey'
-import { Today } from './screens/Today'
+import { needsYou } from './format'
+import { Agents } from './screens/Agents'
 import { Toolbox } from './screens/Toolbox'
 
-const PLANS_EVERY_MS = 10_000
+const TOAST_MS = 4000
 const api = window.pointsman
 
-function useLiveData(): {
-  snap: RadarSnapshot | null
-  plans: AgentPlan[]
-  inventory: Inventory | null
-  rescan: () => void
-} {
-  const [snap, setSnap] = useState<RadarSnapshot | null>(null)
-  const [plans, setPlans] = useState<AgentPlan[]>([])
-  const [inventory, setInventory] = useState<Inventory | null>(null)
+/** Electron wraps main-process errors as "Error invoking remote method 'x': Error: <message>". */
+const plainError = (err: unknown): string =>
+  (err instanceof Error ? err.message : String(err)).replace(/^.*Error: /, '')
 
-  useEffect(() => api.radar.onSnapshot(setSnap), [])
-  useEffect(() => {
-    const load = (): void =>
-      void api.plans
-        .get()
-        .then(setPlans)
-        .catch((e: unknown) => console.error('pointsman: plans failed', e))
-    load()
-    const t = setInterval(load, PLANS_EVERY_MS)
-    return () => clearInterval(t)
+function useToast(): [string, (msg: string) => void] {
+  const [msg, setMsg] = useState('')
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const show = useCallback((m: string) => {
+    clearTimeout(timer.current)
+    setMsg(m)
+    timer.current = setTimeout(() => setMsg(''), TOAST_MS)
   }, [])
-  useEffect(() => {
-    api.toolbox
-      .inventory()
-      .then(setInventory)
-      .catch((e: unknown) => console.error('pointsman: inventory failed', e))
-  }, [])
-
-  const rescan = useCallback(() => {
-    setInventory(null)
-    api.toolbox
-      .rescan()
-      .then(setInventory)
-      .catch((e: unknown) => console.error('pointsman: rescan failed', e))
-  }, [])
-  return { snap, plans, inventory, rescan }
+  return [msg, show]
 }
 
-const isTyping = (el: Element | null): boolean =>
-  !!el &&
-  (el.tagName === 'INPUT' ||
-    el.tagName === 'TEXTAREA' ||
-    el.tagName === 'SELECT' ||
-    !!el.closest('.xterm'))
+function useInventory(): [Inventory | null, () => void] {
+  const [inventory, setInventory] = useState<Inventory | null>(null)
+  const fail = (e: unknown): void => console.error('pointsman: toolbox failed', e)
+  useEffect(() => {
+    api.toolbox.inventory().then(setInventory).catch(fail)
+  }, [])
+  const rescan = (): void => {
+    setInventory(null)
+    api.toolbox.rescan().then(setInventory).catch(fail)
+  }
+  return [inventory, rescan]
+}
+
+function Summary({ sessions }: { sessions: SessionView[] }): React.JSX.Element | null {
+  if (sessions.length === 0) return null
+  const hot = sessions.filter(needsYou).length
+  const working = sessions.filter((s) => s.light === 'working').length
+  const idle = sessions.filter((s) => s.light === 'idle').length
+  const rest = [working && `${working} working`, idle && `${idle} idle`].filter(Boolean)
+  return (
+    <span className="summary" aria-live="polite">
+      {hot > 0 && <span className="hot">{hot} need you</span>}
+      {hot > 0 && rest.length > 0 && ' · '}
+      {rest.join(' · ')}
+    </span>
+  )
+}
 
 export default function App(): React.JSX.Element {
-  const { snap, plans, inventory, rescan } = useLiveData()
-  const checklist = useChecklist()
-  const { boardOf, moveProject } = useBoards()
-  const [tab, setTab] = useState<Tab>('desk')
-  const [journeyId, setJourneyId] = useState<string>()
-  const [todayFocus, setTodayFocus] = useState<BoardKind>()
-  const [wantAgent, setWantAgent] = useState(false)
-  const [ptys, setPtys] = useState<PtyInfo[]>([])
-  const [activePty, setActivePty] = useState<string>()
+  const [snap, setSnap] = useState<RadarSnapshot | null>(null)
+  const [view, setView] = useState<'agents' | 'tools'>('agents')
+  const [inventory, rescan] = useInventory()
+  const [toast, showToast] = useToast()
 
-  const go: Go = useCallback((next, opts) => {
-    if (opts?.sessionId) setJourneyId(opts.sessionId)
-    if (opts?.board) setTodayFocus(opts.board)
-    setWantAgent(!!opts?.newAgent)
-    setTab(next)
-  }, [])
+  useEffect(() => api.radar.onSnapshot(setSnap), [])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.metaKey || e.ctrlKey || e.altKey || isTyping(document.activeElement)) return
-      const n = Number(e.key)
-      if (n >= 1 && n <= TABS.length) go(TABS[n - 1].id)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [go])
+  const go = useCallback(
+    (s: SessionView) =>
+      void api.sessions.focus(s.sessionId).catch((err: unknown) => {
+        console.error('pointsman: go failed', err)
+        showToast(`Couldn't open ${s.name}: ${plainError(err)}`)
+      }),
+    [showToast]
+  )
 
-  const openPty = useCallback(async (req: PtyRequest) => {
-    try {
-      const info = await api.pty.create(req)
-      setPtys((prev) => [...prev, info])
-      setActivePty(info.id)
-      setTab('console')
-    } catch (err) {
-      console.error('pointsman: could not open a terminal', err)
-    }
-  }, [])
-
-  const closePty = (id: string): void => {
-    api.pty.kill(id)
-    setPtys((prev) => prev.filter((p) => p.id !== id))
-    setActivePty((cur) => (cur === id ? ptys.find((p) => p.id !== id)?.id : cur))
-  }
-
-  const sessions = snap?.sessions ?? []
-  const folders = [...new Set(sessions.map((s) => s.cwd))]
-  const counts = LIGHT_ORDER.filter((l) => l !== 'idle').map(
-    (l) => [l, sessions.filter((s) => s.light === l).length] as const
+  const newAgent = useCallback(
+    async (cwd?: string) => {
+      try {
+        const folder = cwd ?? (await api.system.pickFolder())
+        if (!folder) return
+        await api.sessions.startAgent(folder)
+        showToast(`Starting a new agent in ${folder.split('/').pop()}…`)
+      } catch (err) {
+        console.error('pointsman: new agent failed', err)
+        showToast(`Couldn't start an agent: ${plainError(err)}`)
+      }
+    },
+    [showToast]
   )
 
   return (
     <div className="app">
       <header className="topbar">
         <span className="brand">
-          <Logo /> Pointsman
+          <Logo size={22} /> Pointsman
         </span>
-        <nav className="seg" aria-label="Sections">
-          {TABS.map((t, i) => (
-            <button
-              key={t.id}
-              aria-pressed={tab === t.id}
-              onClick={() => go(t.id)}
-              title={`${t.label} (${i + 1})`}
-            >
-              {t.label}
-              {t.id === 'console' && ptys.length > 0 && <span className="n">{ptys.length}</span>}
-            </button>
-          ))}
-        </nav>
-        <span className="status" aria-live="polite">
-          {api.system.isDemo && <span className="key small dark">demo data</span>}
-          {counts.map(([l, n]) => (
-            <span
-              key={l}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                opacity: n ? 1 : 0.45
-              }}
-            >
-              <span className={`lamp ${l}`} /> {n} {LIGHT_LABEL[l]}
-            </span>
-          ))}
-          <button className="key accent small" onClick={() => go('console', { newAgent: true })}>
-            New agent
+        <Summary sessions={snap?.sessions ?? []} />
+        <span className="actions">
+          {api.system.isDemo && <span className="demo-badge">Demo data</span>}
+          <button
+            className="icon-btn"
+            aria-pressed={view === 'tools'}
+            title="Skills, plugins and tools"
+            aria-label="Tools"
+            onClick={() => setView((v) => (v === 'tools' ? 'agents' : 'tools'))}
+          >
+            <Icon name="tools" />
+          </button>
+          <button className="btn primary" onClick={() => void newAgent()}>
+            <Icon name="plus" size={14} /> New agent
           </button>
         </span>
       </header>
-
-      <main className="stage">
-        {tab === 'desk' && (
-          <Desk
-            snap={snap}
-            plans={plans}
-            checklist={checklist.items}
-            missingCount={inventory?.missing.length ?? 0}
-            ptys={ptys}
-            boardOf={boardOf}
-            go={go}
-          />
+      <main className="page">
+        {view === 'agents' ? (
+          <div className="page-inner">
+            <Agents snap={snap} go={go} newAgent={(cwd) => void newAgent(cwd)} />
+          </div>
+        ) : (
+          <Toolbox inventory={inventory} rescan={rescan} onBack={() => setView('agents')} />
         )}
-        {tab === 'board' && (
-          <Board
-            snap={snap}
-            go={go}
-            openShell={(cwd, agent) => openPty({ cwd, agent: agent ? {} : undefined })}
-          />
-        )}
-        {tab === 'journey' && <Journey snap={snap} sessionId={journeyId} onPick={setJourneyId} />}
-        {tab === 'today' && (
-          <Today
-            focus={todayFocus}
-            sessions={sessions}
-            plans={plans}
-            checklist={checklist}
-            boardOf={boardOf}
-            moveProject={moveProject}
-            startAgent={(cwd, task) => openPty({ cwd, agent: { task }, title: task.slice(0, 24) })}
-          />
-        )}
-        {tab === 'toolbox' && (
-          <Toolbox
-            inventory={inventory}
-            rescan={rescan}
-            typeInConsole={(command, title) => openPty({ command, run: false, title })}
-          />
-        )}
-        {/* the console stays mounted so terminals keep running while you look elsewhere */}
-        <div style={{ display: tab === 'console' ? 'block' : 'none', height: '100%' }}>
-          <Console
-            ptys={ptys}
-            active={activePty}
-            visible={tab === 'console'}
-            folders={folders}
-            wantAgent={wantAgent && tab === 'console'}
-            onActivate={setActivePty}
-            onClose={closePty}
-            onNew={(cwd, agent, task) => openPty({ cwd, agent: agent ? { task } : undefined })}
-          />
-        </div>
       </main>
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
     </div>
   )
 }

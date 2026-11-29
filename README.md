@@ -4,27 +4,26 @@
 
 <p align="center"><strong>A control desk for your coding agents.</strong></p>
 
-<p align="center"><img src="assets/screenshot-desk.png" alt="The Pointsman desk: departures sign, monitor with live sessions, laptop console, office whiteboard, personal cork board, toolbox" width="900"></p>
+<p align="center"><img src="assets/screenshot-agents.png" alt="Pointsman: agents grouped by project, the ones that need you marked, a Go button on each" width="900"></p>
 
 <p align="center">
-  <img src="assets/screenshot-board.png" alt="Board: split-flap departures and the rail drawing with a conflict" width="440">
-  <img src="assets/screenshot-journey.png" alt="Journey: a session drawn as a route with a held leg" width="440">
+  <img src="assets/screenshot-open.png" alt="An agent opened in place: what you asked, what it did, its last reply" width="440">
+  <img src="assets/screenshot-tools.png" alt="Tools: missing tools, skills with usage, plugins" width="440">
 </p>
 
 <p align="center"><sub>Screenshots use the built-in demo data (<code>POINTSMAN_DEMO=1</code>).</sub></p>
 
 Pointsman watches every coding-agent session on your machine, terminal or desktop app, and shows who's working on which file, who's stuck, who needs you, and when two agents are about to edit the same file. Named after the railway pointsman who switches the tracks so trains don't collide.
 
-## What's on the desk
+## How it works
 
-| Part | What it does |
-|---|---|
-| **Desk** | Home. A 2D drawing of your desk; every object opens a part of the app. |
-| **Board** | Split-flap departures board of live sessions, plus a rail drawing where files are stations and conflicts are marked. |
-| **Journey** | Each session drawn as a route: your prompts are stations, the agent's work runs between them, and loops are marked as "held". |
-| **Today** | Office whiteboard and a personal cork board: your checklist and each agent's own task list. Start an agent on a task in one click. |
-| **Toolbox** | Installed skills, plugins and MCP servers, with how often you used them. Tools your agents tried to run that aren't installed. Search GitHub for more. Installs are typed into the console and only run when you press Enter. |
-| **Console** | Built-in terminals. Start an agent in any folder. |
+- **One list.** Every running agent, grouped by project. The ones waiting for you or stuck come first, and they're the only things in colour.
+- **Go.** Takes you to that agent's own terminal tab (Terminal, iTerm) or its app window. Pointsman doesn't copy your terminal; it sends you to it.
+- **Open a row** to see what you last asked, what it did since, and its last reply.
+- **Two agents on one file** shows up as a warning under that project.
+- **New agent** opens a Terminal window in the folder you pick and starts the agent there.
+- **Menu bar** shows how many agents need you.
+- **Tools** (the wrench): installed skills, plugins and MCP servers with how often you used them, tools your agents tried to run that aren't installed, and GitHub search. Install commands are copied for you to paste; nothing runs on its own.
 
 ## Private by default
 

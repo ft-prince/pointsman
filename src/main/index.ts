@@ -16,6 +16,7 @@ const APP_NAME = 'Pointsman'
 
 let win: BrowserWindow | null = null
 let tray: Tray | null = null
+let lastSnap: RadarSnapshot | null = null
 
 function createWindow(): void {
   win = new BrowserWindow({
@@ -55,26 +56,25 @@ function createWindow(): void {
   }
 }
 
-/** Menu bar: "🔴1 🟡2 🟢3", click to open the window. */
+const TRAY_ICON_PX = 18
+
+/** Menu bar: the app icon plus how many agents need you; click to open the window. */
 function updateTray(snap: RadarSnapshot): void {
   if (!tray) {
-    tray = new Tray(nativeImage.createEmpty())
+    tray = new Tray(nativeImage.createFromPath(icon).resize({ width: TRAY_ICON_PX }))
     tray.on('click', () => (win ? win.show() : createWindow()))
   }
-  const count = (light: string): number => snap.sessions.filter((s) => s.light === light).length
-  const parts = [
-    ['🔴', count('stuck')],
-    ['🟡', count('waiting')],
-    ['🟢', count('working')]
-  ].filter(([, n]) => n)
-  const title = parts.map(([dot, n]) => `${dot}${n}`).join(' ') || '⚪'
-  tray.setTitle(snap.collisions.length ? `⚠️ ${title}` : title)
-  tray.setToolTip(`${APP_NAME} · ${snap.sessions.length} sessions`)
+  const needYou = snap.sessions.filter((s) => s.light === 'stuck' || s.light === 'waiting').length
+  tray.setTitle(needYou ? ` ${needYou}` : '')
+  tray.setToolTip(
+    needYou ? `${APP_NAME}: ${needYou} need you` : `${APP_NAME}: ${snap.sessions.length} agents`
+  )
 }
 
 async function tick(): Promise<void> {
   try {
     const snap = isDemo ? demoSnapshot() : await takeSnapshot()
+    lastSnap = snap
     updateTray(snap)
     if (win && !win.isDestroyed()) win.webContents.send('radar:snapshot', snap)
   } catch (err) {
@@ -86,7 +86,10 @@ app.whenReady().then(() => {
   electronApp.setAppUserModelId(APP_ID)
   app.on('browser-window-created', (_, w) => optimizer.watchWindowShortcuts(w))
 
-  registerIpc(() => win)
+  registerIpc(
+    () => win,
+    () => lastSnap
+  )
   createWindow()
   setInterval(tick, POLL_MS)
   if (!isDemo) void inventory() // warm the toolbox cache in the background

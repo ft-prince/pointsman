@@ -1,7 +1,7 @@
 # Pointsman: handoff
 
 The state of the project right now. Update this whenever a step changes it (see `AGENTS.md`).
-Last updated: 2026-11-29, after commit `08bc4ad` (v0.1, all six screens working).
+Last updated: 2026-11-29, after the v0.2 rebuild (one list instead of six screens).
 
 ## What it is
 
@@ -11,18 +11,22 @@ needs you, and when two agents edit the same file. It also lists installed skill
 with usage, spots tools agents tried to run that aren't installed, searches GitHub for more, and has
 built-in terminals to start agents. Repo: https://github.com/ft-prince/pointsman (public, MIT).
 
-## Screens
+## Screens (v0.2)
 
-| Screen | File | Data |
+The owner found v0.1 (six screens, six visual languages) confusing and bulky. v0.2 is one quiet window.
+
+| View | File | Data |
 |---|---|---|
-| Desk (home, 2D desk drawing; every object is a button) | `screens/Desk.tsx`, `styles/desk.css` | snapshot, plans, checklist, inventory, ptys |
-| Board (split-flap list + rail drawing of conflicts) | `screens/Board.tsx`, `components/LineDiagram.tsx` | snapshot |
-| Journey (session as a route of prompts → legs) | `screens/Journey.tsx` | `journey.get(id)` |
-| Today (office whiteboard + personal cork board) | `screens/Today.tsx`, `boards.ts` | checklist (localStorage), `plans.get()` |
-| Toolbox (installed / suggestions / find more) | `screens/Toolbox.tsx` | `toolbox.*` |
-| Console (xterm tabs) | `screens/Console.tsx` | `pty.*` |
+| Agents (home): every live session grouped by project; needs-you first; Go; click a row to open it | `screens/Agents.tsx`, grouping/wording in `format.ts` | snapshot, `journey.get(id)` (only for open rows and waiting rows) |
+| Tools (wrench in the top bar) | `screens/Toolbox.tsx` | `toolbox.*` |
 
-Navigation: top tabs or keys 1–6 (`nav.ts`). The Console stays mounted so terminals keep running.
+- Go = `sessions.focus(sessionId)`: main looks up the pid in its own last snapshot, walks parent processes to the
+  topmost `.app` (`focus.ts`), and selects the exact tab by tty in Terminal/iTerm via AppleScript, else
+  `open -a <app>`. First use asks macOS for Automation permission for Terminal/iTerm.
+- New agent = `sessions.startAgent(cwd)`: opens a Terminal window, `cd <cwd> && claude`.
+- Menu bar: app icon + number of agents that need you.
+- Design: `styles/app.css` (header comment has the rules). Warm neutrals, system fonts, hairline lists,
+  ONE signal colour `--signal` only for needs-you (waiting, stuck, file clash). Icons: `components/Icon.tsx`.
 
 ## Architecture
 
@@ -37,7 +41,8 @@ renderer (React)  ──window.pointsman──▶  preload  ──ipcRenderer─
                                                                      ├─ toolbox.ts  inventory + 30-day history scan
                                                                      ├─ toolbox-parse.ts  pure parsers
                                                                      ├─ github.ts   gh search + install command strings
-                                                                     ├─ pty.ts      node-pty terminals
+                                                                     ├─ focus.ts    Go (jump to a session's tab/app) + New agent (macOS)
+                                                                     ├─ pty.ts      node-pty terminals (unused by the UI since v0.2)
                                                                      └─ demo.ts     fixture data for POINTSMAN_DEMO=1
 ```
 
@@ -64,25 +69,28 @@ renderer (React)  ──window.pointsman──▶  preload  ──ipcRenderer─
   crowded space; conflict/stuck detection and history-based suggestions are not).
 - **Polling every 2 s**, not hooks: zero setup. Hooks are the upgrade path for instant updates and for
   approving commands from the app.
-- **Suggested installs are typed, never run.** The user presses Enter.
-- **Checklist in localStorage** (per machine). Office vs personal: folder path matching `personal` etc.
-  (`boards.ts`), with per-project overrides from the UI.
-- **Design:** aluminium device chassis + split-flap boards + engineering-drawing sheets; tokens in
-  `styles/base.css`. Fonts are system ones (DIN Condensed for flaps, Marker Felt for boards).
+- **Suggested installs are copied, never run.** The user pastes them.
+- **Pointsman sends you to sessions, it doesn't host them** (v0.2). The embedded console, Desk, Board,
+  Journey and Today screens were removed; they're in git history before the v0.2 commit.
+- **Design:** quiet Mac utility, one signal colour (see `styles/app.css`).
 - **Demo mode** exists so README screenshots never show real work.
 
 ## Known gaps
 
-- "Start agent with a task" and the native folder picker were not tested end to end.
+- Go was checked by reading the real process tree (Terminal.app → tty, desktop app → `/Applications/Claude.app`)
+  and unit tests; the AppleScript tab switch and New agent were not clicked end to end in a live window yet.
+- Desktop-app sessions: Go brings the app forward; it can't open the specific conversation.
+- Other terminals (VS Code, Ghostty, Warp) only come to the front, no tab selection.
+- Unused leftovers: `pty.ts`, `pty:*` IPC, `plans.get`, deps `node-pty`, `@xterm/*`. Remove them, or bring back a
+  console if the owner wants one.
 - Stuck detection is heuristic: 3 failed tool calls in a row, or one file edited 5× in 20 steps.
-- `dl` showed up as a "missing tool" from a one-off typo; missing tools aren't filtered by frequency.
+- Missing tools aren't filtered by frequency (one-off typos show up).
 - Skill usage counts only `Skill` tool calls and slash commands; plugins that work through hooks look unused.
 - No packaged release yet (`npm run build:mac` untested); Windows/Linux untested.
-- Desk scene is fixed at 1320×700 and scaled; very wide windows leave empty space below.
 
 ## Next steps (suggested order)
 
-1. Today: a timeline of today's activity per session (from journey timestamps).
-2. Hooks adapter: instant updates and approve/deny risky commands from the app.
-3. Packaged `.dmg` + GitHub release.
-4. Adapters for other coding agents (their session folders), behind the same `SessionView` shape.
+1. Owner tries v0.2 on real sessions: does Go land on the right tab? Fix what's off.
+2. Menu-bar dropdown listing who needs you (today the tray only opens the window).
+3. Hooks adapter: instant updates and approve/deny from the app.
+4. Packaged `.dmg` + GitHub release.

@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import type { SessionView } from '../../shared/types'
+import { describeState, describeTool, groupByProject } from './format'
+
+const s = (over: Partial<SessionView>): SessionView => ({
+  pid: 1,
+  sessionId: 'a',
+  name: 'a',
+  cwd: '/p',
+  project: 'p',
+  source: 'terminal',
+  light: 'working',
+  status: 'busy',
+  editedFiles: [],
+  ...over
+})
+
+describe('describeTool', () => {
+  it('turns tool labels into plain words', () => {
+    expect(describeTool('Bash · npm test')).toBe('running npm test')
+    expect(describeTool('Edit · orders.ts')).toBe('editing orders.ts')
+    expect(describeTool('github · create_pr')).toBe('using github: create_pr')
+    expect(describeTool(undefined)).toBe('thinking')
+  })
+})
+
+describe('describeState', () => {
+  it('says why an agent is stuck', () => {
+    expect(
+      describeState(s({ light: 'stuck', stuckReason: '3 failed tool calls in a row' }))
+    ).toEqual(['Stuck', '3 failed tool calls in a row'])
+  })
+})
+
+describe('groupByProject', () => {
+  it('puts projects that need you first and orders agents by urgency', () => {
+    const sessions = [
+      s({ sessionId: '1', cwd: '/calm', project: 'calm', lastActivityAt: 300 }),
+      s({ sessionId: '2', cwd: '/busy', project: 'busy', lastActivityAt: 100 }),
+      s({ sessionId: '3', cwd: '/busy', project: 'busy', light: 'waiting', lastActivityAt: 50 })
+    ]
+    const groups = groupByProject(sessions, [{ file: '/busy/x.ts', sessionIds: ['2', '3'] }])
+    expect(groups.map((g) => g.project)).toEqual(['busy', 'calm'])
+    expect(groups[0].sessions.map((x) => x.sessionId)).toEqual(['3', '2'])
+    expect(groups[0].collisions).toHaveLength(1)
+    expect(groups[1].collisions).toHaveLength(0)
+  })
+})

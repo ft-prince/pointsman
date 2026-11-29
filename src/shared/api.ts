@@ -17,6 +17,12 @@ export interface PointsmanApi {
     /** pushed every ~2 s; returns an unsubscribe function */
     onSnapshot(cb: (snap: RadarSnapshot) => void): () => void
   }
+  sessions: {
+    /** bring a live session's own window forward (its Terminal/iTerm tab, or its app); macOS */
+    focus(sessionId: string): Promise<void>
+    /** open a new Terminal window in `cwd` and start the coding agent there; macOS */
+    startAgent(cwd: string): Promise<void>
+  }
   journey: {
     /** whole-transcript journey for one live session; null if its transcript can't be found */
     get(sessionId: string): Promise<Journey | null>

@@ -126,7 +126,60 @@ export function demoSnapshot(now = Date.now()): RadarSnapshot {
   }
 }
 
+/** Last prompt and reply for the agents that aren't "orders pagination". */
+const LAST_STOP: Record<string, Journey['stops'][number]> = {
+  [ID.refunds]: {
+    prompt: 'Refunds sometimes retry twice. Make the retries idempotent.',
+    leg: {
+      tools: [
+        ['Bash', 4],
+        ['Edit', 3],
+        ['Read', 2]
+      ],
+      files: [`${SHOP}/src/webhooks/refund.ts`, `${SHOP}/src/db/queries.ts`],
+      errors: 3,
+      held: 'the same 2 refund tests failed 3 times'
+    }
+  },
+  [ID.hero]: {
+    prompt: 'Build the new hero with the product shot and the headline we picked.',
+    leg: {
+      tools: [
+        ['Write', 1],
+        ['Read', 3]
+      ],
+      files: [`${LANDING}/src/components/Hero.tsx`],
+      errors: 0
+    },
+    reply: 'The hero is in. Should it use the dark or the light product shot? Both are in /public.'
+  },
+  [ID.copy]: {
+    prompt: 'Tighten the pricing page copy. Keep every plan under 40 words.',
+    leg: { tools: [['Read', 2]], files: [`${LANDING}/content/pricing.md`], errors: 0 }
+  },
+  [ID.watering]: {
+    prompt: 'Add a daily watering reminder per plant.',
+    leg: {
+      tools: [
+        ['Edit', 4],
+        ['Bash', 2]
+      ],
+      files: [`${GARDEN}/lib/schedule.dart`],
+      errors: 0
+    },
+    reply:
+      'Reminders work and tests pass. Ship them as on by default, or off until a plant is set up?'
+  },
+  [ID.sync]: {
+    prompt: 'Spike: can we queue edits offline and sync later?',
+    leg: { tools: [['Edit', 6]], files: [`${GARDEN}/lib/sync/queue.dart`], errors: 0 },
+    reply: 'A queue in local storage works for edits. Deletes need a tombstone; parked here.'
+  }
+}
+
 export function demoJourney(sessionId: string, now = Date.now()): Journey {
+  const stop = LAST_STOP[sessionId]
+  if (stop) return { sessionId, truncated: false, stops: [{ ...stop, at: now - 5 * MIN }] }
   const f = (p: string): string => `${SHOP}/${p}`
   return {
     sessionId,

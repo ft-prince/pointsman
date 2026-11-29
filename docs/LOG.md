@@ -66,3 +66,17 @@ Every step, newest at the bottom. Format:
 - Checked: rendered with Playwright at 2× and reviewed; mockup uses made-up data only.
 - Next: owner approves or adjusts the mockup, then rebuild the renderer around it (keep the backend and
   `src/shared/api.ts` as is; the desk scene becomes optional or goes).
+
+## 2026-11-29 · v0.2: one list instead of six screens
+- Did: rebuilt the renderer. `screens/Agents.tsx` (projects → agents, needs-you first, Go, open a row for
+  last prompt/steps/reply, file-clash warning), `screens/Toolbox.tsx` restyled (a helper agent), `styles/app.css`
+  (new design, replaces base/desk/drawing/flap/screens.css), `components/Icon.tsx`, `format.ts` (+ tests).
+  Deleted Desk, Board, Journey, Today, Console screens and their components. Backend: `src/main/focus.ts`
+  (+ tests) and contract `sessions.focus` / `sessions.startAgent` in `src/shared/api.ts`, preload, `ipc.ts`
+  (pid comes from main's own snapshot, cwd must be a directory, demo mode no-ops). Tray shows the
+  needs-you count. Demo journeys now differ per agent. README, AGENTS map, old mockup removed.
+- Why: owner: "so confusing so bulky"; wants one place that says which agent needs them and gets them there.
+- Checked: 37 tests, typecheck, eslint, `electron-vite build` all pass. Ran the built app with
+  POINTSMAN_DEMO=1 and captured it over the DevTools protocol at 1280×820 and 960×640 (list, opened row,
+  Tools): nothing clipped. Real process tree read for one terminal and one desktop session.
+- Next: owner tries Go on real sessions; see HANDOFF next steps.

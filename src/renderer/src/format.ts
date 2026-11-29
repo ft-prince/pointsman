@@ -1,25 +1,13 @@
-import type { Light, SessionView } from '../../shared/types'
-
-export const LIGHT_LABEL: Record<Light, string> = {
-  working: 'working',
-  waiting: 'your turn',
-  stuck: 'stuck',
-  idle: 'parked'
-}
+import type { FileCollision, Light, SessionView } from '../../shared/types'
 
 export const LIGHT_ORDER: Light[] = ['stuck', 'waiting', 'working', 'idle']
 
-export const FLAP_TONE: Record<Light, 'green' | 'amber' | 'red' | 'dim'> = {
-  working: 'green',
-  waiting: 'amber',
-  stuck: 'red',
-  idle: 'dim'
-}
+export const needsYou = (s: SessionView): boolean => s.light === 'stuck' || s.light === 'waiting'
 
 export function timeAgo(then: number | undefined, now: number): string {
-  if (!then) return '—'
+  if (!then) return ''
   const s = Math.max(0, Math.round((now - then) / 1000))
-  if (s < 60) return `${s}s`
+  if (s < 60) return 'now'
   if (s < 3600) return `${Math.round(s / 60)}m`
   if (s < 86400) return `${Math.round(s / 3600)}h`
   return `${Math.round(s / 86400)}d`
@@ -32,13 +20,71 @@ export const shortPath = (file: string, cwd: string): string => {
   return parts.length > 2 ? `…/${parts.slice(-2).join('/')}` : file
 }
 
-export const fileName = (file: string): string => file.split('/').pop() ?? file
+const VERB: Record<string, string> = {
+  Edit: 'editing',
+  MultiEdit: 'editing',
+  Write: 'writing',
+  Read: 'reading',
+  Bash: 'running',
+  Grep: 'searching for',
+  Glob: 'looking for',
+  WebFetch: 'reading',
+  WebSearch: 'searching the web for'
+}
 
-export const byLight = (a: SessionView, b: SessionView): number =>
+/** "Bash · npm test" → "running npm test"; unknown tools pass through as "using X". */
+export function describeTool(lastTool: string | undefined): string {
+  if (!lastTool) return 'thinking'
+  const [tool, ...rest] = lastTool.split(' · ')
+  const what = rest.join(' · ')
+  const verb = VERB[tool]
+  if (verb) return what ? `${verb} ${what}` : verb
+  return what ? `using ${tool}: ${what}` : `using ${tool}`
+}
+
+/** The bold word and the plain rest of a row's status line. */
+export function describeState(s: SessionView): [string, string] {
+  switch (s.light) {
+    case 'stuck':
+      return ['Stuck', s.stuckReason ?? 'keeps failing']
+    case 'waiting':
+      return ['Waiting for you', '']
+    case 'working':
+      return ['Working', describeTool(s.lastTool)]
+    default:
+      return ['Idle', '']
+  }
+}
+
+export interface ProjectGroup {
+  cwd: string
+  project: string
+  sessions: SessionView[]
+  collisions: FileCollision[]
+}
+
+const byLight = (a: SessionView, b: SessionView): number =>
   LIGHT_ORDER.indexOf(a.light) - LIGHT_ORDER.indexOf(b.light) ||
   (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0)
 
-/** The most urgent light on the desk: drives the lamp and the menu-bar colour. */
-export function worstLight(sessions: SessionView[]): Light {
-  return LIGHT_ORDER.find((l) => sessions.some((s) => s.light === l)) ?? 'idle'
+/** One group per folder. Groups with someone who needs you come first, then the most recently active. */
+export function groupByProject(
+  sessions: SessionView[],
+  collisions: FileCollision[]
+): ProjectGroup[] {
+  const cwds = [...new Set(sessions.map((s) => s.cwd))]
+  const groups = cwds.map((cwd) => {
+    const members = sessions.filter((s) => s.cwd === cwd).sort(byLight)
+    const ids = new Set(members.map((s) => s.sessionId))
+    return {
+      cwd,
+      project: members[0].project,
+      sessions: members,
+      collisions: collisions.filter((c) => c.sessionIds.some((id) => ids.has(id)))
+    }
+  })
+  const rank = (g: ProjectGroup): number => (g.sessions.some(needsYou) ? 0 : 1)
+  const latest = (g: ProjectGroup): number =>
+    Math.max(...g.sessions.map((s) => s.lastActivityAt ?? 0))
+  return groups.sort((a, b) => rank(a) - rank(b) || latest(b) - latest(a))
 }

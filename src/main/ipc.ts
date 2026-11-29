@@ -4,11 +4,12 @@
 import { statSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { demoInventory, demoJourney, demoPlans, isDemo } from './demo'
+import { focusSession, startAgent } from './focus'
 import { installCommand, MAX_QUERY_LENGTH, search } from './github'
 import { getJourney, getPlans } from './history'
 import { createPty, killPty, listPtys, resizePty, writePty, type Send } from './pty'
 import { inventory, rescan } from './toolbox'
-import type { PtyRequest, SearchKind } from '../shared/types'
+import type { PtyRequest, RadarSnapshot, SearchKind } from '../shared/types'
 
 const MAX_ID_LENGTH = 200
 const MAX_PATH_LENGTH = 4096
@@ -174,7 +175,34 @@ function registerSystem(getWindow: () => BrowserWindow | null): void {
   )
 }
 
-export function registerIpc(getWindow: () => BrowserWindow | null): void {
+function registerSessions(getSnapshot: () => RadarSnapshot | null): void {
+  ipcMain.handle(
+    'sessions:focus',
+    logged('sessions.focus', async (id: unknown) => {
+      const sessionId = str(id, 'session id', MAX_ID_LENGTH, 1)
+      if (isDemo) return
+      // the pid comes from our own snapshot, never from the renderer
+      const session = getSnapshot()?.sessions.find((s) => s.sessionId === sessionId)
+      if (!session) return fail('session (not running)')
+      await focusSession(session.pid)
+    })
+  )
+  ipcMain.handle(
+    'sessions:startAgent',
+    logged('sessions.startAgent', async (p: unknown) => {
+      const cwd = str(p, 'path', MAX_PATH_LENGTH, 1)
+      if (isDemo) return
+      if (!isDirectory(cwd)) return fail('path (not a directory)')
+      await startAgent(cwd)
+    })
+  )
+}
+
+export function registerIpc(
+  getWindow: () => BrowserWindow | null,
+  getSnapshot: () => RadarSnapshot | null
+): void {
+  registerSessions(getSnapshot)
   registerData()
   registerPty(getWindow)
   registerSystem(getWindow)
