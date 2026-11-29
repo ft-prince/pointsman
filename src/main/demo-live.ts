@@ -3,7 +3,7 @@
 
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
-import type { FeedItem, PortInfo, PtyInfo, SessionView } from '../shared/types'
+import type { FeedItem, PortInfo, PtyInfo, RecentSession, SessionView } from '../shared/types'
 
 export const MIN = 60 * 1000
 export const SHOP = '~/code/shop-api'
@@ -85,8 +85,8 @@ export function dockSession(p: PtyInfo, now: number): SessionView {
     pid: p.pid,
     sessionId: `demo-tab-${p.id}`,
     name: assistant ? 'Pointsman assistant' : p.title,
-    cwd: p.cwd,
-    // never the real home folder's name in demo screenshots
+    // never the real home folder's path or name in demo screenshots
+    cwd: p.cwd === homedir() ? '~' : p.cwd,
     project: p.cwd === homedir() ? 'home' : basename(p.cwd),
     source: 'terminal',
     light: assistant ? 'idle' : 'working',
@@ -161,5 +161,36 @@ export const DEMO_PORTS: PortInfo[] = [
     process: 'python3',
     command: 'python3 -m http.server 8080',
     cwd: GARDEN
+  }
+]
+
+/** Made-up ended sessions for "Ended recently" in demo mode. */
+export const DEMO_RECENT = (now: number): RecentSession[] => [
+  {
+    sessionId: '1b2c3d4e-0000-4000-8000-000000000001',
+    title: 'Add rate limiting to the public API',
+    cwd: SHOP,
+    project: 'shop-api',
+    lastActivityAt: now - 3 * 60 * MIN,
+    model: 'claude-opus-5-5',
+    prompts: 9
+  },
+  {
+    sessionId: '1b2c3d4e-0000-4000-8000-000000000002',
+    title: 'Fix the flaky checkout test',
+    cwd: SHOP,
+    project: 'shop-api',
+    lastActivityAt: now - 26 * 60 * MIN,
+    model: 'claude-sonnet-5-5',
+    prompts: 4
+  },
+  {
+    sessionId: '1b2c3d4e-0000-4000-8000-000000000003',
+    title: 'Plant photos: compress before upload',
+    cwd: GARDEN,
+    project: 'garden-app',
+    lastActivityAt: now - 3 * 24 * 60 * MIN,
+    model: 'claude-haiku-5-5',
+    prompts: 2
   }
 ]

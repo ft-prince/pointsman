@@ -242,3 +242,17 @@ Every step, newest at the bottom. Format:
 - Checked: typecheck, tests, lint, build; demo screenshots in dark of Agents, Wall, dialog, Discover, Ports, Tools and
   the dock terminal; light mode unchanged.
 - Next: nothing.
+
+## 2026-11-29 · ⌘K, resume recent sessions, menu-bar menu
+- Did: contract `RecentSession`, `AgentStart.resume`, `UiCommand`, `recent.list`, `ui.onCommand`. ⌘K box
+  (`Palette.tsx`, `palette.ts` + tests, `paletteItems.ts`, `styles/palette.css`). Recent sessions (`src/main/recent.ts`
+  + tests, renderer `recent.ts` + tests, `RecentSessions.tsx`; started by a helper agent that hit a usage limit, finished
+  and checked here); Resume → `claude --resume <uuid>` in a dock tab (`pty.ts` + test). Menu-bar menu (`trayMenu.ts` +
+  tests, index.ts). App split: `hooks.ts`, `components/Summary.tsx` (App back under 400 lines). Demo: `DEMO_RECENT`, and
+  the demo dock session shows "~" instead of the real home path.
+- Why: owner: "add more features and make the UI better" — one keyboard way to everything, a way back into ended
+  agents, and who-needs-me without opening the window.
+- Checked: tests, typecheck, lint, build; real recent scan: 30 sessions, all with folder and model, 52 ms (1 ms cached);
+  demo build: ⌘K "shop" lists agents, ports and resumable sessions; Ended recently under the list; dark mode. Not
+  clicked: the menu-bar menu (native menus block automation).
+- Next: owner tries Resume on a real ended session and the menu-bar menu.

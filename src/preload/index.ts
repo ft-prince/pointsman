@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { PointsmanApi } from '../shared/api'
-import type { RadarSnapshot } from '../shared/types'
+import type { RadarSnapshot, UiCommand } from '../shared/types'
 
 // The renderer gets this API and nothing else: no fs, no shell, no Node.
 
@@ -21,6 +21,12 @@ const api: PointsmanApi = {
     focus: (sessionId) => ipcRenderer.invoke('sessions:focus', sessionId),
     send: (sessionId, text) => ipcRenderer.invoke('sessions:send', sessionId, text),
     end: (sessionId) => ipcRenderer.invoke('sessions:end', sessionId)
+  },
+  recent: {
+    list: () => ipcRenderer.invoke('recent:list')
+  },
+  ui: {
+    onCommand: (cb) => on<[UiCommand]>('ui:command', cb)
   },
   ports: {
     list: () => ipcRenderer.invoke('ports:list'),

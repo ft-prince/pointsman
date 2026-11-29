@@ -5,6 +5,8 @@ import type {
   AgentPlan,
   FocusResult,
   PortInfo,
+  RecentSession,
+  UiCommand,
   SendResult,
   RepoFilter,
   TrendingTopic,
@@ -32,6 +34,14 @@ export interface PointsmanApi {
     send(sessionId: string, text: string): Promise<SendResult>
     /** end an agent (terminal or dock; not the desktop app) after a native confirmation; resumable later */
     end(sessionId: string): Promise<{ ended: boolean }>
+  }
+  recent: {
+    /** sessions from the last 7 days that aren't running now, newest first (at most 30) */
+    list(): Promise<RecentSession[]>
+  }
+  ui: {
+    /** commands from the menu-bar menu; returns an unsubscribe function */
+    onCommand(cb: (cmd: UiCommand) => void): () => void
   }
   ports: {
     /** TCP ports listening on this Mac (your own processes), with the program, folder and agent behind each */

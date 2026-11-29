@@ -26,8 +26,11 @@ Pointsman watches every coding-agent session on your machine, terminal or deskto
 - **Discover.** What's new on GitHub (plugins, skills, MCP servers, coding agents), and one box to find something for a task: ask the assistant, search GitHub, or search Google.
 - **The assistant** finds plugins and tools, says which model fits a task, and shows you the install command. It waits for your yes before installing anything.
 - **Tools.** Installed skills, plugins and MCP servers with how often you used them, and tools your agents tried to run that aren't installed.
-- **Menu bar** shows how many agents need you, and a notification tells you the moment one starts waiting or gets stuck.
-- **Keys:** ⌘N new agent, ⌘1–⌘4 Agents, Ports, Discover, Tools, ⌘J show or hide the dock, ⌘T new terminal.
+- **Menu bar** shows how many agents need you (click it to jump straight to one), and a notification tells you the moment one starts waiting or gets stuck.
+- **⌘K** finds anything: an agent, a port, a view, an action, or a session to resume.
+- **Ended recently.** Agents you ended or closed in the last week, each one click from picking up where it left off.
+- **Dark mode** follows your Mac.
+- **Keys:** ⌘K find anything, ⌘N new agent, ⌘1–⌘4 Agents, Ports, Discover, Tools, ⌘J show or hide the dock, ⌘T new terminal.
 
 ## Private by default
 

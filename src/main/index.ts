@@ -1,14 +1,26 @@
-import { app, shell, BrowserWindow, Notification, Tray, nativeImage, nativeTheme } from 'electron'
+import {
+  app,
+  shell,
+  BrowserWindow,
+  Menu,
+  Notification,
+  Tray,
+  nativeImage,
+  nativeTheme,
+  type MenuItemConstructorOptions
+} from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { lightsOf, newAlerts } from './alerts'
 import { demoSnapshot, isDemo } from './demo'
 import { registerIpc } from './ipc'
-import { killAllPtys, listPtys } from './pty'
+import { focusSession } from './focus'
+import { killAllPtys, listPtys, ptyForPids } from './pty'
+import { trayEntries, trayKey } from './trayMenu'
 import { takeSnapshot } from './sources'
 import { inventory } from './toolbox'
-import type { Light, RadarSnapshot } from '../shared/types'
+import type { Light, RadarSnapshot, UiCommand } from '../shared/types'
 
 // ponytail: poll every 2 s; switch to the agent's hooks when live push matters
 const POLL_MS = 2000
@@ -62,17 +74,64 @@ function createWindow(): void {
 
 const TRAY_ICON_PX = 18
 
-/** Menu bar: the app icon plus how many agents need you; click to open the window. */
-function updateTray(snap: RadarSnapshot): void {
-  if (!tray) {
-    tray = new Tray(nativeImage.createFromPath(icon).resize({ width: TRAY_ICON_PX }))
-    tray.on('click', () => (win ? win.show() : createWindow()))
+let trayShown = ''
+
+function showWindow(): void {
+  if (win) win.show()
+  else createWindow()
+}
+
+/** Ask the window to do something (from the menu-bar menu). */
+function command(cmd: UiCommand): void {
+  showWindow()
+  win?.webContents.send('ui:command', cmd)
+}
+
+/** Jump to an agent from the menu: its dock tab, its Terminal/iTerm tab, or its app. */
+async function jumpTo(sessionId: string): Promise<void> {
+  const session = lastSnap?.sessions.find((s) => s.sessionId === sessionId)
+  if (!session) return showWindow()
+  try {
+    const { ptyId } = isDemo ? { ptyId: undefined } : await focusSession(session.pid, ptyForPids)
+    if (ptyId) command({ kind: 'showTab', ptyId })
+  } catch (err) {
+    console.error('pointsman: jump from the menu bar failed:', err)
+    showWindow()
   }
+}
+
+function trayMenu(snap: RadarSnapshot): Menu {
+  const items: MenuItemConstructorOptions[] = trayEntries(snap.sessions).map((e) =>
+    e.kind === 'separator'
+      ? { type: 'separator' }
+      : e.kind === 'header'
+        ? { label: e.label, enabled: false }
+        : { label: e.label, click: () => void jumpTo(e.sessionId) }
+  )
+  return Menu.buildFromTemplate([
+    ...items,
+    { type: 'separator' },
+    { label: 'Open Pointsman', click: showWindow },
+    { label: 'New agent…', click: () => command({ kind: 'newAgent' }) },
+    { label: 'Ports', click: () => command({ kind: 'view', view: 'ports' }) },
+    { type: 'separator' },
+    { label: 'Quit Pointsman', role: 'quit' }
+  ])
+}
+
+/** Menu bar: the app icon, how many agents need you, and a menu to jump to them. */
+function updateTray(snap: RadarSnapshot): void {
+  if (!tray) tray = new Tray(nativeImage.createFromPath(icon).resize({ width: TRAY_ICON_PX }))
   const needYou = snap.sessions.filter((s) => s.light === 'stuck' || s.light === 'waiting').length
   tray.setTitle(needYou ? ` ${needYou}` : '')
   tray.setToolTip(
     needYou ? `${APP_NAME}: ${needYou} need you` : `${APP_NAME}: ${snap.sessions.length} agents`
   )
+  const key = trayKey(snap.sessions)
+  if (key !== trayShown) {
+    trayShown = key
+    tray.setContextMenu(trayMenu(snap))
+  }
 }
 
 /** A notification when an agent starts needing you, unless you're already looking at Pointsman. */
@@ -82,7 +141,7 @@ function notify(snap: RadarSnapshot): void {
   if (!Notification.isSupported() || win?.isFocused()) return
   for (const a of alerts) {
     const n = new Notification({ title: a.title, body: a.body })
-    n.on('click', () => (win ? win.show() : createWindow()))
+    n.on('click', showWindow)
     n.show()
   }
 }

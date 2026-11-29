@@ -178,6 +178,8 @@ export interface AgentStart {
   name?: string
   /** the always-on helper: main adds its standing instructions */
   assistant?: boolean
+  /** pick up an earlier session where it left off (--resume <id>); a session id (uuid) */
+  resume?: string
 }
 
 export type PtyKind = 'shell' | 'agent' | 'assistant'
@@ -202,6 +204,25 @@ export interface PtyInfo {
   pid: number
   kind: PtyKind
 }
+
+/** A session that isn't running any more, from the last days of transcripts: can be resumed. */
+export interface RecentSession {
+  sessionId: string
+  /** the session's name if it had one, else your first prompt, shortened */
+  title: string
+  cwd: string
+  project: string
+  lastActivityAt: number
+  model?: string
+  /** how many prompts you gave it */
+  prompts: number
+}
+
+/** Something the menu-bar menu asks the window to do. */
+export type UiCommand =
+  | { kind: 'newAgent' }
+  | { kind: 'showTab'; ptyId: string }
+  | { kind: 'view'; view: 'agents' | 'ports' | 'discover' | 'tools' }
 
 /** A program listening on a TCP port on this Mac. */
 export interface PortInfo {

@@ -33,6 +33,11 @@ describe('agentCommand', () => {
     expect(agentCommand({ task: '--dangerous do it' })).toBe("claude 'dangerous do it'")
   })
 
+  it('resumes an earlier session by id', () => {
+    const id = '0045bc02-2737-4def-836c-142381bedcb1'
+    expect(agentCommand({ resume: id, model: 'opus' })).toBe(`claude --model opus --resume '${id}'`)
+  })
+
   it('starts a bare agent when nothing is chosen', () => {
     expect(agentCommand({})).toBe('claude')
   })

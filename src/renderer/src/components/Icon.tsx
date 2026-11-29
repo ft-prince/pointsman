@@ -24,7 +24,8 @@ const PATHS = {
   check: 'M3.5 8.5l3 3 6-7',
   list: 'M3 4.5h10M3 8h10M3 11.5h10',
   wall: 'M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z',
-  stop: 'M4.5 4.5h7v7h-7z'
+  stop: 'M4.5 4.5h7v7h-7z',
+  resume: 'M3.2 8a4.8 4.8 0 1 0 1.4-3.4M3.5 2.5v2.6h2.6M7 6v4l3-2z'
 } as const
 
 export type IconName = keyof typeof PATHS

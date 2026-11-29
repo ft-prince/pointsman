@@ -4,10 +4,11 @@
 import { statSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { demoInventory, demoJourney, demoPlans, isDemo } from './demo'
-import { DEMO_PORTS } from './demo-live'
+import { DEMO_PORTS, DEMO_RECENT } from './demo-live'
 import { focusSession, sendToSession } from './focus'
 import { installCommand, MAX_QUERY_LENGTH, search, trending } from './github'
 import { isStoppable, listPorts } from './ports'
+import { listRecent } from './recent'
 import { getJourney, getPlans } from './history'
 import { createPty, killPty, listPtys, ptyForPids, resizePty, writePty, type Send } from './pty'
 import { inventory, rescan } from './toolbox'
@@ -69,6 +70,10 @@ function oneOf<T extends string>(v: unknown, allowed: readonly T[], what: string
 const oneLine = (v: string | undefined): string | undefined =>
   v && [...v].map((c) => (c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f ? ' ' : c)).join('')
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const sessionUuid = (v: unknown): string =>
+  typeof v === 'string' && UUID.test(v) ? v : fail('session id to resume')
+
 function agentStart(v: unknown): AgentStart | undefined {
   if (v === undefined || v === null) return undefined
   if (typeof v !== 'object') return fail('agent')
@@ -78,6 +83,7 @@ function agentStart(v: unknown): AgentStart | undefined {
     model: oneOf(a.model, MODEL_ALIASES, 'model'),
     effort: oneOf(a.effort, EFFORTS, 'effort'),
     name: oneLine(optStr(a.name, 'name', MAX_TITLE_LENGTH)),
+    resume: a.resume === undefined || a.resume === null ? undefined : sessionUuid(a.resume),
     assistant: a.assistant === true
   }
 }
@@ -316,6 +322,14 @@ function registerStops(
       if (!isDemo) terminate(session.pid)
       return { ended: true }
     })
+  )
+  ipcMain.handle(
+    'recent:list',
+    logged('recent.list', () =>
+      isDemo
+        ? DEMO_RECENT(Date.now())
+        : listRecent(new Set((getSnapshot()?.sessions ?? []).map((s) => s.sessionId)))
+    )
   )
   ipcMain.handle(
     'ports:list',

@@ -49,9 +49,17 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 - **Ports:** `lsof -nP -iTCP -sTCP:LISTEN` parsed by `parseLsof`; command/cwd/agent per pid cached 30 s; the agent is
   found by walking the program's parent processes to a live session pid. `ports.stop` re-lists, only accepts a pid
   that holds a port, asks natively, then SIGTERM. Demo mode shows `DEMO_PORTS` and never stops anything.
+- **⌘K command box** (`components/Palette.tsx`, ranking in `palette.ts`, commands in `paletteItems.ts`): go to / end
+  agents, actions, views, open / stop ports, resume recent sessions.
+- **Ended recently** (under the Agents list, `components/RecentSessions.tsx`; `src/main/recent.ts listRecent`): sessions
+  from the last 7 days that aren't running (≤ 30, mtime-cached; 30 real sessions in ~50 ms). Resume opens a dock tab
+  with `claude --resume <uuid>` in its folder (`AgentStart.resume`, uuid-checked in ipc.ts).
+- **Menu-bar menu** (`trayMenu.ts` + index.ts): Needs you (click jumps to the agent), Working, Open, New agent…, Ports,
+  Quit; rebuilt only when it changes. Window commands go over `ui:command`.
+- App hooks live in `hooks.ts` (toast, inventory, ports, recent); the top-bar summary in `components/Summary.tsx`.
 - Menu bar: app icon + number of agents that need you. A macOS notification fires when an agent starts waiting or gets
   stuck (`alerts.ts`, not on the first tick, not while Pointsman is focused); clicking it opens the window.
-- Keys (App.tsx, capture phase so terminals don't swallow them): ⌘N new agent, ⌘1-4 views, ⌘J dock, ⌘T terminal.
+- Keys (App.tsx, capture phase so terminals don't swallow them): ⌘K find anything, ⌘N new agent, ⌘1-4 views, ⌘J dock, ⌘T terminal.
 - Design: `styles/app.css` (rules in its header) + `styles/dialog.css`. Terminals use a light theme to match.
 
 ## Architecture

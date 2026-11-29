@@ -1,18 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type {
   AgentStart,
-  Inventory,
   PortInfo,
   RadarSnapshot,
+  RecentSession,
   SessionView
 } from '../../shared/types'
+import { Palette } from './components/Palette'
+import { RecentSessions } from './components/RecentSessions'
+import { Summary } from './components/Summary'
+import { paletteItems } from './paletteItems'
+import { plainError, useInventory, usePorts, useRecent, useToast } from './hooks'
 import { DropZones, Dock, Splitter } from './components/Dock'
 import { useDockLayout } from './dockLayout'
 import { Icon } from './components/Icon'
 import { LayoutSwitch, type AgentsLayout } from './components/LayoutSwitch'
 import { Logo } from './components/Logo'
 import { NewAgentDialog } from './components/NewAgentDialog'
-import { allUsage, needsYou, usageText } from './format'
 import { Agents } from './screens/Agents'
 import { Discover } from './screens/Discover'
 import { Monitor } from './screens/Monitor'
@@ -20,7 +24,6 @@ import { Ports } from './screens/Ports'
 import { Toolbox } from './screens/Toolbox'
 import { useTerminals } from './useTerminals'
 
-const TOAST_MS = 4000
 const LAYOUT_KEY = 'pointsman.agentsLayout'
 const api = window.pointsman
 type View = 'agents' | 'ports' | 'discover' | 'tools'
@@ -30,81 +33,6 @@ const VIEWS: { id: View; label: string }[] = [
   { id: 'discover', label: 'Discover' },
   { id: 'tools', label: 'Tools' }
 ]
-
-/** Electron wraps main-process errors as "Error invoking remote method 'x': Error: <message>". */
-const plainError = (err: unknown): string =>
-  (err instanceof Error ? err.message : String(err)).replace(/^.*Error: /, '')
-
-function useToast(): [string, (msg: string) => void] {
-  const [msg, setMsg] = useState('')
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const show = useCallback((m: string) => {
-    clearTimeout(timer.current)
-    setMsg(m)
-    timer.current = setTimeout(() => setMsg(''), TOAST_MS)
-  }, [])
-  return [msg, show]
-}
-
-function useInventory(): [Inventory | null, () => void] {
-  const [inventory, setInventory] = useState<Inventory | null>(null)
-  const fail = (e: unknown): void => console.error('pointsman: toolbox failed', e)
-  useEffect(() => {
-    api.toolbox.inventory().then(setInventory).catch(fail)
-  }, [])
-  const rescan = (): void => {
-    setInventory(null)
-    api.toolbox.rescan().then(setInventory).catch(fail)
-  }
-  return [inventory, rescan]
-}
-
-const PORTS_EVERY_MS = 10_000
-
-/** Listening ports, refreshed every 10 s (lsof is cheap; per-program details are cached in main). */
-function usePorts(): { ports: PortInfo[] | null; error: string; refresh: () => void } {
-  const [ports, setPorts] = useState<PortInfo[] | null>(null)
-  const [error, setError] = useState('')
-  const refresh = useCallback(() => {
-    api.ports
-      .list()
-      .then((list) => {
-        setPorts(list)
-        setError('')
-      })
-      .catch((err: unknown) => {
-        console.error('pointsman: ports failed', err)
-        setError("Couldn't list ports.")
-      })
-  }, [])
-  useEffect(() => {
-    refresh()
-    const t = setInterval(refresh, PORTS_EVERY_MS)
-    return () => clearInterval(t)
-  }, [refresh])
-  return { ports, error, refresh }
-}
-
-function Summary({ sessions }: { sessions: SessionView[] }): React.JSX.Element | null {
-  if (sessions.length === 0) return null
-  const hot = sessions.filter(needsYou).length
-  const working = sessions.filter((s) => s.light === 'working').length
-  const idle = sessions.filter((s) => s.light === 'idle').length
-  const rest = [working && `${working} working`, idle && `${idle} idle`].filter(Boolean)
-  const spend = usageText(allUsage(sessions))
-  return (
-    <span
-      className="summary"
-      aria-live="polite"
-      title="Spend is estimated at API list prices for the agents running now. Plans with a monthly price don't pay per token."
-    >
-      {hot > 0 && <span className="hot">{hot} need you</span>}
-      {hot > 0 && rest.length > 0 && ' · '}
-      {rest.join(' · ')}
-      {spend && <span className="spend"> · {spend}</span>}
-    </span>
-  )
-}
 
 export default function App(): React.JSX.Element {
   const [snap, setSnap] = useState<RadarSnapshot | null>(null)
@@ -124,6 +52,8 @@ export default function App(): React.JSX.Element {
   const [dialog, setDialog] = useState<{ folder?: string }>()
   const term = useTerminals(showToast)
   const ports = usePorts()
+  const recent = useRecent()
+  const [paletteOpen, setPaletteOpen] = useState(false)
 
   useEffect(() => api.radar.onSnapshot(setSnap), [])
 
@@ -135,6 +65,7 @@ export default function App(): React.JSX.Element {
       const view = VIEWS[Number(e.key) - 1]
       const action: Record<string, () => void> = {
         n: () => setDialog({}),
+        k: () => setPaletteOpen((o) => !o),
         j: () => updateLayout({ open: !layout.open }),
         t: () => {
           updateLayout({ open: true })
@@ -187,6 +118,32 @@ export default function App(): React.JSX.Element {
     updateLayout({ open: true })
     void term.open({ cwd, agent: start, title: start.name || cwd.split('/').pop() })
   }
+
+  const resume = (r: RecentSession): void => {
+    updateLayout({ open: true })
+    void term.open({ cwd: r.cwd, agent: { resume: r.sessionId, name: r.title }, title: r.title })
+    recent.refresh()
+  }
+
+  const stopPort = (p: PortInfo): void =>
+    void api.ports
+      .stop(p.pid)
+      .then((r) => r.stopped && ports.refresh())
+      .catch((err: unknown) => showToast(`Couldn't stop :${p.port}: ${plainError(err)}`))
+
+  // menu-bar menu → window
+  useEffect(
+    () =>
+      api.ui.onCommand((cmd) => {
+        if (cmd.kind === 'newAgent') setDialog({})
+        if (cmd.kind === 'view') setView(cmd.view)
+        if (cmd.kind === 'showTab') {
+          term.setActive(cmd.ptyId)
+          updateLayout({ open: true })
+        }
+      }),
+    [term, updateLayout]
+  )
 
   const ask = (prompt: string): void => {
     updateLayout({ open: true })
@@ -262,6 +219,7 @@ export default function App(): React.JSX.Element {
                 end={end}
                 newAgent={(cwd) => setDialog({ folder: cwd })}
               />
+              <RecentSessions sessions={recent.recent} onResume={resume} />
             </div>
           )}
           {view === 'agents' && agentsLayout === 'wall' && (
@@ -318,6 +276,30 @@ export default function App(): React.JSX.Element {
           initialFolder={dialog.folder}
           onStart={startAgent}
           onClose={() => setDialog(undefined)}
+        />
+      )}
+      {paletteOpen && (
+        <Palette
+          onClose={() => setPaletteOpen(false)}
+          items={paletteItems({
+            sessions: snap?.sessions ?? [],
+            ports: ports.ports ?? [],
+            recent: recent.recent ?? [],
+            now: snap?.at ?? 0,
+            setView,
+            setLayout: chooseLayout,
+            newAgent: () => setDialog({}),
+            newTerminal: () => {
+              updateLayout({ open: true })
+              void term.open({})
+            },
+            toggleDock: () => updateLayout({ open: !layout.open }),
+            go,
+            end,
+            openPort: (port) => window.open(`http://localhost:${port}`),
+            stopPort,
+            resume
+          })}
         />
       )}
       {toast && (
