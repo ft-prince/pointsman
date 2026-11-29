@@ -7,8 +7,7 @@
 <p align="center"><img src="assets/screenshot-agents.png" alt="Pointsman: agents grouped by project on the left, the assistant docked on the right" width="900"></p>
 
 <p align="center">
-  <img src="assets/screenshot-new-agent.png" alt="New agent: a model and effort recommendation for the task" width="440">
-  <img src="assets/screenshot-discover.png" alt="Discover: find something for a task, and what's trending on GitHub" width="440">
+  <img src="assets/screenshot-new-agent.png" alt="New agent: a model and effort recommendation for the task" width="600">
 </p>
 
 <p align="center"><sub>Screenshots use the built-in demo data (<code>POINTSMAN_DEMO=1</code>).</sub></p>
