@@ -26,6 +26,7 @@
 }
 .board-face h2 { margin: 0; font: 400 30px 'Marker Felt', 'Chalkboard SE', cursive; color: #c22c1c; display: flex; justify-content: space-between; align-items: baseline; }
 .board-face.personal h2 { color: #3b2f1c; }
+.board-face.personal h2 small { color: #5c4527; }
 .board-face h2 small { font: 500 12px var(--font-mono); color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
 .hand { font-family: 'Marker Felt', 'Chalkboard SE', cursive; font-size: 18px; color: #1f3e8a; }
 .board-face.personal .hand { color: #3b2f1c; }

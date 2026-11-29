@@ -38,6 +38,11 @@
 .obj:hover .tag, .obj:focus-visible .tag { opacity: 1; }
 .obj.tag-below .tag { bottom: auto; top: calc(100% + 10px); }
 
+/* drawn parts are spans (buttons may only hold phrasing content), so make them boxes */
+.mon-bezel, .mon-stand, .mon-foot, .lap-lid, .lap-screen, .lap-base, .lap-notch, .roll-body,
+.tb-handle, .tb-lid, .mug-body, .mouse-body, .wb-face, .cork-face { display: block; }
+.mon-screen, .sign-body { color: var(--flap-ink); }
+
 /* departure sign (wall) */
 .sign { left: 500px; top: 34px; width: 330px; }
 .sign-body { background: var(--flap); border-radius: 10px; padding: 10px 12px; box-shadow: inset 0 0 0 1px #000, 0 2px 0 #000; display: grid; gap: 6px; }
@@ -45,7 +50,7 @@
 .sign-wire { position: absolute; top: -26px; width: 1.5px; height: 26px; background: #6f685e; }
 
 /* office whiteboard */
-.wb { left: 40px; top: 40px; width: 420px; height: 300px; }
+.wb { left: 40px; top: 40px; width: 420px; height: 250px; }
 .wb-frame { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(#d7d3cc, #bdb7ad); padding: 9px; }
 .wb-face {
   height: 100%; border-radius: 5px; background: linear-gradient(160deg, #ffffff, #f2f1ee 60%, #ebe9e4);
@@ -85,7 +90,7 @@
 .mon-empty { color: #8d877d; font: 13px var(--font-mono); padding: 70px 0; text-align: center; }
 
 /* laptop */
-.laptop { left: 140px; top: 290px; width: 330px; }
+.laptop { left: 175px; top: 290px; width: 320px; }
 .lap-lid { background: linear-gradient(#cfcac1, #b9b3a8); border-radius: 12px 12px 2px 2px; padding: 9px 9px 7px; }
 .lap-screen { height: 166px; border-radius: 4px; background: #121110; padding: 10px 12px; font: 11.5px/1.55 var(--font-mono); color: #d9d3c7; text-align: left; overflow: hidden; }
 .lap-screen .p { color: var(--accent); }
@@ -121,12 +126,12 @@
 .roll-label { position: absolute; left: 18px; top: 13px; font: 700 12px var(--font-mono); color: #e8eef8; letter-spacing: 0.16em; }
 
 /* lamp: the shade glows with the most urgent signal */
-.lamp-obj { left: 20px; top: 210px; width: 120px; height: 240px; }
+.lamp-obj { left: 18px; top: 304px; width: 120px; height: 146px; }
 .lamp-shade { position: absolute; left: 34px; top: 0; width: 86px; height: 52px; border-radius: 43px 43px 6px 6px; background: linear-gradient(#3a3631, #1d1b18); }
 .lamp-bulb { position: absolute; left: 52px; top: 44px; width: 50px; height: 16px; border-radius: 50%; background: var(--off); }
-.lamp-arm { position: absolute; left: 58px; top: 50px; width: 6px; height: 182px; background: linear-gradient(90deg, #9a948a, #d9d4cb); transform: rotate(-8deg); transform-origin: bottom; }
+.lamp-arm { position: absolute; left: 58px; top: 48px; width: 6px; height: 90px; background: linear-gradient(90deg, #9a948a, #d9d4cb); transform: rotate(-8deg); transform-origin: bottom; }
 .lamp-foot { position: absolute; left: 30px; bottom: 0; width: 80px; height: 14px; border-radius: 8px 8px 3px 3px; background: linear-gradient(#3a3631, #1d1b18); }
-.lamp-obj .glow { position: absolute; left: 20px; top: 50px; width: 120px; height: 170px; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); opacity: 0.28; pointer-events: none; }
+.lamp-obj .glow { position: absolute; left: 20px; top: 52px; width: 120px; height: 96px; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); opacity: 0.28; pointer-events: none; }
 .light-working { --signal: var(--go); }
 .light-waiting { --signal: var(--caution); }
 .light-stuck { --signal: var(--danger); }
@@ -135,7 +140,7 @@
 .lamp-obj.light-idle .glow { display: none; }
 
 /* chai */
-.mug { left: 455px; top: 400px; width: 46px; height: 50px; }
+.mug { left: 985px; top: 400px; width: 46px; height: 50px; }
 .mug-body { width: 40px; height: 46px; border-radius: 4px 4px 12px 12px; background: linear-gradient(90deg, #f6f3ee, #dcd6cc); position: relative; }
 .mug-body::after { content: ''; position: absolute; right: -11px; top: 10px; width: 12px; height: 18px; border: 4px solid #dcd6cc; border-left: 0; border-radius: 0 10px 10px 0; }
 .steam { position: absolute; left: 10px; top: -26px; width: 20px; height: 24px; opacity: 0.5; }

@@ -14,9 +14,9 @@ import {
 } from './radar'
 import type { RadarSnapshot } from '../shared/types'
 
-export const CLAUDE_DIR = join(homedir(), '.claude')
-const SESSIONS_DIR = join(CLAUDE_DIR, 'sessions')
-export const PROJECTS_DIR = join(CLAUDE_DIR, 'projects')
+export const AGENT_DIR = join(homedir(), '.claude')
+const SESSIONS_DIR = join(AGENT_DIR, 'sessions')
+export const PROJECTS_DIR = join(AGENT_DIR, 'projects')
 /** Only the end of a transcript matters; some lines carry whole images, so read generously. */
 const TAIL_BYTES = 512 * 1024
 

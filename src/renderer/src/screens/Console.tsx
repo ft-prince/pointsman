@@ -10,13 +10,29 @@ const THEME = {
   cursor: '#ff5a1f',
   cursorAccent: '#121110',
   selectionBackground: '#5a3a28',
-  black: '#1d1b18', red: '#ff6a45', green: '#7fe0a6', yellow: '#f5a623',
-  blue: '#8fb0e8', magenta: '#d7a3e8', cyan: '#7fd3d0', white: '#e9e4d9',
-  brightBlack: '#6f685e', brightRed: '#ff8a6a', brightGreen: '#a6f0c3', brightYellow: '#ffc457',
-  brightBlue: '#b2cbf5', brightMagenta: '#e8c2f2', brightCyan: '#a5e6e3', brightWhite: '#ffffff'
+  black: '#1d1b18',
+  red: '#ff6a45',
+  green: '#7fe0a6',
+  yellow: '#f5a623',
+  blue: '#8fb0e8',
+  magenta: '#d7a3e8',
+  cyan: '#7fd3d0',
+  white: '#e9e4d9',
+  brightBlack: '#6f685e',
+  brightRed: '#ff8a6a',
+  brightGreen: '#a6f0c3',
+  brightYellow: '#ffc457',
+  brightBlue: '#b2cbf5',
+  brightMagenta: '#e8c2f2',
+  brightCyan: '#a5e6e3',
+  brightWhite: '#ffffff'
 }
 
-interface Term { term: Terminal; fit: FitAddon; opened: boolean; exited: boolean }
+interface Term {
+  term: Terminal
+  fit: FitAddon
+  opened: boolean
+}
 
 interface Props {
   ptys: PtyInfo[]
@@ -30,18 +46,35 @@ interface Props {
   onNew: (cwd: string | undefined, agent: boolean, task?: string) => void
 }
 
-export function Console({ ptys, active, visible, folders, wantAgent, onActivate, onClose, onNew }: Props): React.JSX.Element {
+export function Console({
+  ptys,
+  active,
+  visible,
+  folders,
+  wantAgent,
+  onActivate,
+  onClose,
+  onNew
+}: Props): React.JSX.Element {
   const terms = useRef(new Map<string, Term>())
-  const [, bump] = useState(0)
+  const [exited, setExited] = useState<ReadonlySet<string>>(new Set())
 
   const get = (id: string): Term => {
     let t = terms.current.get(id)
     if (!t) {
-      const term = new Terminal({ theme: THEME, fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', fontSize: 13, lineHeight: 1.25, cursorBlink: true, scrollback: 5000, allowProposedApi: false })
+      const term = new Terminal({
+        theme: THEME,
+        fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+        fontSize: 13,
+        lineHeight: 1.25,
+        cursorBlink: true,
+        scrollback: 5000,
+        allowProposedApi: false
+      })
       const fit = new FitAddon()
       term.loadAddon(fit)
       term.onData((d) => window.pointsman.pty.write(id, d))
-      t = { term, fit, opened: false, exited: false }
+      t = { term, fit, opened: false }
       terms.current.set(id, t)
     }
     return t
@@ -52,9 +85,8 @@ export function Console({ ptys, active, visible, folders, wantAgent, onActivate,
     const offData = window.pointsman.pty.onData((id, data) => get(id).term.write(data))
     const offExit = window.pointsman.pty.onExit((id, code) => {
       const t = get(id)
-      t.exited = true
       t.term.write(`\r\n\x1b[2m[process exited with code ${code}]\x1b[0m\r\n`)
-      bump((n) => n + 1)
+      setExited((prev) => new Set(prev).add(id))
     })
     return () => {
       offData()
@@ -108,10 +140,32 @@ export function Console({ ptys, active, visible, folders, wantAgent, onActivate,
       <div className="picker">
         <div className="seg dark" role="tablist" aria-label="Terminals">
           {ptys.map((p) => (
-            <button key={p.id} role="tab" aria-pressed={p.id === active} onClick={() => onActivate(p.id)} title={p.cwd}>
-              {terms.current.get(p.id)?.exited ? '○' : '●'} {p.title}
-              <span role="button" tabIndex={0} aria-label={`Close ${p.title}`} onClick={(e) => { e.stopPropagation(); onClose(p.id) }}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); onClose(p.id) } }} style={{ marginLeft: 6, opacity: 0.6 }}>✕</span>
+            <button
+              key={p.id}
+              role="tab"
+              aria-pressed={p.id === active}
+              onClick={() => onActivate(p.id)}
+              title={p.cwd}
+            >
+              {exited.has(p.id) ? '○' : '●'} {p.title}
+              <span
+                role="button"
+                tabIndex={0}
+                aria-label={`Close ${p.title}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onClose(p.id)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.stopPropagation()
+                    onClose(p.id)
+                  }
+                }}
+                style={{ marginLeft: 6, opacity: 0.6 }}
+              >
+                ✕
+              </span>
             </button>
           ))}
           {ptys.length === 0 && <button disabled>no terminals yet</button>}
@@ -121,17 +175,29 @@ export function Console({ ptys, active, visible, folders, wantAgent, onActivate,
       <div className="screen">
         {ptys.length === 0 && (
           <p className="mono" style={{ color: '#8d877d', padding: 24, margin: 0 }}>
-            Pick a folder and press <b style={{ color: '#ff5a1f' }}>Start agent</b>, or open a plain shell.
-            <br />Install suggestions from the toolbox land here too, typed but not run.
+            Pick a folder and press <b style={{ color: '#ff5a1f' }}>Start agent</b>, or open a plain
+            shell.
+            <br />
+            Install suggestions from the toolbox land here too, typed but not run.
           </p>
         )}
-        {ptys.map((p) => <div key={p.id} className="term" hidden={p.id !== active} ref={mount(p.id)} />)}
+        {ptys.map((p) => (
+          <div key={p.id} className="term" hidden={p.id !== active} ref={mount(p.id)} />
+        ))}
       </div>
     </div>
   )
 }
 
-function NewAgent({ folders, autoFocus, onNew }: { folders: string[]; autoFocus: boolean; onNew: Props['onNew'] }): React.JSX.Element {
+function NewAgent({
+  folders,
+  autoFocus,
+  onNew
+}: {
+  folders: string[]
+  autoFocus: boolean
+  onNew: Props['onNew']
+}): React.JSX.Element {
   const [cwd, setCwd] = useState('')
   const [task, setTask] = useState('')
   const taskRef = useRef<HTMLInputElement>(null)
@@ -147,14 +213,39 @@ function NewAgent({ folders, autoFocus, onNew }: { folders: string[]; autoFocus:
   }
 
   return (
-    <form className="add-row" onSubmit={(e) => { e.preventDefault(); onNew(folder, true, task.trim() || undefined); setTask('') }}>
-      <select value={folder ?? ''} onChange={(e) => (e.target.value === '__pick' ? choose() : setCwd(e.target.value))} aria-label="Folder">
-        {[...new Set([cwd, ...folders].filter(Boolean))].map((f) => <option key={f} value={f}>{f.split('/').pop()}</option>)}
+    <form
+      className="add-row"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onNew(folder, true, task.trim() || undefined)
+        setTask('')
+      }}
+    >
+      <select
+        value={folder ?? ''}
+        onChange={(e) => (e.target.value === '__pick' ? choose() : setCwd(e.target.value))}
+        aria-label="Folder"
+      >
+        {[...new Set([cwd, ...folders].filter(Boolean))].map((f) => (
+          <option key={f} value={f}>
+            {f.split('/').pop()}
+          </option>
+        ))}
         <option value="__pick">Choose folder…</option>
       </select>
-      <input ref={taskRef} value={task} onChange={(e) => setTask(e.target.value)} placeholder="first task for the agent (optional)" aria-label="First task" />
-      <button className="key accent" type="submit">Start agent</button>
-      <button className="key" type="button" onClick={() => onNew(folder, false)}>Shell</button>
+      <input
+        ref={taskRef}
+        value={task}
+        onChange={(e) => setTask(e.target.value)}
+        placeholder="first task for the agent (optional)"
+        aria-label="First task"
+      />
+      <button className="key accent" type="submit">
+        Start agent
+      </button>
+      <button className="key" type="button" onClick={() => onNew(folder, false)}>
+        Shell
+      </button>
     </form>
   )
 }

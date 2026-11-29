@@ -35,7 +35,8 @@ export const shortPath = (file: string, cwd: string): string => {
 export const fileName = (file: string): string => file.split('/').pop() ?? file
 
 export const byLight = (a: SessionView, b: SessionView): number =>
-  LIGHT_ORDER.indexOf(a.light) - LIGHT_ORDER.indexOf(b.light) || (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0)
+  LIGHT_ORDER.indexOf(a.light) - LIGHT_ORDER.indexOf(b.light) ||
+  (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0)
 
 /** The most urgent light on the desk: drives the lamp and the menu-bar colour. */
 export function worstLight(sessions: SessionView[]): Light {

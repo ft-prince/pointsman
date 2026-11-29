@@ -7,7 +7,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { readMatchingLines } from './lines'
-import { CLAUDE_DIR, PROJECTS_DIR } from './sources'
+import { AGENT_DIR, PROJECTS_DIR } from './sources'
 import {
   installFor,
   missingToolsInLine,
@@ -27,9 +27,9 @@ const SCAN_NEEDLES = [
   'command not found',
   "Executable doesn't exist"
 ]
-const SKILLS_DIR = join(CLAUDE_DIR, 'skills')
-const PLUGINS_FILE = join(CLAUDE_DIR, 'plugins', 'installed_plugins.json')
-const SETTINGS_FILE = join(CLAUDE_DIR, 'settings.json')
+const SKILLS_DIR = join(AGENT_DIR, 'skills')
+const PLUGINS_FILE = join(AGENT_DIR, 'plugins', 'installed_plugins.json')
+const SETTINGS_FILE = join(AGENT_DIR, 'settings.json')
 const USER_CONFIG_FILE = join(homedir(), '.claude.json')
 const PLAYWRIGHT_CACHE =
   process.platform === 'darwin'

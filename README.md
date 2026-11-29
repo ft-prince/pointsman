@@ -4,7 +4,14 @@
 
 <p align="center"><strong>A control desk for your coding agents.</strong></p>
 
-<!-- screenshots: assets/screenshot-desk.png, assets/screenshot-board.png -->
+<p align="center"><img src="assets/screenshot-desk.png" alt="The Pointsman desk: departures sign, monitor with live sessions, laptop console, office whiteboard, personal cork board, toolbox" width="900"></p>
+
+<p align="center">
+  <img src="assets/screenshot-board.png" alt="Board: split-flap departures and the rail drawing with a conflict" width="440">
+  <img src="assets/screenshot-journey.png" alt="Journey: a session drawn as a route with a held leg" width="440">
+</p>
+
+<p align="center"><sub>Screenshots use the built-in demo data (<code>POINTSMAN_DEMO=1</code>).</sub></p>
 
 Pointsman watches every coding-agent session on your machine, terminal or desktop app, and shows who's working on which file, who's stuck, who needs you, and when two agents are about to edit the same file. Named after the railway pointsman who switches the tracks so trains don't collide.
 

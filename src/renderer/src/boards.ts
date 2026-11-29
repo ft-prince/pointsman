@@ -65,9 +65,13 @@ export function useChecklist(): {
     add: (text, board, cwd) => {
       const t = text.trim().slice(0, 300)
       if (!t) return
-      setItems((prev) => [...prev, { id: crypto.randomUUID(), text: t, done: false, board, cwd, createdAt: Date.now() }])
+      setItems((prev) => [
+        ...prev,
+        { id: crypto.randomUUID(), text: t, done: false, board, cwd, createdAt: Date.now() }
+      ])
     },
-    toggle: (id) => setItems((prev) => prev.map((i) => (i.id === id ? { ...i, done: !i.done } : i))),
+    toggle: (id) =>
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, done: !i.done } : i))),
     remove: (id) => setItems((prev) => prev.filter((i) => i.id !== id))
   }
 }
