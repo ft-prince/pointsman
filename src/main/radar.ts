@@ -34,6 +34,7 @@ export interface TranscriptSummary {
   lastActivityAt?: number
   editedFiles: string[]
   stuckReason?: string
+  model?: string
 }
 
 interface ToolCall {
@@ -70,6 +71,7 @@ export function summarizeTranscript(lines: string[], now: number): TranscriptSum
   const errors: boolean[] = [] // tool results in order: true = failed
   let branch: string | undefined
   let lastActivityAt: number | undefined
+  let model: string | undefined
 
   for (const line of lines) {
     let entry: Record<string, unknown>
@@ -83,7 +85,14 @@ export function summarizeTranscript(lines: string[], now: number): TranscriptSum
     if (!Number.isNaN(at)) lastActivityAt = at
     if (typeof entry.gitBranch === 'string' && entry.gitBranch) branch = entry.gitBranch
 
-    const content = asRecord(entry.message).content
+    const message = asRecord(entry.message)
+    if (
+      entry.type === 'assistant' &&
+      typeof message.model === 'string' &&
+      message.model.startsWith('claude')
+    )
+      model = message.model
+    const content = message.content
     if (!Array.isArray(content)) continue
     for (const block of content.map(asRecord)) {
       if (block.type === 'tool_use' && typeof block.name === 'string') {
@@ -117,7 +126,8 @@ export function summarizeTranscript(lines: string[], now: number): TranscriptSum
     lastTool: last && toolLabel(last),
     lastActivityAt,
     editedFiles,
-    stuckReason: stuckReason(calls, errors)
+    stuckReason: stuckReason(calls, errors),
+    model
   }
 }
 
@@ -167,7 +177,8 @@ export function toView(raw: RawSession, summary: TranscriptSummary, now: number)
     lastTool: summary.lastTool,
     lastActivityAt: summary.lastActivityAt ?? raw.statusUpdatedAt ?? raw.updatedAt,
     editedFiles: summary.editedFiles,
-    stuckReason: summary.stuckReason
+    stuckReason: summary.stuckReason,
+    model: summary.model
   }
 }
 

@@ -355,3 +355,29 @@ export function demoInventory(now = Date.now()): Inventory {
     scanDays: 30
   }
 }
+
+/** What the docked assistant shows in demo mode, instead of starting a real agent. */
+export const DEMO_ASSISTANT_TEXT = [
+  '\x1b[1mPointsman assistant\x1b[0m  \x1b[2mSonnet · medium\x1b[0m',
+  '',
+  '\x1b[2m›\x1b[0m Find a plugin to test my React app',
+  '  in a real browser.',
+  '',
+  'Top three on GitHub this month:',
+  '',
+  '  1. \x1b[1mbrowser-pilot\x1b[0m  4,210 stars',
+  '     drives a real browser, screenshots',
+  '  2. \x1b[1mreact-probe\x1b[0m    1,880 stars',
+  '     component tests, no real browser',
+  '  3. \x1b[1mclickpath\x1b[0m        960 stars',
+  '     records flows, flaky on CI',
+  '',
+  'browser-pilot fits. To install it:',
+  '',
+  '  \x1b[36mclaude plugin marketplace add \\\r\n    example/browser-pilot\x1b[0m',
+  '',
+  'Say yes and I will run it. Writing the',
+  'tests is everyday work: Sonnet at',
+  'medium effort is enough.',
+  ''
+].join('\r\n')

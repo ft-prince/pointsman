@@ -22,6 +22,8 @@ export interface SessionView {
   /** files edited in the recent window, newest first */
   editedFiles: string[]
   stuckReason?: string
+  /** model id from the newest reply, e.g. "claude-opus-5-5" */
+  model?: string
 }
 
 /** Two or more sessions edited the same file recently. */
@@ -138,6 +140,26 @@ export interface RepoHit {
 
 // ---------- console ----------
 
+/** Model aliases the agent CLI accepts for --model. */
+export type ModelAlias = 'haiku' | 'sonnet' | 'opus' | 'fable'
+export const MODEL_ALIASES: readonly ModelAlias[] = ['haiku', 'sonnet', 'opus', 'fable']
+
+/** Levels the agent CLI accepts for --effort. */
+export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
+export const EFFORTS: readonly Effort[] = ['low', 'medium', 'high', 'xhigh', 'max']
+
+export interface AgentStart {
+  task?: string
+  model?: ModelAlias
+  effort?: Effort
+  /** session display name (--name) */
+  name?: string
+  /** the always-on helper: main adds its standing instructions */
+  assistant?: boolean
+}
+
+export type PtyKind = 'shell' | 'agent' | 'assistant'
+
 export interface PtyRequest {
   /** folder to start in; defaults to home. Must be an existing directory. */
   cwd?: string
@@ -145,8 +167,8 @@ export interface PtyRequest {
   command?: string
   /** press Enter after typing `command`; false = you review it and press Enter yourself */
   run?: boolean
-  /** start the coding agent in this shell, optionally with a first task (main quotes it safely) */
-  agent?: { task?: string }
+  /** start the coding agent in this shell (main builds and quotes the command) */
+  agent?: AgentStart
   title?: string
 }
 
@@ -154,4 +176,17 @@ export interface PtyInfo {
   id: string
   title: string
   cwd: string
+  /** the shell's process id; agents started in it are its children */
+  pid: number
+  kind: PtyKind
 }
+
+/** Where Go landed: a dock tab (ptyId) when the agent runs inside Pointsman, else its own app. */
+export interface FocusResult {
+  ptyId?: string
+}
+
+// ---------- discover ----------
+
+export type TrendingTopic = 'plugins' | 'skills' | 'mcp' | 'agents'
+export const TRENDING_TOPICS: readonly TrendingTopic[] = ['plugins', 'skills', 'mcp', 'agents']

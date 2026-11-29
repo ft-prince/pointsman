@@ -80,3 +80,27 @@ Every step, newest at the bottom. Format:
   POINTSMAN_DEMO=1 and captured it over the DevTools protocol at 1280×820 and 960×640 (list, opened row,
   Tools): nothing clipped. Real process tree read for one terminal and one desktop session.
 - Next: owner tries Go on real sessions; see HANDOFF next steps.
+
+## 2026-11-29 · v0.3: dock with terminals and assistant, model advisor, Discover
+- Did: one-place workspace. `components/Dock.tsx` (+ `dockLayout.ts`): tabs for the assistant and terminals, left /
+  right / bottom by dragging the grip or 3 buttons, splitter resize, hide; remembered. `termRegistry.ts`,
+  `components/Terminal.tsx`, `useTerminals.ts` (xterm per tab, light theme; assistant started once on launch, picks
+  up running shells after a reload). `advisor.ts` (+13 tests) and `components/NewAgentDialog.tsx`: live model/effort
+  recommendation with reason and price, overrides; starts `claude --model --effort --name 'task'` in the dock.
+  `screens/Discover.tsx` + `github.ts trending()` (+13 tests): task box (ask assistant / GitHub / Google) and GitHub
+  trending by topic and range. Model id per session from the transcript (`radar.ts`, shown on rows). Contract:
+  `ModelAlias`, `Effort`, `AgentStart`, `PtyInfo.pid/kind`, `FocusResult`, `discover.*`; `sessions.startAgent`
+  removed (agents start in the dock). Go returns `{ptyId}` for agents running in a dock tab. Demo mode never starts
+  real agents (made-up assistant transcript). Two helper agents built the advisor/dialog and Discover in parallel;
+  a fresh reviewer checked the diff.
+- Why: owner wants everything in one place: terminals, a always-on helper session that finds plugins and installs
+  them on request, trending tools, and advice on which model and effort to use.
+- Checked: tests, typecheck, eslint, build pass; demo app captured at 1440×900 and 1280×820: agents + dock right,
+  dock bottom, New agent dialog, Discover with live GitHub trending. Model guidance taken from the current model
+  table (prices 2026-11). CLI flags verified with `claude --help` (`--model`, `--effort`, `--name`,
+  `--append-system-prompt`).
+- Review fixes (fresh reviewer): agents start with `exec` so quitting one ends its tab and "Ask the assistant" can
+  never type into a bare shell; closed tabs can't be resurrected by late output; task/name control characters become
+  spaces and a leading "-" is dropped (no CLI option injection); trending rethrows gh failures so the page says so;
+  close/ask use fresh state and one assistant start at a time; splitter handles pointercancel.
+- Next: owner uses it daily; tune `ASSISTANT_PROMPT` and advisor keywords from real tasks.

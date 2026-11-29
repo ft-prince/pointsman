@@ -1,0 +1,251 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { EFFORTS, MODEL_ALIASES } from '../../../shared/types'
+import type { AgentStart, Effort, ModelAlias } from '../../../shared/types'
+import { advise, EFFORT_INFO, MODEL_INFO } from '../advisor'
+import { Icon } from './Icon'
+
+interface Props {
+  /** folders of running agents, most recent first */
+  folders: string[]
+  initialFolder?: string
+  onStart: (cwd: string, start: AgentStart) => void
+  onClose: () => void
+}
+
+const NAME_WORDS = 4
+const NAME_MAX_CHARS = 40
+
+function suggestName(task: string): string {
+  const words = task.trim().split(/\s+/).slice(0, NAME_WORDS).join(' ')
+  return words.length > NAME_MAX_CHARS ? `${words.slice(0, NAME_MAX_CHARS).trimEnd()}…` : words
+}
+
+function errorText(err: unknown): string {
+  return err instanceof Error ? err.message : String(err)
+}
+
+interface SegmentedProps<T extends string> {
+  legend: string
+  name: string
+  options: readonly T[]
+  value: T
+  onChange: (value: T) => void
+  label: (option: T) => string
+  blurb?: (option: T) => string
+}
+
+function Segmented<T extends string>(props: SegmentedProps<T>): React.JSX.Element {
+  const { legend, name, options, value, onChange, label, blurb } = props
+  return (
+    <fieldset className="dlg-field">
+      <legend className="dlg-label">{legend}</legend>
+      <div className={`dlg-seg dlg-seg-${options.length}`}>
+        {options.map((option) => (
+          <label key={option} className="dlg-seg-item">
+            <input
+              type="radio"
+              className="sr-only"
+              name={name}
+              value={option}
+              checked={option === value}
+              onChange={() => onChange(option)}
+            />
+            <span className="dlg-seg-title">{label(option)}</span>
+            {blurb && <span className="dlg-seg-blurb">{blurb(option)}</span>}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+export function NewAgentDialog({
+  folders,
+  initialFolder,
+  onStart,
+  onClose
+}: Props): React.JSX.Element {
+  const titleId = useId()
+  const taskId = useId()
+  const folderId = useId()
+  const nameId = useId()
+  const taskRef = useRef<HTMLTextAreaElement>(null)
+
+  const [folder, setFolder] = useState(initialFolder ?? folders[0] ?? '')
+  const [task, setTask] = useState('')
+  const [name, setName] = useState('')
+  const [modelChoice, setModelChoice] = useState<ModelAlias | null>(null)
+  const [effortChoice, setEffortChoice] = useState<Effort | null>(null)
+  const [pickError, setPickError] = useState<string | null>(null)
+
+  const advice = useMemo(() => advise(task), [task])
+  const model = modelChoice ?? advice.model
+  const effort = effortChoice ?? advice.effort
+  const isOverridden = modelChoice !== null || effortChoice !== null
+  const folderOptions = useMemo(
+    () => [...new Set([folder, ...folders])].filter((f) => f !== ''),
+    [folder, folders]
+  )
+
+  useEffect(() => {
+    taskRef.current?.focus()
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const chooseFolder = async (): Promise<void> => {
+    setPickError(null)
+    try {
+      const picked = await window.pointsman.system.pickFolder()
+      if (picked) setFolder(picked)
+    } catch (err) {
+      setPickError(`Couldn't open the folder picker: ${errorText(err)}`)
+    }
+  }
+
+  const followAdvice = (): void => {
+    setModelChoice(null)
+    setEffortChoice(null)
+  }
+
+  const submit = (e: React.FormEvent): void => {
+    e.preventDefault()
+    if (!folder) return
+    const trimmedTask = task.trim()
+    const trimmedName = name.trim()
+    onStart(folder, {
+      model,
+      effort,
+      ...(trimmedTask ? { task: trimmedTask } : {}),
+      ...(trimmedName ? { name: trimmedName } : {})
+    })
+  }
+
+  return (
+    <div
+      className="dlg-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <form
+        className="dlg"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onSubmit={submit}
+      >
+        <h2 id={titleId} className="dlg-title">
+          New agent
+        </h2>
+
+        <div className="dlg-field">
+          <label className="dlg-label" htmlFor={folderId}>
+            Folder
+          </label>
+          <div className="dlg-row">
+            <select
+              id={folderId}
+              className="input dlg-select mono"
+              value={folder}
+              onChange={(e) => setFolder(e.target.value)}
+            >
+              {folder === '' && (
+                <option value="" disabled>
+                  Choose a folder
+                </option>
+              )}
+              {folderOptions.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+            <button type="button" className="btn quiet" onClick={() => void chooseFolder()}>
+              <Icon name="folder" size={14} />
+              Choose…
+            </button>
+          </div>
+          {pickError && <p className="error">{pickError}</p>}
+        </div>
+
+        <div className="dlg-field">
+          <label className="dlg-label" htmlFor={taskId}>
+            Task
+          </label>
+          <textarea
+            id={taskId}
+            ref={taskRef}
+            className="dlg-textarea"
+            rows={3}
+            placeholder="What should it do? e.g. Add cursor pagination to the orders list"
+            value={task}
+            onChange={(e) => setTask(e.target.value)}
+          />
+        </div>
+
+        <div className="dlg-advice" aria-live="polite">
+          <p>
+            Recommended: {MODEL_INFO[advice.model].label}, {advice.effort} effort
+          </p>
+          <p className="note">{advice.reason}</p>
+          <p className="dlg-price">{MODEL_INFO[advice.model].price}</p>
+        </div>
+
+        <Segmented
+          legend="Model"
+          name="model"
+          options={MODEL_ALIASES}
+          value={model}
+          onChange={setModelChoice}
+          label={(m) => MODEL_INFO[m].label}
+          blurb={(m) => MODEL_INFO[m].blurb}
+        />
+
+        <Segmented
+          legend="Effort"
+          name="effort"
+          options={EFFORTS}
+          value={effort}
+          onChange={setEffortChoice}
+          label={(e) => e}
+        />
+        <p className="note dlg-effort-note">{EFFORT_INFO[effort]}</p>
+
+        {isOverridden && (
+          <button type="button" className="btn quiet dlg-reset" onClick={followAdvice}>
+            Use recommendation
+          </button>
+        )}
+
+        <div className="dlg-field">
+          <label className="dlg-label" htmlFor={nameId}>
+            Name <span className="muted">(optional)</span>
+          </label>
+          <input
+            id={nameId}
+            className="input"
+            placeholder={suggestName(task) || 'A short name for the list'}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+
+        <div className="dlg-footer">
+          <button type="button" className="btn quiet" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="btn primary" disabled={!folder}>
+            Start agent
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appBundleOf, shellQuote, ttyOf } from './focus'
+import { appBundleOf, ttyOf } from './focus'
 
 describe('appBundleOf', () => {
   it('finds the terminal app above a shell', () => {
@@ -33,11 +33,5 @@ describe('ttyOf', () => {
   it('rejects no-terminal and junk', () => {
     expect(ttyOf('??')).toBeUndefined()
     expect(ttyOf('ttys1; rm')).toBeUndefined()
-  })
-})
-
-describe('shellQuote', () => {
-  it('survives quotes and spaces', () => {
-    expect(shellQuote("/a b/it's")).toBe(`'/a b/it'\\''s'`)
   })
 })

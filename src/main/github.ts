@@ -3,7 +3,7 @@
 
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import type { RepoHit, SearchKind } from '../shared/types'
+import type { RepoHit, SearchKind, TrendingTopic } from '../shared/types'
 
 const run = promisify(execFile)
 
@@ -56,6 +56,56 @@ export async function search(kind: SearchKind, query: string): Promise<RepoHit[]
   } catch (err) {
     console.error(`pointsman: gh search (${kind}) failed:`, err)
     return []
+  }
+}
+
+const TRENDING_TERMS: Record<TrendingTopic, string> = {
+  plugins: 'claude-code plugin',
+  skills: 'claude skills',
+  mcp: 'mcp server',
+  agents: 'coding agent'
+}
+const MIN_DAYS = 1
+const MAX_DAYS = 90
+const DEFAULT_DAYS = 7
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** gh args for repos on `topic` created in the last `days` days (1..90), most stars first. */
+export function trendingQuery(topic: TrendingTopic, days: number, today = new Date()): string[] {
+  const whole = Number.isFinite(days) ? Math.round(days) : DEFAULT_DAYS
+  const span = Math.min(MAX_DAYS, Math.max(MIN_DAYS, whole))
+  const since = new Date(today.getTime() - span * DAY_MS).toISOString().slice(0, 10)
+  return [
+    'search',
+    'repos',
+    TRENDING_TERMS[topic],
+    '--created',
+    `>=${since}`,
+    '--sort',
+    'stars',
+    '--order',
+    'desc',
+    '--limit',
+    String(SEARCH_LIMIT),
+    '--json',
+    'fullName,description,stargazersCount,url,updatedAt'
+  ]
+}
+
+export async function trending(topic: TrendingTopic, days: number): Promise<RepoHit[]> {
+  try {
+    const { stdout } = await run('gh', trendingQuery(topic, days), {
+      timeout: SEARCH_TIMEOUT_MS,
+      maxBuffer: MAX_OUTPUT_BYTES
+    })
+    const parsed: unknown = JSON.parse(stdout)
+    return Array.isArray(parsed) ? parsed.map(toHit).filter((h) => h.fullName) : []
+  } catch (err) {
+    console.error(`pointsman: gh trending (${topic}, ${days} days) failed:`, err)
+    // rethrown so the page can say gh is missing or signed out, instead of showing an empty list
+    throw new Error('GitHub search failed. Is the GitHub CLI (gh) installed and signed in?', {
+      cause: err
+    })
   }
 }
 

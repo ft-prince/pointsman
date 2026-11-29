@@ -4,12 +4,21 @@
 import { statSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { demoInventory, demoJourney, demoPlans, isDemo } from './demo'
-import { focusSession, startAgent } from './focus'
-import { installCommand, MAX_QUERY_LENGTH, search } from './github'
+import { focusSession } from './focus'
+import { installCommand, MAX_QUERY_LENGTH, search, trending } from './github'
 import { getJourney, getPlans } from './history'
-import { createPty, killPty, listPtys, resizePty, writePty, type Send } from './pty'
+import { createPty, killPty, listPtys, ptyForPids, resizePty, writePty, type Send } from './pty'
 import { inventory, rescan } from './toolbox'
-import type { PtyRequest, RadarSnapshot, SearchKind } from '../shared/types'
+import {
+  EFFORTS,
+  MODEL_ALIASES,
+  TRENDING_TOPICS,
+  type AgentStart,
+  type PtyRequest,
+  type RadarSnapshot,
+  type SearchKind,
+  type TrendingTopic
+} from '../shared/types'
 
 const MAX_ID_LENGTH = 200
 const MAX_PATH_LENGTH = 4096
@@ -17,6 +26,8 @@ const MAX_PTY_INPUT = 64 * 1024
 const MAX_TASK_LENGTH = 8 * 1024
 const MAX_TITLE_LENGTH = 200
 const MAX_TERMINAL_SIZE = 10_000
+const MAX_TRENDING_DAYS = 90
+const GOOGLE_SEARCH = 'https://www.google.com/search?q='
 const SEARCH_KINDS: readonly SearchKind[] = ['skill', 'plugin', 'mcp']
 
 const fail = (what: string): never => {
@@ -40,6 +51,33 @@ function query(v: unknown): string {
   return q.length >= 1 && q.length <= MAX_QUERY_LENGTH ? q : fail('query')
 }
 
+/** `v` must be one of `allowed` (or absent). */
+function oneOf<T extends string>(v: unknown, allowed: readonly T[], what: string): T | undefined {
+  if (v === undefined || v === null) return undefined
+  return allowed.find((a) => a === v) ?? fail(what)
+}
+
+/** Typed into a shell's line editor: tabs, newlines and escapes would act as keys, so they become spaces. */
+const oneLine = (v: string | undefined): string | undefined =>
+  v && [...v].map((c) => (c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f ? ' ' : c)).join('')
+
+function agentStart(v: unknown): AgentStart | undefined {
+  if (v === undefined || v === null) return undefined
+  if (typeof v !== 'object') return fail('agent')
+  const a = v as Record<string, unknown>
+  return {
+    task: oneLine(optStr(a.task, 'task', MAX_TASK_LENGTH)),
+    model: oneOf(a.model, MODEL_ALIASES, 'model'),
+    effort: oneOf(a.effort, EFFORTS, 'effort'),
+    name: oneLine(optStr(a.name, 'name', MAX_TITLE_LENGTH)),
+    assistant: a.assistant === true
+  }
+}
+
+function topic(v: unknown): TrendingTopic {
+  return oneOf(v, TRENDING_TOPICS, 'topic') ?? fail('topic')
+}
+
 function size(v: unknown, what: string): number {
   return Number.isInteger(v) && (v as number) > 0 && (v as number) <= MAX_TERMINAL_SIZE
     ? (v as number)
@@ -50,15 +88,11 @@ function ptyRequest(v: unknown): PtyRequest {
   if (v === undefined || v === null) return {}
   if (typeof v !== 'object') return fail('pty request')
   const r = v as Record<string, unknown>
-  const agent = r.agent === undefined || r.agent === null ? undefined : r.agent
-  if (agent !== undefined && typeof agent !== 'object') fail('agent')
   return {
     cwd: optStr(r.cwd, 'cwd', MAX_PATH_LENGTH),
     command: optStr(r.command, 'command', MAX_PTY_INPUT),
     run: r.run === true,
-    agent: agent && {
-      task: optStr((agent as Record<string, unknown>).task, 'task', MAX_TASK_LENGTH)
-    },
+    agent: agentStart(r.agent),
     title: optStr(r.title, 'title', MAX_TITLE_LENGTH)
   }
 }
@@ -180,21 +214,31 @@ function registerSessions(getSnapshot: () => RadarSnapshot | null): void {
     'sessions:focus',
     logged('sessions.focus', async (id: unknown) => {
       const sessionId = str(id, 'session id', MAX_ID_LENGTH, 1)
-      if (isDemo) return
+      if (isDemo) return {}
       // the pid comes from our own snapshot, never from the renderer
       const session = getSnapshot()?.sessions.find((s) => s.sessionId === sessionId)
       if (!session) return fail('session (not running)')
-      await focusSession(session.pid)
+      return focusSession(session.pid, ptyForPids)
+    })
+  )
+}
+
+function registerDiscover(): void {
+  ipcMain.handle(
+    'discover:trending',
+    logged('discover.trending', (t: unknown, d: unknown) => {
+      const days =
+        Number.isInteger(d) && (d as number) >= 1
+          ? Math.min(d as number, MAX_TRENDING_DAYS)
+          : fail('days')
+      return trending(topic(t), days)
     })
   )
   ipcMain.handle(
-    'sessions:startAgent',
-    logged('sessions.startAgent', async (p: unknown) => {
-      const cwd = str(p, 'path', MAX_PATH_LENGTH, 1)
-      if (isDemo) return
-      if (!isDirectory(cwd)) return fail('path (not a directory)')
-      await startAgent(cwd)
-    })
+    'discover:webSearch',
+    logged('discover.webSearch', (q: unknown) =>
+      shell.openExternal(GOOGLE_SEARCH + encodeURIComponent(query(q)))
+    )
   )
 }
 
@@ -203,6 +247,7 @@ export function registerIpc(
   getSnapshot: () => RadarSnapshot | null
 ): void {
   registerSessions(getSnapshot)
+  registerDiscover()
   registerData()
   registerPty(getWindow)
   registerSystem(getWindow)

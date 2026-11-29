@@ -3,6 +3,7 @@ import type { FileCollision, Journey, RadarSnapshot, SessionView } from '../../.
 import { Icon } from '../components/Icon'
 import {
   describeState,
+  modelLabel,
   groupByProject,
   needsYou,
   shortPath,
@@ -150,8 +151,7 @@ function AgentRow({ s, now, isOpen, toggle, go }: RowProps): React.JSX.Element {
             {s.name}
           </button>
           <div className="sub">
-            {s.source}
-            {s.branch && ` · ${s.branch}`}
+            {[s.source, s.branch, modelLabel(s.model)].filter(Boolean).join(' · ')}
           </div>
         </span>
         <span className="state" title={said}>

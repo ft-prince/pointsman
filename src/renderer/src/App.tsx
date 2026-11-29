@@ -1,13 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Inventory, RadarSnapshot, SessionView } from '../../shared/types'
+import type { AgentStart, Inventory, RadarSnapshot, SessionView } from '../../shared/types'
+import { DropZones, Dock, Splitter } from './components/Dock'
+import { useDockLayout } from './dockLayout'
 import { Icon } from './components/Icon'
 import { Logo } from './components/Logo'
+import { NewAgentDialog } from './components/NewAgentDialog'
 import { needsYou } from './format'
 import { Agents } from './screens/Agents'
+import { Discover } from './screens/Discover'
 import { Toolbox } from './screens/Toolbox'
+import { useTerminals } from './useTerminals'
 
 const TOAST_MS = 4000
 const api = window.pointsman
+type View = 'agents' | 'discover' | 'tools'
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'agents', label: 'Agents' },
+  { id: 'discover', label: 'Discover' },
+  { id: 'tools', label: 'Tools' }
+]
 
 /** Electron wraps main-process errors as "Error invoking remote method 'x': Error: <message>". */
 const plainError = (err: unknown): string =>
@@ -54,35 +65,44 @@ function Summary({ sessions }: { sessions: SessionView[] }): React.JSX.Element |
 
 export default function App(): React.JSX.Element {
   const [snap, setSnap] = useState<RadarSnapshot | null>(null)
-  const [view, setView] = useState<'agents' | 'tools'>('agents')
+  const [view, setView] = useState<View>('agents')
   const [inventory, rescan] = useInventory()
   const [toast, showToast] = useToast()
+  const [layout, updateLayout] = useDockLayout()
+  const [dragging, setDragging] = useState(false)
+  const [dialog, setDialog] = useState<{ folder?: string }>()
+  const term = useTerminals(showToast)
 
   useEffect(() => api.radar.onSnapshot(setSnap), [])
 
-  const go = useCallback(
-    (s: SessionView) =>
-      void api.sessions.focus(s.sessionId).catch((err: unknown) => {
+  const showTab = (id: string): void => {
+    term.setActive(id)
+    updateLayout({ open: true })
+  }
+
+  const go = (s: SessionView): void =>
+    void api.sessions
+      .focus(s.sessionId)
+      .then((r) => r.ptyId && showTab(r.ptyId))
+      .catch((err: unknown) => {
         console.error('pointsman: go failed', err)
         showToast(`Couldn't open ${s.name}: ${plainError(err)}`)
-      }),
-    [showToast]
-  )
+      })
 
-  const newAgent = useCallback(
-    async (cwd?: string) => {
-      try {
-        const folder = cwd ?? (await api.system.pickFolder())
-        if (!folder) return
-        await api.sessions.startAgent(folder)
-        showToast(`Starting a new agent in ${folder.split('/').pop()}…`)
-      } catch (err) {
-        console.error('pointsman: new agent failed', err)
-        showToast(`Couldn't start an agent: ${plainError(err)}`)
-      }
-    },
-    [showToast]
-  )
+  const startAgent = (cwd: string, start: AgentStart): void => {
+    setDialog(undefined)
+    updateLayout({ open: true })
+    void term.open({ cwd, agent: start, title: start.name || cwd.split('/').pop() })
+  }
+
+  const ask = (prompt: string): void => {
+    updateLayout({ open: true })
+    term.ask(prompt)
+  }
+
+  const folders = [
+    ...new Set([...(snap?.sessions ?? []).map((s) => s.cwd), ...term.ptys.map((p) => p.cwd)])
+  ]
 
   return (
     <div className="app">
@@ -90,32 +110,90 @@ export default function App(): React.JSX.Element {
         <span className="brand">
           <Logo size={22} /> Pointsman
         </span>
+        <nav className="views" aria-label="Views">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              aria-current={view === v.id ? 'page' : undefined}
+              onClick={() => setView(v.id)}
+            >
+              {v.label}
+            </button>
+          ))}
+        </nav>
         <Summary sessions={snap?.sessions ?? []} />
         <span className="actions">
           {api.system.isDemo && <span className="demo-badge">Demo data</span>}
           <button
             className="icon-btn"
-            aria-pressed={view === 'tools'}
-            title="Skills, plugins and tools"
-            aria-label="Tools"
-            onClick={() => setView((v) => (v === 'tools' ? 'agents' : 'tools'))}
+            aria-pressed={layout.open}
+            title={layout.open ? 'Hide the dock' : 'Show the assistant and terminals'}
+            aria-label="Assistant and terminals"
+            onClick={() => updateLayout({ open: !layout.open })}
           >
-            <Icon name="tools" />
+            <Icon
+              name={
+                layout.side === 'left'
+                  ? 'dockLeft'
+                  : layout.side === 'bottom'
+                    ? 'dockBottom'
+                    : 'dockRight'
+              }
+            />
           </button>
-          <button className="btn primary" onClick={() => void newAgent()}>
+          <button className="btn primary" onClick={() => setDialog({})}>
             <Icon name="plus" size={14} /> New agent
           </button>
         </span>
       </header>
-      <main className="page">
-        {view === 'agents' ? (
-          <div className="page-inner">
-            <Agents snap={snap} go={go} newAgent={(cwd) => void newAgent(cwd)} />
-          </div>
-        ) : (
-          <Toolbox inventory={inventory} rescan={rescan} onBack={() => setView('agents')} />
+
+      <div
+        className={`workspace dock-${layout.side} ${layout.open ? '' : 'no-dock'}`}
+        style={{ '--dock-size': `${layout.size}px` } as React.CSSProperties}
+      >
+        <main className="page">
+          {view === 'agents' && (
+            <div className="page-inner">
+              <Agents snap={snap} go={go} newAgent={(cwd) => setDialog({ folder: cwd })} />
+            </div>
+          )}
+          {view === 'discover' && <Discover onAskAssistant={ask} />}
+          {view === 'tools' && <Toolbox inventory={inventory} rescan={rescan} />}
+        </main>
+        {layout.open && <Splitter layout={layout} update={updateLayout} />}
+        {layout.open && (
+          <Dock
+            layout={layout}
+            update={updateLayout}
+            ptys={term.ptys}
+            active={term.active}
+            exited={term.exited}
+            onActivate={term.setActive}
+            onClose={term.close}
+            onNewShell={() => void term.open({})}
+            onNewAgent={() => setDialog({})}
+            onStartAssistant={term.startAssistant}
+            onDragging={setDragging}
+          />
         )}
-      </main>
+        {dragging && (
+          <DropZones
+            onDrop={(side) => {
+              setDragging(false)
+              updateLayout({ side })
+            }}
+          />
+        )}
+      </div>
+
+      {dialog && (
+        <NewAgentDialog
+          folders={folders}
+          initialFolder={dialog.folder}
+          onStart={startAgent}
+          onClose={() => setDialog(undefined)}
+        />
+      )}
       {toast && (
         <div className="toast" role="status">
           {toast}

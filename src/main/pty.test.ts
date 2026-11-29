@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shellQuote } from './pty'
+import { agentCommand, shellQuote } from './pty'
 
 describe('shellQuote', () => {
   it('wraps plain text in single quotes', () => {
@@ -15,5 +15,31 @@ describe('shellQuote', () => {
 
     // Assert
     expect(quoted).toBe("'don'\\''t run `rm -rf` or $(whoami)'")
+  })
+})
+
+describe('agentCommand', () => {
+  it('passes model, effort, name and task as separate quoted arguments', () => {
+    const cmd = agentCommand({
+      task: "fix it's tests",
+      model: 'sonnet',
+      effort: 'medium',
+      name: 'tests'
+    })
+    expect(cmd).toBe("claude --model sonnet --effort medium --name 'tests' 'fix it'\\''s tests'")
+  })
+
+  it('keeps a task that starts with dashes from being read as an option', () => {
+    expect(agentCommand({ task: '--dangerous do it' })).toBe("claude 'dangerous do it'")
+  })
+
+  it('starts a bare agent when nothing is chosen', () => {
+    expect(agentCommand({})).toBe('claude')
+  })
+
+  it('gives the assistant its name and standing instructions', () => {
+    const cmd = agentCommand({ assistant: true, model: 'sonnet' })
+    expect(cmd).toContain("--name 'Pointsman assistant'")
+    expect(cmd).toContain('--append-system-prompt')
   })
 })

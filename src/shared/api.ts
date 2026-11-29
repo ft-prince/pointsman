@@ -3,6 +3,8 @@
 
 import type {
   AgentPlan,
+  FocusResult,
+  TrendingTopic,
   Inventory,
   Journey,
   PtyInfo,
@@ -18,10 +20,14 @@ export interface PointsmanApi {
     onSnapshot(cb: (snap: RadarSnapshot) => void): () => void
   }
   sessions: {
-    /** bring a live session's own window forward (its Terminal/iTerm tab, or its app); macOS */
-    focus(sessionId: string): Promise<void>
-    /** open a new Terminal window in `cwd` and start the coding agent there; macOS */
-    startAgent(cwd: string): Promise<void>
+    /** bring a live session forward: its dock tab (returned), its Terminal/iTerm tab, or its app; macOS */
+    focus(sessionId: string): Promise<FocusResult>
+  }
+  discover: {
+    /** repos created in the last `days` days on a topic, most stars first, via `gh`; rejects when gh fails */
+    trending(topic: TrendingTopic, days: number): Promise<RepoHit[]>
+    /** open a Google search for `query` in the default browser */
+    webSearch(query: string): Promise<void>
   }
   journey: {
     /** whole-transcript journey for one live session; null if its transcript can't be found */

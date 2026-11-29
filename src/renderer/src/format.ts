@@ -20,6 +20,13 @@ export const shortPath = (file: string, cwd: string): string => {
   return parts.length > 2 ? `…/${parts.slice(-2).join('/')}` : file
 }
 
+/** "claude-opus-5-5" → "Opus 5.5"; anything unexpected passes through. */
+export function modelLabel(id: string | undefined): string | undefined {
+  const m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?/.exec(id ?? '')
+  if (!m) return id
+  return `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ''}`
+}
+
 const VERB: Record<string, string> = {
   Edit: 'editing',
   MultiEdit: 'editing',

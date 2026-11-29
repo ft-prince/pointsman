@@ -4,11 +4,11 @@
 
 <p align="center"><strong>A control desk for your coding agents.</strong></p>
 
-<p align="center"><img src="assets/screenshot-agents.png" alt="Pointsman: agents grouped by project, the ones that need you marked, a Go button on each" width="900"></p>
+<p align="center"><img src="assets/screenshot-agents.png" alt="Pointsman: agents grouped by project on the left, the assistant docked on the right" width="900"></p>
 
 <p align="center">
-  <img src="assets/screenshot-open.png" alt="An agent opened in place: what you asked, what it did, its last reply" width="440">
-  <img src="assets/screenshot-tools.png" alt="Tools: missing tools, skills with usage, plugins" width="440">
+  <img src="assets/screenshot-new-agent.png" alt="New agent: a model and effort recommendation for the task" width="440">
+  <img src="assets/screenshot-discover.png" alt="Discover: find something for a task, and what's trending on GitHub" width="440">
 </p>
 
 <p align="center"><sub>Screenshots use the built-in demo data (<code>POINTSMAN_DEMO=1</code>).</sub></p>
@@ -17,19 +17,20 @@ Pointsman watches every coding-agent session on your machine, terminal or deskto
 
 ## How it works
 
-- **One list.** Every running agent, grouped by project. The ones waiting for you or stuck come first, and they're the only things in colour.
-- **Go.** Takes you to that agent's own terminal tab (Terminal, iTerm) or its app window. Pointsman doesn't copy your terminal; it sends you to it.
-- **Open a row** to see what you last asked, what it did since, and its last reply.
-- **Two agents on one file** shows up as a warning under that project.
-- **New agent** opens a Terminal window in the folder you pick and starts the agent there.
+- **One window.** Your agents on one side, a dock with an always-on assistant and your terminals on the other. Drag the dock to the left, right or bottom, resize it, or hide it.
+- **Agents, grouped by project.** The ones waiting for you or stuck come first, and they're the only things in colour. Each row shows the model it runs on.
+- **Go.** Takes you to that agent: its dock tab, its Terminal or iTerm tab, or its app window.
+- **New agent.** Pick a folder, describe the task, and Pointsman recommends a model (Haiku, Sonnet, Opus, Fable) and effort (low to max), with the reason and the price. Change either if you like; the agent starts in the dock.
+- **Discover.** What's new on GitHub (plugins, skills, MCP servers, coding agents), and one box to find something for a task: ask the assistant, search GitHub, or search Google.
+- **The assistant** finds plugins and tools, says which model fits a task, and shows you the install command. It waits for your yes before installing anything.
+- **Tools.** Installed skills, plugins and MCP servers with how often you used them, and tools your agents tried to run that aren't installed.
 - **Menu bar** shows how many agents need you.
-- **Tools** (the wrench): installed skills, plugins and MCP servers with how often you used them, tools your agents tried to run that aren't installed, and GitHub search. Install commands are copied for you to paste; nothing runs on its own.
 
 ## Private by default
 
 - Pointsman reads the session files your agent CLI already keeps in your home folder.
 - No account, no telemetry.
-- The only network call is GitHub search, and only when you ask for it. It uses your `gh` CLI.
+- Network only when you ask: GitHub search and trending through your `gh` CLI, and Google searches that open in your browser.
 
 ## Run it
 

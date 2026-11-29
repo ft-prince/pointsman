@@ -11,7 +11,16 @@ const PATHS = {
   copy: 'M5.5 5.5h7v7h-7zM3.5 10.5v-7h7',
   search: 'M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM10.3 10.3 13.5 13.5',
   refresh: 'M12.8 7A5 5 0 1 0 12 10.5M13 3v4H9',
-  external: 'M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5'
+  external: 'M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5',
+  chat: 'M3 3.5h10v7H7.5L4.5 13v-2.5H3z',
+  close: 'M4.5 4.5l7 7M11.5 4.5l-7 7',
+  terminal: 'M2.5 3.5h11v9h-11zM5 6.5 7 8.3 5 10M8.5 10.2h2.5',
+  grip: 'M6 4v.01M10 4v.01M6 8v.01M10 8v.01M6 12v.01M10 12v.01',
+  dockRight: 'M2.5 3.5h11v9h-11zM9.5 3.5v9',
+  dockLeft: 'M2.5 3.5h11v9h-11zM6.5 3.5v9',
+  dockBottom: 'M2.5 3.5h11v9h-11zM2.5 9h11',
+  sparkle:
+    'M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3M4.6 4.6l1.6 1.6M9.8 9.8l1.6 1.6M11.4 4.6 9.8 6.2M6.2 9.8l-1.6 1.6'
 } as const
 
 export type IconName = keyof typeof PATHS

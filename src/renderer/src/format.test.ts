@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionView } from '../../shared/types'
-import { describeState, describeTool, groupByProject } from './format'
+import { describeState, describeTool, groupByProject, modelLabel } from './format'
 
 const s = (over: Partial<SessionView>): SessionView => ({
   pid: 1,
@@ -44,5 +44,14 @@ describe('groupByProject', () => {
     expect(groups[0].sessions.map((x) => x.sessionId)).toEqual(['3', '2'])
     expect(groups[0].collisions).toHaveLength(1)
     expect(groups[1].collisions).toHaveLength(0)
+  })
+})
+
+describe('modelLabel', () => {
+  it('turns model ids into short names', () => {
+    expect(modelLabel('claude-opus-5-5')).toBe('Opus 5.5')
+    expect(modelLabel('claude-fable-5')).toBe('Fable 5')
+    expect(modelLabel('something-else')).toBe('something-else')
+    expect(modelLabel(undefined)).toBeUndefined()
   })
 })

@@ -5,7 +5,6 @@ import { Icon } from '../components/Icon'
 interface Props {
   inventory: Inventory | null
   rescan: () => void
-  onBack: () => void
 }
 
 const COPIED_MS = 2000
@@ -18,13 +17,10 @@ const ELLIPSIS: React.CSSProperties = {
 }
 const SMALL_MUTED: React.CSSProperties = { fontSize: 12 }
 
-export function Toolbox({ inventory, rescan, onBack }: Props): React.JSX.Element {
+export function Toolbox({ inventory, rescan }: Props): React.JSX.Element {
   return (
     <div className="page-inner">
-      <button className="btn quiet" onClick={onBack} style={{ marginLeft: -8 }}>
-        <Icon name="back" /> Agents
-      </button>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 20 }}>
         <div style={{ display: 'grid', gap: 2 }}>
           <h1 className="page-title">Tools</h1>
           <p className="note">

@@ -1,8 +1,9 @@
-// "Go" and "New agent": bring a session's own window forward, or start an agent in the user's terminal.
-// macOS only. Pointsman never hosts the session itself; it sends you to where it already runs.
+// "Go": bring a session forward wherever it runs: a dock tab inside Pointsman, its Terminal/iTerm tab,
+// or its own app. macOS only.
 
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import type { FocusResult } from '../shared/types'
 
 const run = promisify(execFile)
 const MAX_ANCESTORS = 30
@@ -31,24 +32,24 @@ export const ttyOf = (raw: string): string | undefined => {
   return /^ttys\d+$/.test(t) ? `/dev/${t}` : undefined
 }
 
-/** Single-quote for a POSIX shell. */
-export const shellQuote = (s: string): string => `'${s.replace(/'/g, `'\\''`)}'`
-
 async function ps(field: string, pid: number): Promise<string> {
   const { stdout } = await run('ps', ['-o', `${field}=`, '-p', String(pid)])
   return stdout
 }
 
-async function ancestry(pid: number): Promise<string[]> {
+/** `ps -o ppid=,comm=` from the process up to launchd, and every pid on the way. */
+async function ancestry(pid: number): Promise<{ lines: string[]; pids: number[] }> {
   const lines: string[] = []
+  const pids: number[] = []
   let p = pid
   for (let i = 0; i < MAX_ANCESTORS && p > 1; i++) {
     const line = (await ps('ppid,comm', p).catch(() => '')).trim()
     if (!line) break
+    pids.push(p)
     lines.push(line)
     p = Number(line.split(/\s+/)[0])
   }
-  return lines
+  return { lines, pids }
 }
 
 // tty arrives as argv so nothing is spliced into the script
@@ -91,30 +92,24 @@ const SELECT_TAB: Record<string, string[]> = {
 const osascript = (lines: string[], ...args: string[]): Promise<unknown> =>
   run('osascript', [...lines.flatMap((l) => ['-e', l]), ...args])
 
-/** Bring the session's window forward; for Terminal and iTerm, also its exact tab. */
-export async function focusSession(pid: number): Promise<void> {
+/**
+ * Bring the session forward. `dockTabFor` maps ancestor pids to a Pointsman dock tab; when it finds one,
+ * the renderer switches to that tab. Otherwise Terminal/iTerm get their exact tab, other apps come forward.
+ */
+export async function focusSession(
+  pid: number,
+  dockTabFor: (pids: number[]) => string | undefined
+): Promise<FocusResult> {
   if (process.platform !== 'darwin') throw new Error('Go works on macOS only for now.')
-  const app = appBundleOf(await ancestry(pid))
+  const { lines, pids } = await ancestry(pid)
+  const ptyId = dockTabFor(pids)
+  if (ptyId) return { ptyId }
+  const app = appBundleOf(lines)
   if (!app) throw new Error('Could not find the app this agent runs in.')
   const script = SELECT_TAB[app.split('/').pop() ?? '']
   const tty = ttyOf(await ps('tty', pid).catch(() => ''))
   // ponytail: other terminals (VS Code, Ghostty, Warp…) just come to the front; add their tab scripts when needed
   if (script && tty) await osascript(script, tty)
   else await run('open', ['-a', app])
-}
-
-/** Open a new Terminal window in `cwd` and start the coding agent there. */
-export async function startAgent(cwd: string): Promise<void> {
-  if (process.platform !== 'darwin') throw new Error('New agent works on macOS only for now.')
-  await osascript(
-    [
-      'on run argv',
-      'tell application "Terminal"',
-      'do script (item 1 of argv)',
-      'activate',
-      'end tell',
-      'end run'
-    ],
-    `cd ${shellQuote(cwd)} && claude`
-  )
+  return {}
 }

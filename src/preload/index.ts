@@ -18,8 +18,11 @@ const api: PointsmanApi = {
     onSnapshot: (cb) => on<[RadarSnapshot]>('radar:snapshot', cb)
   },
   sessions: {
-    focus: (sessionId) => ipcRenderer.invoke('sessions:focus', sessionId),
-    startAgent: (cwd) => ipcRenderer.invoke('sessions:startAgent', cwd)
+    focus: (sessionId) => ipcRenderer.invoke('sessions:focus', sessionId)
+  },
+  discover: {
+    trending: (topic, days) => ipcRenderer.invoke('discover:trending', topic, days),
+    webSearch: (query) => ipcRenderer.invoke('discover:webSearch', query)
   },
   journey: {
     get: (sessionId) => ipcRenderer.invoke('journey:get', sessionId)

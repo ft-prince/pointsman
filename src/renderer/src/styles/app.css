@@ -173,3 +173,71 @@ h1, h2, h3, p { margin: 0; }
 /* the agent name doubles as the keyboard toggle for its row */
 .row-toggle { display: block; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 .agent.idle .state b { color: var(--muted); font-weight: 500; }
+
+/* ---------- view tabs in the top bar ---------- */
+.views { display: flex; gap: 2px; }
+.views button {
+  height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: transparent;
+  font-size: 13px; font-weight: 550; color: var(--ink-2); cursor: pointer;
+}
+.views button:hover { background: var(--hover); color: var(--ink); }
+.views button[aria-current='page'] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+
+/* ---------- workspace: main view + dock, the dock on any side ---------- */
+.workspace { position: relative; min-height: 0; display: grid; }
+.workspace > .page { grid-area: main; }
+.workspace > .splitter { grid-area: split; }
+.workspace > .dock { grid-area: dock; }
+.workspace.dock-right { grid-template: 'main split dock' minmax(0, 1fr) / minmax(0, 1fr) 5px var(--dock-size); }
+.workspace.dock-left { grid-template: 'dock split main' minmax(0, 1fr) / var(--dock-size) 5px minmax(0, 1fr); }
+.workspace.dock-bottom { grid-template: 'main' minmax(0, 1fr) 'split' 5px 'dock' var(--dock-size) / minmax(0, 1fr); }
+.workspace.no-dock { grid-template: 'main' minmax(0, 1fr) / minmax(0, 1fr); }
+
+.splitter { background: var(--line); position: relative; z-index: 2; }
+.splitter.v { cursor: col-resize; }
+.splitter.h { cursor: row-resize; }
+.splitter::after { content: ''; position: absolute; inset: -4px; }
+.splitter:hover, body.resizing .splitter { background: var(--line-strong); }
+body.resizing { user-select: none; }
+body.resizing .term { pointer-events: none; }
+
+.dock { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: #fbfaf8; }
+.dock-head {
+  display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 6px;
+  border-bottom: 1px solid var(--line); background: var(--bg);
+}
+.grip { display: inline-grid; place-items: center; width: 22px; height: 30px; color: var(--muted); cursor: grab; border-radius: var(--radius-sm); }
+.grip:hover { background: var(--hover); color: var(--ink); }
+.grip:active { cursor: grabbing; }
+.dock-tabs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; flex: 1; scrollbar-width: none; }
+.dock-tab {
+  display: inline-flex; align-items: center; flex: none; height: 28px; border-radius: var(--radius-sm);
+  color: var(--ink-2);
+}
+.dock-tab button { border: 0; background: none; cursor: pointer; color: inherit; }
+.dock-tab button[role='tab'] { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px 0 9px; font-size: 12.5px; font-weight: 550; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock-tab .x { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 3px; border-radius: 5px; opacity: 0; }
+.dock-tab:hover { background: var(--hover); }
+.dock-tab:hover .x, .dock-tab[aria-selected='true'] .x { opacity: 0.7; }
+.dock-tab .x:hover { opacity: 1; background: var(--hover); }
+.dock-tab[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+.dock-tab.ended { color: var(--muted); }
+.dock-tools { display: flex; align-items: center; gap: 2px; flex: none; padding-left: 4px; border-left: 1px solid var(--line); }
+.dock-body { position: relative; min-height: 0; }
+.dock-body .empty { padding: 40px 24px; }
+.term { position: absolute; inset: 0; padding: 10px 6px 6px 12px; }
+.term-host { width: 100%; height: 100%; }
+.term .xterm-viewport { background: transparent !important; }
+
+/* edge targets while dragging the dock */
+.drop-zones { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.drop-zone {
+  position: absolute; display: grid; place-items: center; pointer-events: auto;
+  border: 1.5px dashed var(--line-strong); border-radius: var(--radius); background: rgba(245, 244, 241, 0.85);
+  color: var(--ink-2); font-size: 13px; font-weight: 550; transition: background 0.12s ease, border-color 0.12s ease;
+}
+.drop-zone:hover, .drop-zone:has(:hover) { border-color: var(--ink); background: rgba(255, 255, 255, 0.95); color: var(--ink); }
+.drop-zone.left { left: 10px; top: 10px; bottom: 10px; width: 22%; }
+.drop-zone.right { right: 10px; top: 10px; bottom: 10px; width: 22%; }
+.drop-zone.bottom { left: calc(22% + 20px); right: calc(22% + 20px); bottom: 10px; height: 30%; }
+a.btn { text-decoration: none; color: inherit; }
