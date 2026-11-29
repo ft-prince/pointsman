@@ -13,6 +13,10 @@ interface Props {
   onClose: () => void
 }
 
+/** Follow the advisor: the default, and what most tasks need. */
+const AUTO = 'auto'
+const MODEL_OPTIONS = [AUTO, ...MODEL_ALIASES] as const
+const EFFORT_OPTIONS = [AUTO, ...EFFORTS] as const
 const NAME_WORDS = 4
 const NAME_MAX_CHARS = 40
 
@@ -82,7 +86,6 @@ export function NewAgentDialog({
   const advice = useMemo(() => advise(task), [task])
   const model = modelChoice ?? advice.model
   const effort = effortChoice ?? advice.effort
-  const isOverridden = modelChoice !== null || effortChoice !== null
   const folderOptions = useMemo(
     () => [...new Set([folder, ...folders])].filter((f) => f !== ''),
     [folder, folders]
@@ -108,11 +111,6 @@ export function NewAgentDialog({
     } catch (err) {
       setPickError(`Couldn't open the folder picker: ${errorText(err)}`)
     }
-  }
-
-  const followAdvice = (): void => {
-    setModelChoice(null)
-    setEffortChoice(null)
   }
 
   const submit = (e: React.FormEvent): void => {
@@ -193,7 +191,8 @@ export function NewAgentDialog({
 
         <div className="dlg-advice" aria-live="polite">
           <p>
-            Recommended: {MODEL_INFO[advice.model].label}, {advice.effort} effort
+            {modelChoice || effortChoice ? 'Auto would pick' : 'Auto picks'}:{' '}
+            {MODEL_INFO[advice.model].label}, {advice.effort} effort
           </p>
           <p className="note">{advice.reason}</p>
           <p className="dlg-price">{MODEL_INFO[advice.model].price}</p>
@@ -202,28 +201,24 @@ export function NewAgentDialog({
         <Segmented
           legend="Model"
           name="model"
-          options={MODEL_ALIASES}
-          value={model}
-          onChange={setModelChoice}
-          label={(m) => MODEL_INFO[m].label}
-          blurb={(m) => MODEL_INFO[m].blurb}
+          options={MODEL_OPTIONS}
+          value={modelChoice ?? AUTO}
+          onChange={(v) => setModelChoice(v === AUTO ? null : v)}
+          label={(m) => (m === AUTO ? 'Auto' : MODEL_INFO[m].label)}
+          blurb={(m) =>
+            m === AUTO ? `Picks ${MODEL_INFO[advice.model].label}` : MODEL_INFO[m].blurb
+          }
         />
 
         <Segmented
           legend="Effort"
           name="effort"
-          options={EFFORTS}
-          value={effort}
-          onChange={setEffortChoice}
-          label={(e) => e}
+          options={EFFORT_OPTIONS}
+          value={effortChoice ?? AUTO}
+          onChange={(v) => setEffortChoice(v === AUTO ? null : v)}
+          label={(e) => (e === AUTO ? `Auto (${advice.effort})` : e)}
         />
         <p className="note dlg-effort-note">{EFFORT_INFO[effort]}</p>
-
-        {isOverridden && (
-          <button type="button" className="btn quiet dlg-reset" onClick={followAdvice}>
-            Use recommendation
-          </button>
-        )}
 
         <div className="dlg-field">
           <label className="dlg-label" htmlFor={nameId}>

@@ -42,6 +42,7 @@
   border-radius: var(--radius-sm); box-shadow: var(--shadow-1); background: var(--surface);
 }
 .dlg-seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dlg-seg-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .dlg-seg-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .dlg-seg-item {
   position: relative; display: grid; gap: 1px; align-content: center; justify-items: center;

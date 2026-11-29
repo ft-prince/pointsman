@@ -111,3 +111,11 @@ Every step, newest at the bottom. Format:
 - Why: owner's screenshot: a long path pushed the field and the Choose button out of the dialog.
 - Checked: tests, typecheck, lint; demo build with an injected long path: field stays inside, text ends in "…".
 - Next: nothing.
+
+## 2026-11-29 · Auto model and effort in New agent
+- Did: `components/NewAgentDialog.tsx`: "Auto" is the first, default choice for model ("Picks Sonnet") and effort
+  ("Auto (medium)"), following `advise()` live as you type; picking a model or effort overrides only that one; picking
+  Auto again goes back. Replaces the "Use recommendation" button. Summary reads "Auto picks: …" / "Auto would pick: …".
+- Why: owner: "that thing should be auto".
+- Checked: tests, typecheck, lint; demo build: "Fix a typo in the README" → Auto picks Haiku, low.
+- Next: nothing.

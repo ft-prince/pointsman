@@ -21,7 +21,7 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 | Discover: "find something for a task" (ask the assistant / GitHub / Google) + GitHub trending by topic | `screens/Discover.tsx` | `discover.trending`, `discover.webSearch`, `toolbox.search/installCommand` |
 | Tools: installed skills, plugins, MCP, missing tools | `screens/Toolbox.tsx` | `toolbox.*` |
 | Dock: the assistant + terminal/agent tabs; left, right or bottom (drag the grip onto an edge, or the 3 layout buttons), resizable, hideable; remembered in localStorage | `components/Dock.tsx`, `components/Terminal.tsx`, `termRegistry.ts`, `useTerminals.ts`, `dockLayout.ts` | `pty.*` |
-| New agent dialog: folder, task, live model/effort recommendation, overrides | `components/NewAgentDialog.tsx`, `advisor.ts` | starts a pty with `agent: AgentStart` |
+| New agent dialog: folder, task; model and effort default to Auto (follows the advisor live), or pick one | `components/NewAgentDialog.tsx`, `advisor.ts` | starts a pty with `agent: AgentStart` |
 
 - **Assistant:** started on launch in the dock (`claude --model sonnet --effort medium --name 'Pointsman assistant'
   --append-system-prompt …`). "Ask the assistant" types the request into it and presses Enter (or starts it with the
