@@ -176,3 +176,15 @@ Every step, newest at the bottom. Format:
 - Why: owner's order didn't arrive and the UI couldn't tell them; now delivery is proven from the agent's own history.
 - Checked: tests, typecheck, lint; demo build: a quick order shows the waiting line (demo agents never receive it).
 - Next: owner sends a real order and sees "Delivered".
+
+## 2026-11-29 · Token usage and cost estimates (data side)
+- Did: `src/main/usage.ts`: pure `usageFromLines` (dedupes by message id, skips non-claude models) and
+  `mergeUsage`; `sessionUsage(path)` reads a transcript once in 4 MB chunks, then only appended complete lines
+  (restarts if the file shrinks, one read in flight per path). `sources.ts` attaches `usage` to each SessionView
+  (`toView` stays pure). `src/renderer/src/cost.ts`: `PRICES` (longest model-id prefix wins), `totalTokens`,
+  `costOf`, `formatTokens`, `formatCost`. Demo sessions got varied usage. No UI uses it yet.
+- Why: owner wants to see what each agent costs.
+- Checked: `usage.test.ts` (dedupe, missing fields, synthetic, merge, incremental reads with a partial last line,
+  truncation) and `cost.test.ts`; npm test, typecheck, eslint on the touched files. Read-only run on the newest
+  real transcript (35 MB): 177 replies, first read 64 ms, next read 0 ms; repeated lines of one id never differed.
+- Next: show tokens/cost on the agent card and wall (renderer work).

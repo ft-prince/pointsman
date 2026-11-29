@@ -12,7 +12,8 @@ import {
   type RawSession,
   type TranscriptSummary
 } from './radar'
-import type { RadarSnapshot } from '../shared/types'
+import type { RadarSnapshot, SessionView } from '../shared/types'
+import { sessionUsage } from './usage'
 
 export const AGENT_DIR = join(homedir(), '.claude')
 const SESSIONS_DIR = join(AGENT_DIR, 'sessions')
@@ -107,9 +108,15 @@ async function summarize(s: RawSession, now: number): Promise<TranscriptSummary>
   }
 }
 
+async function viewOf(r: RawSession, now: number): Promise<SessionView> {
+  const view = toView(r, await summarize(r, now), now)
+  const path = await findTranscript(r) // cached after the first lookup
+  return path ? { ...view, usage: await sessionUsage(path) } : view
+}
+
 export async function takeSnapshot(now = Date.now()): Promise<RadarSnapshot> {
   const raws = await readLiveSessions()
-  const sessions = await Promise.all(raws.map(async (r) => toView(r, await summarize(r, now), now)))
+  const sessions = await Promise.all(raws.map((r) => viewOf(r, now)))
   sessions.sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0))
   return {
     at: now,

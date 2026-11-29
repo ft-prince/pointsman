@@ -2,6 +2,14 @@
 
 export type Light = 'working' | 'waiting' | 'stuck' | 'idle'
 
+/** Tokens one session used with one model (each reply counted once, even if logged in several lines). */
+export interface TokenCounts {
+  input: number
+  output: number
+  cacheRead: number
+  cacheWrite: number
+}
+
 /** One step in an agent's live feed: your request, a tool call, an error, or what it said. */
 export type FeedKind = 'you' | 'tool' | 'error' | 'said'
 
@@ -36,6 +44,8 @@ export interface SessionView {
   model?: string
   /** the last steps, oldest first (at most 15) */
   recent?: FeedItem[]
+  /** tokens used over the whole session, by model id */
+  usage?: Record<string, TokenCounts>
 }
 
 /** Two or more sessions edited the same file recently. */

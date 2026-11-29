@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon'
 import {
   describeState,
   modelLabel,
+  usageText,
   groupByProject,
   needsYou,
   shortPath,
@@ -151,7 +152,9 @@ function AgentRow({ s, now, isOpen, toggle, go }: RowProps): React.JSX.Element {
             {s.name}
           </button>
           <div className="sub">
-            {[s.source, s.branch, modelLabel(s.model)].filter(Boolean).join(' · ')}
+            {[s.source, s.branch, modelLabel(s.model), usageText(s.usage)]
+              .filter(Boolean)
+              .join(' · ')}
           </div>
         </span>
         <span className="state" title={said}>

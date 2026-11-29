@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import type { SessionView } from '../../shared/types'
-import { describeState, describeTool, folderLabel, groupByProject, modelLabel } from './format'
+import type { SessionView, TokenCounts } from '../../shared/types'
+import {
+  allUsage,
+  describeState,
+  describeTool,
+  folderLabel,
+  groupByProject,
+  modelLabel,
+  usageText
+} from './format'
 
 const s = (over: Partial<SessionView>): SessionView => ({
   pid: 1,
@@ -60,5 +68,26 @@ describe('folderLabel', () => {
   it('puts the folder name first and shortens the home folder', () => {
     expect(folderLabel('/Users/me/code/shop-api')).toBe('shop-api · ~/code/shop-api')
     expect(folderLabel('/Volumes/Work/app')).toBe('app · /Volumes/Work/app')
+  })
+})
+
+describe('usage', () => {
+  const t = (input: number, output: number): TokenCounts => ({
+    input,
+    output,
+    cacheRead: 0,
+    cacheWrite: 0
+  })
+  it('merges every session by model and words it for a row', () => {
+    const merged = allUsage([
+      s({ usage: { 'claude-sonnet-5-5': t(1_000_000, 0) } }),
+      s({ sessionId: 'b', usage: { 'claude-sonnet-5-5': t(0, 100_000) } })
+    ])
+    expect(merged['claude-sonnet-5-5']).toEqual(t(1_000_000, 100_000))
+    expect(usageText(merged)).toBe('1.1M tokens · ≈$3.00')
+  })
+
+  it('says nothing before any tokens are used', () => {
+    expect(usageText(undefined)).toBe('')
   })
 })

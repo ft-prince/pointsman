@@ -1,4 +1,5 @@
-import type { FileCollision, Light, SessionView } from '../../shared/types'
+import type { FileCollision, Light, SessionView, TokenCounts } from '../../shared/types'
+import { costOf, formatCost, formatTokens, totalTokens } from './cost'
 
 export const LIGHT_ORDER: Light[] = ['stuck', 'waiting', 'working', 'idle']
 
@@ -100,4 +101,27 @@ export function groupByProject(
   const latest = (g: ProjectGroup): number =>
     Math.max(...g.sessions.map((s) => s.lastActivityAt ?? 0))
   return groups.sort((a, b) => rank(a) - rank(b) || latest(b) - latest(a))
+}
+
+/** "1.2M tokens · ≈$3.10" (cost only when the model's price is known); "" when nothing was used yet. */
+export function usageText(usage: Record<string, TokenCounts> | undefined): string {
+  const tokens = totalTokens(usage)
+  if (!tokens) return ''
+  const cost = costOf(usage)
+  return `${formatTokens(tokens)} tokens${cost === undefined ? '' : ` · ≈${formatCost(cost)}`}`
+}
+
+/** All sessions' usage merged by model, for the running total. */
+export function allUsage(sessions: SessionView[]): Record<string, TokenCounts> {
+  const out: Record<string, TokenCounts> = {}
+  for (const [model, t] of sessions.flatMap((s) => Object.entries(s.usage ?? {}))) {
+    const cur = out[model] ?? { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
+    out[model] = {
+      input: cur.input + t.input,
+      output: cur.output + t.output,
+      cacheRead: cur.cacheRead + t.cacheRead,
+      cacheWrite: cur.cacheWrite + t.cacheWrite
+    }
+  }
+  return out
 }

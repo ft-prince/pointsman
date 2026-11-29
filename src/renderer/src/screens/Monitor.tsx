@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FeedItem, FeedKind, RadarSnapshot, SessionView } from '../../../shared/types'
 import { Icon, type IconName } from '../components/Icon'
-import { describeState, modelLabel, needsYou, timeAgo } from '../format'
+import { describeState, modelLabel, needsYou, timeAgo, usageText } from '../format'
 import {
   isDelivered,
   feedKeys,
@@ -104,7 +104,7 @@ interface TileProps {
 function Tile({ s, now, go, onError }: TileProps): React.JSX.Element {
   const hot = needsYou(s)
   const [word, rest] = describeState(s)
-  const sub = [s.project, modelLabel(s.model)].filter(Boolean).join(' · ')
+  const sub = [s.project, modelLabel(s.model), usageText(s.usage)].filter(Boolean).join(' · ')
   return (
     <article
       className={`mon-tile ${s.light} ${hot ? 'hot' : ''}`}
