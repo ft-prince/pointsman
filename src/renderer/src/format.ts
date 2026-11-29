@@ -20,6 +20,12 @@ export const shortPath = (file: string, cwd: string): string => {
   return parts.length > 2 ? `…/${parts.slice(-2).join('/')}` : file
 }
 
+/** "/Users/me/code/shop-api" → "shop-api · ~/code/shop-api": the name first, so long paths stay readable. */
+export function folderLabel(path: string): string {
+  const short = path.replace(/^\/Users\/[^/]+/, '~')
+  return `${path.split('/').filter(Boolean).pop() ?? path} · ${short}`
+}
+
 /** "claude-opus-5-5" → "Opus 5.5"; anything unexpected passes through. */
 export function modelLabel(id: string | undefined): string | undefined {
   const m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?/.exec(id ?? '')

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { EFFORTS, MODEL_ALIASES } from '../../../shared/types'
 import type { AgentStart, Effort, ModelAlias } from '../../../shared/types'
 import { advise, EFFORT_INFO, MODEL_INFO } from '../advisor'
+import { folderLabel } from '../format'
 import { Icon } from './Icon'
 
 interface Props {
@@ -152,7 +153,7 @@ export function NewAgentDialog({
           <div className="dlg-row">
             <select
               id={folderId}
-              className="input dlg-select mono"
+              className="input dlg-select"
               value={folder}
               onChange={(e) => setFolder(e.target.value)}
             >
@@ -162,8 +163,8 @@ export function NewAgentDialog({
                 </option>
               )}
               {folderOptions.map((f) => (
-                <option key={f} value={f}>
-                  {f}
+                <option key={f} value={f} title={f}>
+                  {folderLabel(f)}
                 </option>
               ))}
             </select>

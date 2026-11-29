@@ -104,3 +104,10 @@ Every step, newest at the bottom. Format:
   spaces and a leading "-" is dropped (no CLI option injection); trending rethrows gh failures so the page says so;
   close/ask use fresh state and one assistant start at a time; splitter handles pointercancel.
 - Next: owner uses it daily; tune `ASSISTANT_PROMPT` and advisor keywords from real tasks.
+
+## 2026-11-29 · Fix: New agent dialog overflowed with long folder paths
+- Did: `styles/dialog.css` keeps the folder select inside the dialog (width 100%, ellipsis, no sideways scroll);
+  options read "name · ~/path" (`folderLabel` in `format.ts`, + test), full path on hover.
+- Why: owner's screenshot: a long path pushed the field and the Choose button out of the dialog.
+- Checked: tests, typecheck, lint; demo build with an injected long path: field stays inside, text ends in "…".
+- Next: nothing.

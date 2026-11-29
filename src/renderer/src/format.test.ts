@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionView } from '../../shared/types'
-import { describeState, describeTool, groupByProject, modelLabel } from './format'
+import { describeState, describeTool, folderLabel, groupByProject, modelLabel } from './format'
 
 const s = (over: Partial<SessionView>): SessionView => ({
   pid: 1,
@@ -53,5 +53,12 @@ describe('modelLabel', () => {
     expect(modelLabel('claude-fable-5')).toBe('Fable 5')
     expect(modelLabel('something-else')).toBe('something-else')
     expect(modelLabel(undefined)).toBeUndefined()
+  })
+})
+
+describe('folderLabel', () => {
+  it('puts the folder name first and shortens the home folder', () => {
+    expect(folderLabel('/Users/me/code/shop-api')).toBe('shop-api · ~/code/shop-api')
+    expect(folderLabel('/Volumes/Work/app')).toBe('app · /Volumes/Work/app')
   })
 })
