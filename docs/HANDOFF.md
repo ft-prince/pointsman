@@ -32,7 +32,8 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   by default (everyday coding); Opus 5.5 high for multi-file refactors, migrations, architecture, hard debugging;
   Fable 5.2 high for long, from-scratch or research work. "careful/thorough/production/critical" adds one effort
   level, capped at xhigh. Keyword rules, not a model call: cheap, offline, predictable.
-- Menu bar: app icon + number of agents that need you.
+- Menu bar: app icon + number of agents that need you. A macOS notification fires when an agent starts waiting or gets
+  stuck (`alerts.ts`, not on the first tick, not while Pointsman is focused); clicking it opens the window.
 - Design: `styles/app.css` (rules in its header) + `styles/dialog.css`. Terminals use a light theme to match.
 
 ## Architecture

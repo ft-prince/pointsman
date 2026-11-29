@@ -1,13 +1,14 @@
-import { app, shell, BrowserWindow, Tray, nativeImage } from 'electron'
+import { app, shell, BrowserWindow, Notification, Tray, nativeImage } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { lightsOf, newAlerts } from './alerts'
 import { demoSnapshot, isDemo } from './demo'
 import { registerIpc } from './ipc'
 import { killAllPtys } from './pty'
 import { takeSnapshot } from './sources'
 import { inventory } from './toolbox'
-import type { RadarSnapshot } from '../shared/types'
+import type { Light, RadarSnapshot } from '../shared/types'
 
 // ponytail: poll every 2 s; switch to the agent's hooks when live push matters
 const POLL_MS = 2000
@@ -17,6 +18,7 @@ const APP_NAME = 'Pointsman'
 let win: BrowserWindow | null = null
 let tray: Tray | null = null
 let lastSnap: RadarSnapshot | null = null
+let lastLights: Map<string, Light> | null = null
 
 function createWindow(): void {
   win = new BrowserWindow({
@@ -71,11 +73,24 @@ function updateTray(snap: RadarSnapshot): void {
   )
 }
 
+/** A notification when an agent starts needing you, unless you're already looking at Pointsman. */
+function notify(snap: RadarSnapshot): void {
+  const alerts = newAlerts(lastLights, snap.sessions)
+  lastLights = lightsOf(snap.sessions)
+  if (!Notification.isSupported() || win?.isFocused()) return
+  for (const a of alerts) {
+    const n = new Notification({ title: a.title, body: a.body })
+    n.on('click', () => (win ? win.show() : createWindow()))
+    n.show()
+  }
+}
+
 async function tick(): Promise<void> {
   try {
     const snap = isDemo ? demoSnapshot() : await takeSnapshot()
     lastSnap = snap
     updateTray(snap)
+    notify(snap)
     if (win && !win.isDestroyed()) win.webContents.send('radar:snapshot', snap)
   } catch (err) {
     console.error('pointsman: radar tick failed:', err)

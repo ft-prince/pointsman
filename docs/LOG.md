@@ -119,3 +119,11 @@ Every step, newest at the bottom. Format:
 - Why: owner: "that thing should be auto".
 - Checked: tests, typecheck, lint; demo build: "Fix a typo in the README" → Auto picks Haiku, low.
 - Next: nothing.
+
+## 2026-11-29 · Notify when an agent needs you
+- Did: `src/main/alerts.ts` (+ 4 tests): sessions that moved into waiting/stuck since the last 2 s tick, worded for a
+  notification. `index.ts` shows a macOS notification for each (click opens the window); none on the first tick (no
+  burst at launch) and none while the Pointsman window is focused.
+- Why: owner wants one place without watching it; the menu-bar number alone is easy to miss.
+- Checked: tests, typecheck, lint. Not seen live: demo data never changes state; needs a real agent to finish a turn.
+- Next: owner confirms the notification shows (macOS may ask to allow notifications for the app the first time).
