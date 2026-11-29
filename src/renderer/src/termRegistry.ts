@@ -41,6 +41,11 @@ interface Entry {
 const terms = new Map<string, Entry>()
 /** closed tabs: late output for them must not resurrect a terminal */
 const closed = new Set<string>()
+/** recent raw output per tab, replayed into a mirror so it starts with the current screen */
+const replay = new Map<string, string>()
+const REPLAY_CHARS = 200_000
+/** read-only copies of a tab shown elsewhere (the wall's live screens) */
+const mirrors = new Map<string, Set<XTerm>>()
 
 export function entry(id: string): Entry {
   const known = terms.get(id)
@@ -66,7 +71,10 @@ export function entry(id: string): Entry {
 
 // one listener for every terminal; output can arrive before its tab is shown (xterm buffers it)
 api.pty.onData((id, data) => {
-  if (!closed.has(id)) entry(id).term.write(data)
+  if (closed.has(id)) return
+  entry(id).term.write(data)
+  replay.set(id, ((replay.get(id) ?? '') + data).slice(-REPLAY_CHARS))
+  mirrors.get(id)?.forEach((m) => m.write(data))
 })
 api.pty.onExit((id, code) =>
   terms.get(id)?.term.write(`\r\n\x1b[2m[ended with code ${code}]\x1b[0m\r\n`)
@@ -76,4 +84,38 @@ export function disposeTerminal(id: string): void {
   closed.add(id)
   terms.get(id)?.term.dispose()
   terms.delete(id)
+  replay.delete(id)
+  mirrors.get(id)?.forEach((m) => m.dispose())
+  mirrors.delete(id)
+}
+
+/**
+ * A read-only copy of tab `id`, opened into `host` at the tab's own size (so full-screen programs draw right)
+ * and kept the same size as the tab. Returns the copy (to follow its cursor) and a cleanup function.
+ */
+export function openMirror(id: string, host: HTMLElement): { term: XTerm; close: () => void } {
+  const main = entry(id).term
+  const mirror = new XTerm({
+    theme: THEME,
+    fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+    fontSize: 12.5,
+    lineHeight: 1.2,
+    cols: main.cols,
+    rows: main.rows,
+    disableStdin: true,
+    cursorBlink: false,
+    scrollback: 0
+  })
+  mirror.open(host)
+  mirror.write(replay.get(id) ?? '')
+  const set = mirrors.get(id) ?? new Set<XTerm>()
+  set.add(mirror)
+  mirrors.set(id, set)
+  const sizing = main.onResize(({ cols, rows }) => mirror.resize(cols, rows))
+  const close = (): void => {
+    sizing.dispose()
+    set.delete(mirror)
+    mirror.dispose()
+  }
+  return { term: mirror, close }
 }

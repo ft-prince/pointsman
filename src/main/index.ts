@@ -5,7 +5,7 @@ import icon from '../../resources/icon.png?asset'
 import { lightsOf, newAlerts } from './alerts'
 import { demoSnapshot, isDemo } from './demo'
 import { registerIpc } from './ipc'
-import { killAllPtys } from './pty'
+import { killAllPtys, listPtys } from './pty'
 import { takeSnapshot } from './sources'
 import { inventory } from './toolbox'
 import type { Light, RadarSnapshot } from '../shared/types'
@@ -87,7 +87,7 @@ function notify(snap: RadarSnapshot): void {
 
 async function tick(): Promise<void> {
   try {
-    const snap = isDemo ? demoSnapshot() : await takeSnapshot()
+    const snap = isDemo ? demoSnapshot(Date.now(), listPtys()) : await takeSnapshot()
     lastSnap = snap
     updateTray(snap)
     notify(snap)

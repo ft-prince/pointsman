@@ -1,31 +1,32 @@
 // Made-up fixture data for POINTSMAN_DEMO=1 (README screenshots). Nothing here comes from a real
 // machine; times are relative to "now" so the screens always look live.
 
+import { dockSession, feedFor, GARDEN, ID, LANDING, MIN, SHOP } from './demo-live'
 import { findCollisions, findSharedFolders } from './radar'
 import type {
   AgentPlan,
-  FeedItem,
   Inventory,
   Journey,
+  PtyInfo,
   RadarSnapshot,
-  SessionView
+  SessionView,
+  TokenCounts
 } from '../shared/types'
 
 export const isDemo = process.env.POINTSMAN_DEMO === '1'
 
-const MIN = 60 * 1000
-const SHOP = '~/code/shop-api'
-const LANDING = '~/code/landing'
-const GARDEN = '~/personal/garden-app'
-
-const ID = {
-  orders: '3f9c2a10-7b4e-4c1d-9a55-0c8e21d4b7a1',
-  refunds: '8d21e6b4-2f0a-4e7c-b1d3-5a9f0e4c6b22',
-  hero: 'c47a90e2-11d5-4b8a-8f3e-7d2b6a1c9e03',
-  copy: '5b0e7d3c-9a1f-4f62-a8c4-2e6d1b7f0a44',
-  watering: 'e2a61f9b-4c3d-4a7e-b0f5-8c1d3e9a2b55',
-  sync: '9c3b5e1a-6d2f-4b8c-a7e0-1f4d8b2c6a66'
-}
+const K = 1000
+const tokens = (
+  input: number,
+  output: number,
+  cacheRead: number,
+  cacheWrite: number
+): TokenCounts => ({
+  input,
+  output,
+  cacheRead,
+  cacheWrite
+})
 
 function sessions(now: number): SessionView[] {
   return [
@@ -42,7 +43,8 @@ function sessions(now: number): SessionView[] {
       currentFile: `${SHOP}/src/routes/orders.ts`,
       lastTool: 'Edit · orders.ts',
       lastActivityAt: now - 0.2 * MIN,
-      editedFiles: [`${SHOP}/src/routes/orders.ts`, `${SHOP}/src/db/queries.ts`]
+      editedFiles: [`${SHOP}/src/routes/orders.ts`, `${SHOP}/src/db/queries.ts`],
+      usage: { 'claude-sonnet-5-5': tokens(1100 * K, 180 * K, 9000 * K, 400 * K) }
     },
     {
       pid: 41388,
@@ -58,7 +60,8 @@ function sessions(now: number): SessionView[] {
       lastTool: 'Bash · npm test -- refunds',
       lastActivityAt: now - 0.5 * MIN,
       editedFiles: [`${SHOP}/src/db/queries.ts`, `${SHOP}/src/webhooks/refund.ts`],
-      stuckReason: '3 failed tool calls in a row'
+      stuckReason: '3 failed tool calls in a row',
+      usage: { 'claude-opus-5-5': tokens(2400 * K, 520 * K, 28000 * K, 1100 * K) }
     },
     {
       pid: 52010,
@@ -73,7 +76,8 @@ function sessions(now: number): SessionView[] {
       currentFile: `${LANDING}/src/components/Hero.tsx`,
       lastTool: 'Write · Hero.tsx',
       lastActivityAt: now - 4 * MIN,
-      editedFiles: [`${LANDING}/src/components/Hero.tsx`]
+      editedFiles: [`${LANDING}/src/components/Hero.tsx`],
+      usage: { 'claude-haiku-5-5': tokens(160 * K, 22 * K, 900 * K, 60 * K) }
     },
     {
       pid: 52144,
@@ -88,7 +92,8 @@ function sessions(now: number): SessionView[] {
       currentFile: `${LANDING}/content/pricing.md`,
       lastTool: 'Read · pricing.md',
       lastActivityAt: now - 0.1 * MIN,
-      editedFiles: [`${LANDING}/content/pricing.md`]
+      editedFiles: [`${LANDING}/content/pricing.md`],
+      usage: { 'claude-fable-5-2': tokens(600 * K, 95 * K, 4200 * K, 210 * K) }
     },
     {
       pid: 60377,
@@ -103,7 +108,11 @@ function sessions(now: number): SessionView[] {
       currentFile: `${GARDEN}/lib/schedule.dart`,
       lastTool: 'Bash · flutter test',
       lastActivityAt: now - 12 * MIN,
-      editedFiles: []
+      editedFiles: [],
+      usage: {
+        'claude-sonnet-5-5': tokens(380 * K, 61 * K, 3100 * K, 140 * K),
+        'claude-haiku-5-5': tokens(90 * K, 12 * K, 400 * K, 30 * K)
+      }
     },
     {
       pid: 60512,
@@ -118,72 +127,17 @@ function sessions(now: number): SessionView[] {
       currentFile: `${GARDEN}/lib/sync/queue.dart`,
       lastTool: 'Edit · queue.dart',
       lastActivityAt: now - 95 * MIN,
-      editedFiles: []
+      editedFiles: [],
+      usage: { 'claude-opus-5': tokens(240 * K, 38 * K, 1500 * K, 90 * K) }
     }
   ]
 }
 
-/** Made-up live feeds for the Monitor wall: [minutes ago, kind, text], oldest first. */
-const FEEDS: Record<string, [number, FeedItem['kind'], string][]> = {
-  [ID.orders]: [
-    [6, 'you', 'Update the API docs and open a draft PR.'],
-    [5.5, 'said', 'I will document ?cursor and the deprecation of ?page first.'],
-    [5, 'tool', 'Read · orders.md'],
-    [4, 'tool', 'Edit · orders.md'],
-    [2, 'tool', 'Bash · git checkout -b feat/orders-cursor'],
-    [1, 'tool', 'Read · orders.ts'],
-    [0.2, 'tool', 'Edit · orders.ts']
-  ],
-  [ID.refunds]: [
-    [9, 'you', 'Refunds sometimes retry twice. Make the retries idempotent.'],
-    [8, 'tool', 'Read · refund.ts'],
-    [7, 'tool', 'Edit · refund.ts'],
-    [5, 'tool', 'Bash · npm test -- refunds'],
-    [4.8, 'error', 'expected 1 refund row, got 2 (duplicate created_at)'],
-    [3, 'tool', 'Edit · queries.ts'],
-    [2, 'tool', 'Bash · npm test -- refunds'],
-    [1.8, 'error', 'expected 1 refund row, got 2 (duplicate created_at)'],
-    [0.6, 'tool', 'Bash · npm test -- refunds'],
-    [0.5, 'error', 'expected 1 refund row, got 2 (duplicate created_at)']
-  ],
-  [ID.hero]: [
-    [12, 'you', 'Build the new hero with the product shot and the headline we picked.'],
-    [10, 'tool', 'Read · Hero.tsx'],
-    [8, 'tool', 'Write · Hero.tsx'],
-    [6, 'tool', 'Bash · npm run build'],
-    [
-      4,
-      'said',
-      'The hero is in. Should it use the dark or the light product shot? Both are in /public.'
-    ]
-  ],
-  [ID.copy]: [
-    [3, 'you', 'Tighten the pricing page copy. Keep every plan under 40 words.'],
-    [2, 'said', 'Reading the current copy and the plan limits first.'],
-    [0.1, 'tool', 'Read · pricing.md']
-  ],
-  [ID.watering]: [
-    [20, 'you', 'Add a daily watering reminder per plant.'],
-    [17, 'tool', 'Edit · schedule.dart'],
-    [14, 'tool', 'Bash · flutter test'],
-    [
-      12,
-      'said',
-      'Reminders work and tests pass. Ship them on by default, or off until a plant is set up?'
-    ]
-  ],
-  [ID.sync]: [
-    [100, 'you', 'Spike: can we queue edits offline and sync later?'],
-    [97, 'tool', 'Edit · queue.dart'],
-    [95, 'said', 'A queue in local storage works for edits. Deletes need a tombstone; parked here.']
+export function demoSnapshot(now = Date.now(), ptys: PtyInfo[] = []): RadarSnapshot {
+  const list = [
+    ...sessions(now).map((s) => ({ ...s, recent: feedFor(s.sessionId, now) })),
+    ...ptys.filter((p) => p.kind !== 'shell').map((p) => dockSession(p, now))
   ]
-}
-
-const feedFor = (id: string, now: number): FeedItem[] =>
-  (FEEDS[id] ?? []).map(([ago, kind, text]) => ({ at: now - ago * MIN, kind, text }))
-
-export function demoSnapshot(now = Date.now()): RadarSnapshot {
-  const list = sessions(now).map((s) => ({ ...s, recent: feedFor(s.sessionId, now) }))
   return {
     at: now,
     sessions: list,
@@ -421,29 +375,3 @@ export function demoInventory(now = Date.now()): Inventory {
     scanDays: 30
   }
 }
-
-/** What the docked assistant shows in demo mode, instead of starting a real agent. */
-export const DEMO_ASSISTANT_TEXT = [
-  '\x1b[1mPointsman assistant\x1b[0m  \x1b[2mSonnet · medium\x1b[0m',
-  '',
-  '\x1b[2m›\x1b[0m Find a plugin to test my React app',
-  '  in a real browser.',
-  '',
-  'Top three on GitHub this month:',
-  '',
-  '  1. \x1b[1mbrowser-pilot\x1b[0m  4,210 stars',
-  '     drives a real browser, screenshots',
-  '  2. \x1b[1mreact-probe\x1b[0m    1,880 stars',
-  '     component tests, no real browser',
-  '  3. \x1b[1mclickpath\x1b[0m        960 stars',
-  '     records flows, flaky on CI',
-  '',
-  'browser-pilot fits. To install it:',
-  '',
-  '  \x1b[36mclaude plugin marketplace add \\\r\n    example/browser-pilot\x1b[0m',
-  '',
-  'Say yes and I will run it. Writing the',
-  'tests is everyday work: Sonnet at',
-  'medium effort is enough.',
-  ''
-].join('\r\n')

@@ -59,3 +59,13 @@
 .mon-delivery.unseen svg { color: var(--signal); }
 .mon-send { display: flex; gap: 8px; }
 .mon-send .input { flex: 1; }
+
+/* live screen: a scaled read-only copy of a dock terminal */
+.mon-screen {
+  position: relative; display: block; width: 100%; padding: 0; overflow: hidden; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fbfaf8; text-align: left;
+}
+.mon-screen:hover { border-color: var(--line-strong); }
+.mon-screen-host { position: absolute; top: 6px; left: 6px; transform-origin: top left; pointer-events: none; }
+.mon-screen .xterm-viewport { overflow: hidden !important; background: transparent !important; }
+.mon-view-switch { margin-left: auto; }

@@ -188,3 +188,15 @@ Every step, newest at the bottom. Format:
   truncation) and `cost.test.ts`; npm test, typecheck, eslint on the touched files. Read-only run on the newest
   real transcript (35 MB): 177 replies, first read 64 ms, next read 0 ms; repeated lines of one id never differed.
 - Next: show tokens/cost on the agent card and wall (renderer work).
+
+## 2026-11-29 · Live screens on the wall
+- Did: `termRegistry.ts` keeps the last 200k chars of each tab's output and `openMirror()` opens a read-only xterm
+  copy at the tab's own size (follows its resizes). `components/LiveScreen.tsx` scales the copy to the tile and
+  slides it to keep the cursor line (the agent's prompt) in view; click opens the real dock tab. Wall tiles for
+  agents running in a dock tab (session pid == tab pid; agents are exec'd) get Screen / Steps. Demo: `demo-live.ts`
+  (split out of demo.ts, which was over 400 lines) adds a demo session per agent tab so the live screen shows in demo
+  mode, with "home" instead of the real home folder's name.
+- Why: owner asked for everything from the last round: watching agents like CCTV, with their real screens.
+- Checked: tests, typecheck, lint, build; demo build: the assistant's tile shows its screen, following the cursor.
+  Agents typed into a dock shell by hand (not exec'd) still show Steps only.
+- Next: nothing.

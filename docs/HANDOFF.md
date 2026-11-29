@@ -33,6 +33,10 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   by default (everyday coding); Opus 5.5 high for multi-file refactors, migrations, architecture, hard debugging;
   Fable 5.2 high for long, from-scratch or research work. "careful/thorough/production/critical" adds one effort
   level, capped at xhigh. Keyword rules, not a model call: cheap, offline, predictable.
+- **Live screens:** a wall tile for an agent running in a dock tab (session pid == tab pid, true for everything
+  started from Pointsman because agents are exec'd) shows Screen / Steps. Screen = `LiveScreen.tsx`: a read-only
+  xterm copy from `openMirror()` in `termRegistry.ts`, at the tab's own columns (replayed from the last 200k chars of
+  output, resized with the tab) and scaled down with CSS to the tile; click opens the real tab.
 - **Orders** (`sessions.send` → `sendToSession` in `focus.ts`): typed into a dock tab (pty write), a Terminal tab
   (`do script … in tab`, plus an empty one to submit) or an iTerm session (`write text`), found by tty. Refused unless
   the agent is the foreground process of its terminal (`ps -o stat` has "+"), so text can't reach a shell prompt;
@@ -72,6 +76,11 @@ renderer (React)  ──window.pointsman──▶  preload  ──ipcRenderer─
   assistant` lines matter; `message.content` is a string (your prompt) or blocks: `tool_use {name,
   input}`, `tool_result {tool_use_id, is_error, content}`, `text`. `isMeta`/`isSidechain` lines are
   plumbing/subagents. Lines carrying images can be huge: read tails (512 KB) for the live view.
+- Token usage: assistant lines carry `message.{id, model, usage}` with `input_tokens`, `output_tokens`,
+  `cache_read_input_tokens`, `cache_creation_input_tokens`. One reply is logged as several lines (one per
+  content block) with the same id and identical usage, so count each id once; skip `model: "<synthetic>"`.
+  `src/main/usage.ts` reads each transcript once, then only appended bytes (`SessionView.usage`). Cost
+  estimates are renderer-side (`src/renderer/src/cost.ts`, list prices as of 2026-11).
 - Agent task lists: `TaskCreate {subject}` whose result says `Task #N created successfully: …`, then
   `TaskUpdate {taskId, status}`; older sessions use `TodoWrite {todos: [{content, status}]}`.
 - `~/.claude/plugins/installed_plugins.json`: `{plugins: {"id@market": [{scope, installPath, version}]}}`;

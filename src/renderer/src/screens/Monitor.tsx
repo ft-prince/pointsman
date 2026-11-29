@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { FeedItem, FeedKind, RadarSnapshot, SessionView } from '../../../shared/types'
+import type { FeedItem, FeedKind, PtyInfo, RadarSnapshot, SessionView } from '../../../shared/types'
 import { Icon, type IconName } from '../components/Icon'
+import { LiveScreen } from '../components/LiveScreen'
 import { describeState, modelLabel, needsYou, timeAgo, usageText } from '../format'
 import {
   isDelivered,
@@ -20,6 +21,9 @@ interface Props {
   onError: (message: string) => void
   /** the List / Wall switch, shown top right */
   switcher: React.ReactNode
+  /** dock tabs: an agent running in one gets a live screen */
+  ptys: PtyInfo[]
+  openTab: (ptyId: string) => void
 }
 
 const MAX_ORDER = 2000
@@ -31,7 +35,7 @@ const clock = (): number => Date.now()
 const STICK_PX = 24
 const QUICK_ORDERS = ['Continue', 'Run the tests', "Explain what you're doing"] as const
 
-export function Monitor({ snap, go, onError, switcher }: Props): React.JSX.Element {
+export function Monitor({ snap, go, onError, switcher, ptys, openTab }: Props): React.JSX.Element {
   const [filter, setFilter] = useState<MonitorFilter>('all')
   if (!snap)
     return (
@@ -65,7 +69,16 @@ export function Monitor({ snap, go, onError, switcher }: Props): React.JSX.Eleme
       ) : (
         <div className="mon-grid">
           {shown.map((s) => (
-            <Tile key={s.sessionId} s={s} now={snap.at} go={go} onError={onError} />
+            <Tile
+              key={s.sessionId}
+              s={s}
+              now={snap.at}
+              go={go}
+              onError={onError}
+              // agents started from Pointsman are exec'd, so the session pid is the tab's pid
+              ptyId={ptys.find((p) => p.pid === s.pid)?.id}
+              openTab={openTab}
+            />
           ))}
         </div>
       )}
@@ -99,9 +112,12 @@ interface TileProps {
   now: number
   go: (s: SessionView) => void
   onError: (message: string) => void
+  ptyId?: string
+  openTab: (ptyId: string) => void
 }
 
-function Tile({ s, now, go, onError }: TileProps): React.JSX.Element {
+function Tile({ s, now, go, onError, ptyId, openTab }: TileProps): React.JSX.Element {
+  const [steps, setSteps] = useState(false)
   const hot = needsYou(s)
   const [word, rest] = describeState(s)
   const sub = [s.project, modelLabel(s.model), usageText(s.usage)].filter(Boolean).join(' · ')
@@ -132,7 +148,21 @@ function Tile({ s, now, go, onError }: TileProps): React.JSX.Element {
         <b>{word}</b>
         {rest && ` ${rest}`}
       </p>
-      <Feed name={s.name} items={s.recent ?? []} />
+      {ptyId && (
+        <span className="layout-switch mon-view-switch" role="radiogroup" aria-label="Show">
+          <button role="radio" aria-checked={!steps} onClick={() => setSteps(false)}>
+            <Icon name="terminal" size={14} /> Screen
+          </button>
+          <button role="radio" aria-checked={steps} onClick={() => setSteps(true)}>
+            <Icon name="list" size={14} /> Steps
+          </button>
+        </span>
+      )}
+      {ptyId && !steps ? (
+        <LiveScreen ptyId={ptyId} name={s.name} onOpen={() => openTab(ptyId)} />
+      ) : (
+        <Feed name={s.name} items={s.recent ?? []} />
+      )}
       {s.source === 'desktop' ? (
         <p className="note">Orders can&apos;t be typed into the desktop app. Use Go to open it.</p>
       ) : (

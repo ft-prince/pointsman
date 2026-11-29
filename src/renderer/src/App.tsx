@@ -208,7 +208,14 @@ export default function App(): React.JSX.Element {
             </div>
           )}
           {view === 'agents' && agentsLayout === 'wall' && (
-            <Monitor snap={snap} go={go} onError={showToast} switcher={switcher} />
+            <Monitor
+              snap={snap}
+              go={go}
+              onError={showToast}
+              switcher={switcher}
+              ptys={term.ptys}
+              openTab={showTab}
+            />
           )}
           {view === 'discover' && <Discover onAskAssistant={ask} />}
           {view === 'tools' && <Toolbox inventory={inventory} rescan={rescan} />}
