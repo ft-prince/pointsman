@@ -211,3 +211,10 @@ Every step, newest at the bottom. Format:
 - Checked: tests (124), typecheck, lint, build; `gh search repos ... --stars ">=100" --language Go --sort updated`
   works; demo build: Recently updated + 100+ + This month lists fresh plugins.
 - Next: nothing.
+
+## 2026-11-29 · Fix: opened rows showed markup and raw tool names
+- Did: `format.ts` `cleanPrompt` (pasted blocks → "[pasted text]", markup tags dropped) and `toolsSummary` /
+  `toolDisplayName` ("mcp__Server__browser_batch" → "browser batch", counts merged) (+ tests); used in the opened row.
+- Why: owner's screenshot showed `<pasted_content id=…>` and long `mcp__…` names in "You asked" / "It then".
+- Checked: tests, typecheck, lint.
+- Next: nothing.

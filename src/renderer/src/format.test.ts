@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { SessionView, TokenCounts } from '../../shared/types'
 import {
   allUsage,
+  cleanPrompt,
+  toolsSummary,
   describeState,
   describeTool,
   folderLabel,
@@ -89,5 +91,24 @@ describe('usage', () => {
 
   it('says nothing before any tokens are used', () => {
     expect(usageText(undefined)).toBe('')
+  })
+})
+
+describe('opened row text', () => {
+  it('names tools plainly and merges their counts', () => {
+    expect(
+      toolsSummary([
+        ['Bash', 4],
+        ['mcp__Browser__browser_batch', 2],
+        ['mcp__Other__browser_batch', 1]
+      ])
+    ).toBe('Bash ×4, browser batch ×3')
+  })
+
+  it('replaces pasted blocks and drops markup from your prompt', () => {
+    const raw =
+      'send me the location\n\n<pasted_content id="0d65">ude --resume 123\nmore</pasted_content>'
+    expect(cleanPrompt(raw)).toBe('send me the location\n\n[pasted text]')
+    expect(cleanPrompt('<command-name>/clear</command-name> hi')).toBe('/clear hi')
   })
 })

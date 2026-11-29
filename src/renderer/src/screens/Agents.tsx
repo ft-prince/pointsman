@@ -3,7 +3,9 @@ import type { FileCollision, Journey, RadarSnapshot, SessionView } from '../../.
 import { Icon } from '../components/Icon'
 import {
   describeState,
+  cleanPrompt,
   modelLabel,
+  toolsSummary,
   usageText,
   groupByProject,
   needsYou,
@@ -208,11 +210,11 @@ function Detail({
     <div className="detail">
       <div>
         <h3>You asked</h3>
-        <p className="said">{last.prompt}</p>
+        <p className="said">{cleanPrompt(last.prompt)}</p>
         <h3 style={{ marginTop: 16 }}>{s.light === 'working' ? 'So far it has' : 'It then'}</h3>
         <div className="steps">
           <span>
-            {last.leg.tools.map(([t, n]) => `${t} ×${n}`).join(', ') || 'Not started yet'}
+            {toolsSummary(last.leg.tools) || 'Not started yet'}
           </span>
           {last.leg.errors > 0 && (
             <span className="fail">

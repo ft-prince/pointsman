@@ -125,3 +125,29 @@ export function allUsage(sessions: SessionView[]): Record<string, TokenCounts> {
   }
   return out
 }
+
+/** "mcp__Browser__browser_batch" → "browser batch"; plain tool names pass through. */
+export function toolDisplayName(tool: string): string {
+  const m = /^mcp__.+?__(.+)$/.exec(tool)
+  return m ? m[1].replace(/_/g, ' ') : tool
+}
+
+/** "Bash ×4, browser batch ×2": counts merged after renaming, most used first. */
+export function toolsSummary(tools: [string, number][]): string {
+  const merged = new Map<string, number>()
+  for (const [t, n] of tools)
+    merged.set(toolDisplayName(t), (merged.get(toolDisplayName(t)) ?? 0) + n)
+  return [...merged]
+    .sort((a, b) => b[1] - a[1])
+    .map(([t, n]) => `${t} ×${n}`)
+    .join(', ')
+}
+
+/** Your prompt as you'd read it: pasted blocks become "[pasted text]", other markup tags go. */
+export function cleanPrompt(text: string): string {
+  return text
+    .replace(/<pasted_content[^>]*>[\s\S]*?(<\/pasted_content>|$)/g, '[pasted text]')
+    .replace(/<\/?[a-z_-]+[^>]*>/gi, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
