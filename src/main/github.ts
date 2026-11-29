@@ -3,7 +3,7 @@
 
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import type { RepoHit, SearchKind, TrendingTopic } from '../shared/types'
+import type { RepoHit, SearchKind, TrendingTopic, RepoFilter } from '../shared/types'
 
 const run = promisify(execFile)
 
@@ -34,18 +34,34 @@ function toHit(raw: unknown): RepoHit {
   }
 }
 
-export async function search(kind: SearchKind, query: string): Promise<RepoHit[]> {
-  const args = [
+export const DEFAULT_FILTER: RepoFilter = { sort: 'stars', minStars: 0 }
+
+/** gh args for a repo search: the words, an optional created-since date, then the filter. */
+export function repoArgs(terms: string, filter: RepoFilter, createdSince?: string): string[] {
+  return [
     'search',
     'repos',
-    query + SUFFIX[kind],
+    terms,
+    ...(createdSince ? ['--created', `>=${createdSince}`] : []),
+    ...(filter.minStars > 0 ? ['--stars', `>=${filter.minStars}`] : []),
+    ...(filter.language ? ['--language', filter.language] : []),
     '--sort',
-    'stars',
+    filter.sort,
+    '--order',
+    'desc',
     '--limit',
     String(SEARCH_LIMIT),
     '--json',
     'fullName,description,stargazersCount,url,updatedAt'
   ]
+}
+
+export async function search(
+  kind: SearchKind,
+  query: string,
+  filter: RepoFilter = DEFAULT_FILTER
+): Promise<RepoHit[]> {
+  const args = repoArgs(query + SUFFIX[kind], filter)
   try {
     const { stdout } = await run('gh', args, {
       timeout: SEARCH_TIMEOUT_MS,
@@ -70,31 +86,27 @@ const MAX_DAYS = 90
 const DEFAULT_DAYS = 7
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** gh args for repos on `topic` created in the last `days` days (1..90), most stars first. */
-export function trendingQuery(topic: TrendingTopic, days: number, today = new Date()): string[] {
+/** gh args for repos on `topic` created in the last `days` days (1..90; 0 = any time), ordered by `filter`. */
+export function trendingQuery(
+  topic: TrendingTopic,
+  days: number,
+  today = new Date(),
+  filter: RepoFilter = DEFAULT_FILTER
+): string[] {
+  if (days === 0) return repoArgs(TRENDING_TERMS[topic], filter)
   const whole = Number.isFinite(days) ? Math.round(days) : DEFAULT_DAYS
   const span = Math.min(MAX_DAYS, Math.max(MIN_DAYS, whole))
   const since = new Date(today.getTime() - span * DAY_MS).toISOString().slice(0, 10)
-  return [
-    'search',
-    'repos',
-    TRENDING_TERMS[topic],
-    '--created',
-    `>=${since}`,
-    '--sort',
-    'stars',
-    '--order',
-    'desc',
-    '--limit',
-    String(SEARCH_LIMIT),
-    '--json',
-    'fullName,description,stargazersCount,url,updatedAt'
-  ]
+  return repoArgs(TRENDING_TERMS[topic], filter, since)
 }
 
-export async function trending(topic: TrendingTopic, days: number): Promise<RepoHit[]> {
+export async function trending(
+  topic: TrendingTopic,
+  days: number,
+  filter: RepoFilter = DEFAULT_FILTER
+): Promise<RepoHit[]> {
   try {
-    const { stdout } = await run('gh', trendingQuery(topic, days), {
+    const { stdout } = await run('gh', trendingQuery(topic, days, new Date(), filter), {
       timeout: SEARCH_TIMEOUT_MS,
       maxBuffer: MAX_OUTPUT_BYTES
     })

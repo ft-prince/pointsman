@@ -22,7 +22,7 @@ const api: PointsmanApi = {
     send: (sessionId, text) => ipcRenderer.invoke('sessions:send', sessionId, text)
   },
   discover: {
-    trending: (topic, days) => ipcRenderer.invoke('discover:trending', topic, days),
+    trending: (topic, days, filter) => ipcRenderer.invoke('discover:trending', topic, days, filter),
     webSearch: (query) => ipcRenderer.invoke('discover:webSearch', query)
   },
   journey: {
@@ -34,7 +34,7 @@ const api: PointsmanApi = {
   toolbox: {
     inventory: () => ipcRenderer.invoke('toolbox:inventory'),
     rescan: () => ipcRenderer.invoke('toolbox:rescan'),
-    search: (kind, query) => ipcRenderer.invoke('toolbox:search', kind, query),
+    search: (kind, query, filter) => ipcRenderer.invoke('toolbox:search', kind, query, filter),
     installCommand: (kind, fullName) => ipcRenderer.invoke('toolbox:installCommand', kind, fullName)
   },
   pty: {

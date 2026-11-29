@@ -216,4 +216,27 @@ export interface FocusResult {
 // ---------- discover ----------
 
 export type TrendingTopic = 'plugins' | 'skills' | 'mcp' | 'agents'
+
+export type RepoSort = 'stars' | 'updated' | 'forks'
+export const REPO_SORTS: readonly RepoSort[] = ['stars', 'updated', 'forks']
+export const REPO_LANGUAGES = [
+  'TypeScript',
+  'JavaScript',
+  'Python',
+  'Go',
+  'Rust',
+  'Swift',
+  'Kotlin',
+  'Java',
+  'Shell'
+] as const
+export type RepoLanguage = (typeof REPO_LANGUAGES)[number]
+
+/** How GitHub results are narrowed and ordered. */
+export interface RepoFilter {
+  sort: RepoSort
+  /** 0 = any */
+  minStars: number
+  language?: RepoLanguage
+}
 export const TRENDING_TOPICS: readonly TrendingTopic[] = ['plugins', 'skills', 'mcp', 'agents']

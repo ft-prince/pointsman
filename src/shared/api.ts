@@ -5,6 +5,7 @@ import type {
   AgentPlan,
   FocusResult,
   SendResult,
+  RepoFilter,
   TrendingTopic,
   Inventory,
   Journey,
@@ -30,8 +31,8 @@ export interface PointsmanApi {
     send(sessionId: string, text: string): Promise<SendResult>
   }
   discover: {
-    /** repos created in the last `days` days on a topic, most stars first, via `gh`; rejects when gh fails */
-    trending(topic: TrendingTopic, days: number): Promise<RepoHit[]>
+    /** repos on a topic created in the last `days` days (0 = any time), ordered by `filter`, via `gh`; rejects when gh fails */
+    trending(topic: TrendingTopic, days: number, filter?: RepoFilter): Promise<RepoHit[]>
     /** open a Google search for `query` in the default browser */
     webSearch(query: string): Promise<void>
   }
@@ -49,7 +50,7 @@ export interface PointsmanApi {
     /** force a fresh scan of the history */
     rescan(): Promise<Inventory>
     /** GitHub repo search via the `gh` CLI; [] when gh is missing or offline */
-    search(kind: SearchKind, query: string): Promise<RepoHit[]>
+    search(kind: SearchKind, query: string, filter?: RepoFilter): Promise<RepoHit[]>
     /** shell command that installs a search hit; throws on an invalid repo name */
     installCommand(kind: SearchKind, fullName: string): Promise<string>
   }

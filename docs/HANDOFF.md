@@ -19,7 +19,7 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 |---|---|---|
 | Agents (home): live sessions grouped by project, needs-you first, Go, open a row in place; model shown per agent | `screens/Agents.tsx`, `format.ts` | snapshot, `journey.get(id)` |
 | Agents → Wall layout (List / Wall switch, remembered in localStorage): a wall of live tiles, one per agent: its last 15 steps (you / tool / error / said), state, Go, quick orders and an order box | `screens/Monitor.tsx`, `monitor.ts`, `styles/monitor.css` | `SessionView.recent` (from `feedItems` in `radar.ts`), `sessions.send` |
-| Discover: "find something for a task" (ask the assistant / GitHub / Google) + GitHub trending by topic | `screens/Discover.tsx` | `discover.trending`, `discover.webSearch`, `toolbox.search/installCommand` |
+| Discover: "find something for a task" (ask the assistant / GitHub / Google) + GitHub trending by topic; one filter row (sort, stars, language, created) for both | `screens/Discover.tsx` | `discover.trending`, `discover.webSearch`, `toolbox.search/installCommand` |
 | Tools: installed skills, plugins, MCP, missing tools | `screens/Toolbox.tsx` | `toolbox.*` |
 | Dock: the assistant + terminal/agent tabs; left, right or bottom (drag the grip onto an edge, or the 3 layout buttons), resizable, hideable; remembered in localStorage | `components/Dock.tsx`, `components/Terminal.tsx`, `termRegistry.ts`, `useTerminals.ts`, `dockLayout.ts` | `pty.*` |
 | New agent dialog: folder, task; model and effort default to Auto (follows the advisor live), or pick one | `components/NewAgentDialog.tsx`, `advisor.ts` | starts a pty with `agent: AgentStart` |

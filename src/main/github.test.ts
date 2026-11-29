@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { installCommand, trendingQuery } from './github'
+import { installCommand, repoArgs, trendingQuery } from './github'
 
 const TODAY = new Date('2026-11-29T12:00:00Z')
 
@@ -17,11 +17,23 @@ describe('trendingQuery', () => {
     )
   })
 
-  it('clamps the range to 1..90 days', () => {
-    expect(createdArg(trendingQuery('skills', 0, TODAY))).toBe('>=2026-11-28')
+  it('clamps the range to 1..90 days, with 0 meaning any time', () => {
+    expect(trendingQuery('skills', 0, TODAY)).not.toContain('--created')
     expect(createdArg(trendingQuery('skills', -5, TODAY))).toBe('>=2026-11-28')
     expect(createdArg(trendingQuery('skills', 365, TODAY))).toBe('>=2026-08-31')
     expect(createdArg(trendingQuery('skills', Number.NaN, TODAY))).toBe('>=2026-11-22')
+  })
+
+  it('applies the filter: sort, minimum stars and language', () => {
+    const args = trendingQuery('mcp', 30, TODAY, { sort: 'updated', minStars: 100, language: 'Go' })
+    expect(args.join(' ')).toContain('--stars >=100 --language Go --sort updated --order desc')
+  })
+
+  it('leaves out stars and language when they are "any"', () => {
+    const args = repoArgs('pdf skill', { sort: 'forks', minStars: 0 })
+    expect(args).not.toContain('--stars')
+    expect(args).not.toContain('--language')
+    expect(args.slice(0, 5)).toEqual(['search', 'repos', 'pdf skill', '--sort', 'forks'])
   })
 
   it('maps each topic to its search terms', () => {

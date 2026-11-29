@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import type { RepoHit, SearchKind, TrendingTopic } from '../../../shared/types'
+import type { RepoFilter, RepoHit, SearchKind, TrendingTopic } from '../../../shared/types'
 import { Icon } from '../components/Icon'
+import { RepoFilters } from '../components/RepoFilters'
 
 interface Props {
   onAskAssistant: (prompt: string) => void
@@ -17,10 +18,9 @@ const TOPICS: { id: TrendingTopic; label: string; kind: SearchKind }[] = [
   { id: 'agents', label: 'Coding agents', kind: 'plugin' }
 ]
 
-const RANGES: { days: number; label: string }[] = [
-  { days: 7, label: 'This week' },
-  { days: 30, label: 'This month' }
-]
+/** Famous first by default; the filter row narrows it (newer, smaller, one language). */
+const DEFAULT_FILTER: RepoFilter = { sort: 'stars', minStars: 0 }
+const DEFAULT_DAYS = 7
 
 const ROW_COLUMNS = 'minmax(0, 1fr) auto'
 const SMALL_MUTED: React.CSSProperties = { fontSize: 12 }
@@ -62,6 +62,7 @@ const askAboutRepo = (fullName: string): string =>
   'If yes, tell me the exact install command and wait for my yes before installing.'
 
 export function Discover({ onAskAssistant }: Props): React.JSX.Element {
+  const [filter, setFilter] = useState<RepoFilter>(DEFAULT_FILTER)
   return (
     <div className="page-inner">
       <div style={{ display: 'grid', gap: 2, marginTop: 8 }}>
@@ -70,8 +71,8 @@ export function Discover({ onAskAssistant }: Props): React.JSX.Element {
           New plugins, skills and tools, and a quick way to find one for a task.
         </p>
       </div>
-      <FindForTask onAsk={onAskAssistant} />
-      <Trending onAsk={onAskAssistant} />
+      <FindForTask onAsk={onAskAssistant} filter={filter} setFilter={setFilter} />
+      <Trending onAsk={onAskAssistant} filter={filter} setFilter={setFilter} />
     </div>
   )
 }
@@ -85,7 +86,13 @@ function SectionHead({ title, end }: { title: string; end?: React.ReactNode }): 
   )
 }
 
-function FindForTask({ onAsk }: { onAsk: (prompt: string) => void }): React.JSX.Element {
+interface FilterProps {
+  onAsk: (prompt: string) => void
+  filter: RepoFilter
+  setFilter: (f: RepoFilter) => void
+}
+
+function FindForTask({ onAsk, filter, setFilter }: FilterProps): React.JSX.Element {
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<RepoHit[] | null>(null)
   const [isBusy, setIsBusy] = useState(false)
@@ -97,12 +104,12 @@ function FindForTask({ onAsk }: { onAsk: (prompt: string) => void }): React.JSX.
     if (query) onAsk(askForTask(query))
   }
 
-  const searchGitHub = async (): Promise<void> => {
+  const searchGitHub = async (using: RepoFilter = filter): Promise<void> => {
     if (!query) return
     setIsBusy(true)
     setError('')
     try {
-      setHits(await window.pointsman.toolbox.search('plugin', query))
+      setHits(await window.pointsman.toolbox.search('plugin', query, using))
     } catch (err) {
       console.error('pointsman: GitHub search failed', err)
       setError(GH_ERROR)
@@ -138,7 +145,12 @@ function FindForTask({ onAsk }: { onAsk: (prompt: string) => void }): React.JSX.
         <button className="btn primary" type="submit" disabled={!query}>
           <Icon name="chat" /> Ask the assistant
         </button>
-        <button className="btn" type="button" onClick={searchGitHub} disabled={!query || isBusy}>
+        <button
+          className="btn"
+          type="button"
+          onClick={() => void searchGitHub()}
+          disabled={!query || isBusy}
+        >
           <Icon name="search" /> {isBusy ? 'Searching…' : 'Search GitHub'}
         </button>
         <button className="btn quiet" type="button" onClick={searchGoogle} disabled={!query}>
@@ -150,9 +162,18 @@ function FindForTask({ onAsk }: { onAsk: (prompt: string) => void }): React.JSX.
           {error}
         </p>
       )}
+      {hits && (
+        <RepoFilters
+          filter={filter}
+          onChange={(f) => {
+            setFilter(f)
+            void searchGitHub(f)
+          }}
+        />
+      )}
       {hits && hits.length === 0 && (
-        <p className="note" style={{ padding: '0 4px 8px' }}>
-          No repositories found. Try fewer words.
+        <p className="note" style={PAD}>
+          No repositories found. Try fewer words or looser filters.
         </p>
       )}
       {hits?.map((h) => (
@@ -190,16 +211,16 @@ interface TrendingResult {
   error: string
 }
 
-function Trending({ onAsk }: { onAsk: (prompt: string) => void }): React.JSX.Element {
+function Trending({ onAsk, filter, setFilter }: FilterProps): React.JSX.Element {
   const [topic, setTopic] = useState<TrendingTopic>('plugins')
-  const [days, setDays] = useState(RANGES[0].days)
+  const [days, setDays] = useState(DEFAULT_DAYS)
   const [result, setResult] = useState<TrendingResult | null>(null)
-  const key = `${topic}:${days}`
+  const key = `${topic}:${days}:${filter.sort}:${filter.minStars}:${filter.language ?? ''}`
 
   useEffect(() => {
     let isCurrent = true
     window.pointsman.discover
-      .trending(topic, days)
+      .trending(topic, days, filter)
       .then((found) => {
         if (isCurrent) setResult({ key, hits: found, error: '' })
       })
@@ -210,7 +231,7 @@ function Trending({ onAsk }: { onAsk: (prompt: string) => void }): React.JSX.Ele
     return () => {
       isCurrent = false
     }
-  }, [topic, days, key])
+  }, [topic, days, filter, key])
 
   const kind = TOPICS.find((t) => t.id === topic)?.kind ?? 'plugin'
   // a result for an older topic or range is stale: show loading until the current one arrives
@@ -235,23 +256,10 @@ function Trending({ onAsk }: { onAsk: (prompt: string) => void }): React.JSX.Ele
                 />
               ))}
             </span>
-            <span
-              role="group"
-              aria-label="Range"
-              style={{ display: 'inline-flex', gap: 2, marginLeft: 12 }}
-            >
-              {RANGES.map((r) => (
-                <Toggle
-                  key={r.days}
-                  label={r.label}
-                  isPressed={days === r.days}
-                  onClick={() => setDays(r.days)}
-                />
-              ))}
-            </span>
           </>
         }
       />
+      <RepoFilters filter={filter} onChange={setFilter} days={days} onDays={setDays} />
       {isLoading && (
         <p className="note" style={PAD}>
           Looking at GitHub…
@@ -264,7 +272,7 @@ function Trending({ onAsk }: { onAsk: (prompt: string) => void }): React.JSX.Ele
       )}
       {hits && hits.length === 0 && (
         <p className="note" style={PAD}>
-          Nothing new here in this range.
+          Nothing matches these filters. Try fewer stars or a longer range.
         </p>
       )}
       {hits?.map((h) => (

@@ -200,3 +200,14 @@ Every step, newest at the bottom. Format:
 - Checked: tests, typecheck, lint, build; demo build: the assistant's tile shows its screen, following the cursor.
   Agents typed into a dock shell by hand (not exec'd) still show Steps only.
 - Next: nothing.
+
+## 2026-11-29 · Filters for GitHub results
+- Did: contract `RepoSort`, `REPO_LANGUAGES`, `RepoFilter`; `toolbox.search` and `discover.trending` take an optional
+  filter (ipc.ts validates sort/language against lists, stars 0..1M; trending days 0 = any time). `github.ts repoArgs()`
+  builds the gh args for both (+ tests). `components/RepoFilters.tsx`: Sort (most stars / recently updated / most
+  forks), Stars (any / 10+ / 100+ / 1k+), Language, and for Trending Created (week / month / 3 months / any time).
+  One filter state in Discover for both search and Trending; changing it re-runs the search.
+- Why: owner: GitHub results were only "famous and stars"; wanted filter options.
+- Checked: tests (124), typecheck, lint, build; `gh search repos ... --stars ">=100" --language Go --sort updated`
+  works; demo build: Recently updated + 100+ + This month lists fresh plugins.
+- Next: nothing.

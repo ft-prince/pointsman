@@ -12,9 +12,12 @@ import { inventory, rescan } from './toolbox'
 import {
   EFFORTS,
   MODEL_ALIASES,
+  REPO_LANGUAGES,
+  REPO_SORTS,
   TRENDING_TOPICS,
   type AgentStart,
   type PtyRequest,
+  type RepoFilter,
   type RadarSnapshot,
   type SearchKind,
   type TrendingTopic
@@ -28,6 +31,7 @@ const MAX_TITLE_LENGTH = 200
 const MAX_TERMINAL_SIZE = 10_000
 const MAX_TRENDING_DAYS = 90
 const MAX_ORDER_LENGTH = 2000
+const MAX_MIN_STARS = 1_000_000
 const GOOGLE_SEARCH = 'https://www.google.com/search?q='
 const SEARCH_KINDS: readonly SearchKind[] = ['skill', 'plugin', 'mcp']
 
@@ -72,6 +76,24 @@ function agentStart(v: unknown): AgentStart | undefined {
     effort: oneOf(a.effort, EFFORTS, 'effort'),
     name: oneLine(optStr(a.name, 'name', MAX_TITLE_LENGTH)),
     assistant: a.assistant === true
+  }
+}
+
+function repoFilter(v: unknown): RepoFilter | undefined {
+  if (v === undefined || v === null) return undefined
+  if (typeof v !== 'object') return fail('filter')
+  const f = v as Record<string, unknown>
+  const minStars = f.minStars ?? 0
+  if (
+    !Number.isInteger(minStars) ||
+    (minStars as number) < 0 ||
+    (minStars as number) > MAX_MIN_STARS
+  )
+    return fail('minimum stars')
+  return {
+    sort: oneOf(f.sort, REPO_SORTS, 'sort') ?? 'stars',
+    minStars: minStars as number,
+    language: oneOf(f.language, REPO_LANGUAGES, 'language')
   }
 }
 
@@ -140,7 +162,9 @@ function registerData(): void {
   )
   ipcMain.handle(
     'toolbox:search',
-    logged('toolbox.search', (k: unknown, q: unknown) => search(kind(k), query(q)))
+    logged('toolbox.search', (k: unknown, q: unknown, f: unknown) =>
+      search(kind(k), query(q), repoFilter(f))
+    )
   )
   ipcMain.handle(
     'toolbox:installCommand',
@@ -239,12 +263,13 @@ function registerSessions(getSnapshot: () => RadarSnapshot | null): void {
 function registerDiscover(): void {
   ipcMain.handle(
     'discover:trending',
-    logged('discover.trending', (t: unknown, d: unknown) => {
+    logged('discover.trending', (t: unknown, d: unknown, f: unknown) => {
+      // 0 = any time
       const days =
-        Number.isInteger(d) && (d as number) >= 1
+        Number.isInteger(d) && (d as number) >= 0
           ? Math.min(d as number, MAX_TRENDING_DAYS)
           : fail('days')
-      return trending(topic(t), days)
+      return trending(topic(t), days, repoFilter(f))
     })
   )
   ipcMain.handle(
