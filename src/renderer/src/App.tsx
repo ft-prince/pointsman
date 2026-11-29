@@ -75,6 +75,33 @@ export default function App(): React.JSX.Element {
 
   useEffect(() => api.radar.onSnapshot(setSnap), [])
 
+  // ⌘N new agent · ⌘1-3 views · ⌘J dock · ⌘T new terminal. Capture phase, so a focused terminal doesn't eat them.
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {})
+  useEffect(() => {
+    keys.current = (e) => {
+      if (!e.metaKey || e.altKey || e.ctrlKey || e.shiftKey || dialog) return
+      const view = VIEWS[Number(e.key) - 1]
+      const action: Record<string, () => void> = {
+        n: () => setDialog({}),
+        j: () => updateLayout({ open: !layout.open }),
+        t: () => {
+          updateLayout({ open: true })
+          void term.open({})
+        }
+      }
+      const run = view ? () => setView(view.id) : action[e.key.toLowerCase()]
+      if (!run) return
+      e.preventDefault()
+      run()
+    }
+  })
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => keys.current(e)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
+
   const showTab = (id: string): void => {
     term.setActive(id)
     updateLayout({ open: true })
@@ -111,9 +138,10 @@ export default function App(): React.JSX.Element {
           <Logo size={22} /> Pointsman
         </span>
         <nav className="views" aria-label="Views">
-          {VIEWS.map((v) => (
+          {VIEWS.map((v, i) => (
             <button
               key={v.id}
+              title={`${v.label} (⌘${i + 1})`}
               aria-current={view === v.id ? 'page' : undefined}
               onClick={() => setView(v.id)}
             >
@@ -127,7 +155,7 @@ export default function App(): React.JSX.Element {
           <button
             className="icon-btn"
             aria-pressed={layout.open}
-            title={layout.open ? 'Hide the dock' : 'Show the assistant and terminals'}
+            title={layout.open ? 'Hide the dock (⌘J)' : 'Show the assistant and terminals (⌘J)'}
             aria-label="Assistant and terminals"
             onClick={() => updateLayout({ open: !layout.open })}
           >
@@ -141,7 +169,7 @@ export default function App(): React.JSX.Element {
               }
             />
           </button>
-          <button className="btn primary" onClick={() => setDialog({})}>
+          <button className="btn primary" title="New agent (⌘N)" onClick={() => setDialog({})}>
             <Icon name="plus" size={14} /> New agent
           </button>
         </span>

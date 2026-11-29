@@ -127,3 +127,12 @@ Every step, newest at the bottom. Format:
 - Why: owner wants one place without watching it; the menu-bar number alone is easy to miss.
 - Checked: tests, typecheck, lint. Not seen live: demo data never changes state; needs a real agent to finish a turn.
 - Next: owner confirms the notification shows (macOS may ask to allow notifications for the app the first time).
+
+## 2026-11-29 · Keyboard shortcuts
+- Did: `App.tsx`: ⌘N new agent, ⌘1/⌘2/⌘3 Agents/Discover/Tools, ⌘J show/hide the dock, ⌘T new terminal; listened
+  in the capture phase so a focused terminal doesn't swallow them; off while the dialog is open. Shown in tooltips
+  and the README.
+- Why: owner wants to work fast from one place; mouse-only was slow.
+- Checked: tests, typecheck, lint; demo build: keys sent to the focused terminal switched views, toggled the dock and
+  opened the dialog.
+- Next: nothing.

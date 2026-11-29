@@ -34,6 +34,7 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   level, capped at xhigh. Keyword rules, not a model call: cheap, offline, predictable.
 - Menu bar: app icon + number of agents that need you. A macOS notification fires when an agent starts waiting or gets
   stuck (`alerts.ts`, not on the first tick, not while Pointsman is focused); clicking it opens the window.
+- Keys (App.tsx, capture phase so terminals don't swallow them): ⌘N new agent, ⌘1-3 views, ⌘J dock, ⌘T terminal.
 - Design: `styles/app.css` (rules in its header) + `styles/dialog.css`. Terminals use a light theme to match.
 
 ## Architecture
