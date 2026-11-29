@@ -231,3 +231,14 @@ Every step, newest at the bottom. Format:
   folder, Chrome, Raycast…) in 55 ms; demo build: Ports view and stop buttons render. Not clicked: the native
   confirmations (they block automation).
 - Next: owner tries End on a terminal agent and Stop on a dev server.
+
+## 2026-11-29 · Dark mode
+- Did: (helper agent) `styles/app.css` dark tokens under `prefers-color-scheme: dark` (warm near-black, inverted primary
+  button, lighter signal with dark text for contrast) and every hard-coded light colour in app/dialog/monitor CSS moved
+  to tokens (`--paper`, `--primary-*`, `--backdrop`, `--selection`, …); `termRegistry.ts` dark xterm theme, switched
+  live on every terminal and mirror when the system changes; `Logo.tsx` light edge in dark; window background follows
+  `nativeTheme` (index.ts).
+- Why: owner asked for a better UI; the Mac is often in dark mode.
+- Checked: typecheck, tests, lint, build; demo screenshots in dark of Agents, Wall, dialog, Discover, Ports, Tools and
+  the dock terminal; light mode unchanged.
+- Next: nothing.

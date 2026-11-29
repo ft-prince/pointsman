@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, Notification, Tray, nativeImage } from 'electron'
+import { app, shell, BrowserWindow, Notification, Tray, nativeImage, nativeTheme } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
@@ -29,7 +29,7 @@ function createWindow(): void {
     show: false,
     title: APP_NAME,
     autoHideMenuBar: true,
-    backgroundColor: '#e9e6e0',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1a1917' : '#e9e6e0',
     ...(process.platform === 'darwin'
       ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 18, y: 18 } }
       : {}),

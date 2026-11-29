@@ -8,7 +8,7 @@ import '@xterm/xterm/css/xterm.css'
 export const api = window.pointsman
 
 // light, to sit in the same world as the rest of the app; ANSI colours darkened for contrast on paper
-const THEME = {
+const LIGHT = {
   background: '#fbfaf8',
   foreground: '#1c1b19',
   cursor: '#1c1b19',
@@ -32,6 +32,34 @@ const THEME = {
   brightWhite: '#57534d'
 }
 
+// dark: the same world on warm near-black (matches --paper in dark); ANSI colours lifted for contrast
+const DARK = {
+  background: '#1e1d1b',
+  foreground: '#ecebe7',
+  cursor: '#ecebe7',
+  cursorAccent: '#1e1d1b',
+  selectionBackground: '#45413b',
+  black: '#3a3733',
+  red: '#e8705a',
+  green: '#7fbf8e',
+  yellow: '#d9b05c',
+  blue: '#7ea6d8',
+  magenta: '#c68ac9',
+  cyan: '#6fbdbd',
+  white: '#b4b0a8',
+  brightBlack: '#8a857d',
+  brightRed: '#f28b72',
+  brightGreen: '#96d3a4',
+  brightYellow: '#e8c475',
+  brightBlue: '#9bbbe6',
+  brightMagenta: '#d8a2da',
+  brightCyan: '#8ad1d1',
+  brightWhite: '#ecebe7'
+}
+
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
+const theme = (): typeof LIGHT => (darkQuery.matches ? DARK : LIGHT)
+
 interface Entry {
   term: XTerm
   fit: FitAddon
@@ -51,7 +79,7 @@ export function entry(id: string): Entry {
   const known = terms.get(id)
   if (known) return known
   const term = new XTerm({
-    theme: THEME,
+    theme: theme(),
     fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
     fontSize: 12.5,
     lineHeight: 1.2,
@@ -80,6 +108,13 @@ api.pty.onExit((id, code) =>
   terms.get(id)?.term.write(`\r\n\x1b[2m[ended with code ${code}]\x1b[0m\r\n`)
 )
 
+// follow the system appearance: repaint every terminal and every mirror
+darkQuery.addEventListener('change', () => {
+  const next = theme()
+  terms.forEach(({ term }) => (term.options.theme = next))
+  mirrors.forEach((set) => set.forEach((m) => (m.options.theme = next)))
+})
+
 export function disposeTerminal(id: string): void {
   closed.add(id)
   terms.get(id)?.term.dispose()
@@ -96,7 +131,7 @@ export function disposeTerminal(id: string): void {
 export function openMirror(id: string, host: HTMLElement): { term: XTerm; close: () => void } {
   const main = entry(id).term
   const mirror = new XTerm({
-    theme: THEME,
+    theme: theme(),
     fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
     fontSize: 12.5,
     lineHeight: 1.2,
