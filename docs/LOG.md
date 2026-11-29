@@ -53,3 +53,16 @@ Every step, newest at the bottom. Format:
 - Why: owner wants every step saved so any other agent can pick up the work.
 - Checked: hook rejects a code-only commit and accepts one with a LOG entry.
 - Next: nothing.
+
+## 2026-11-29 · Redesign proposal: "Needs you" + agent lanes
+- Did: static mockup `docs/design/mockup.html` with images `docs/design/mockup-{agents,popover,today}.png`.
+  Agents screen = "Needs you" list (one sentence + one button each) above agent lanes (each agent's steps
+  left→right: ⚑ you asked, ○ read, ● edited, ▢ ran, ✗ failed, pulsing dot = now); clicking a lane opens its
+  steps in place with the agent's last reply and a nudge box. Menu-bar popover shows only "Needs you" +
+  "Working". Today = one list with Office/Personal filters + agents' plans with progress bars. Terminal
+  becomes a bottom drawer; nav cut to Agents · Today · Toolbox; ⌘K command box.
+- Why: owner found the v0.1 UI confusing and blocky (six screens, six visual languages, split-flap tiles,
+  heavy panels, abstract rail drawing).
+- Checked: rendered with Playwright at 2× and reviewed; mockup uses made-up data only.
+- Next: owner approves or adjusts the mockup, then rebuild the renderer around it (keep the backend and
+  `src/shared/api.ts` as is; the desk scene becomes optional or goes).

@@ -1,0 +1,181 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pointsman mockup</title>
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--line:#e9e6e0;--ink:#1d1b18;--ink2:#4a4640;--muted:#8a847a;--accent:#ff5a1f;--go:#2fb36a;--wait:#f0a020;--bad:#ef4423;
+--ui:-apple-system,'SF Pro Text',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;font-family:var(--ui);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+.board{display:none}.board.on{display:block}
+/* app frame */
+.app{width:1360px;height:860px;display:grid;grid-template-rows:56px 1fr 44px;background:
+ linear-gradient(rgba(43,58,85,.035) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(43,58,85,.035) 1px,transparent 1px) 0 0/24px 24px,var(--bg)}
+.top{display:flex;align-items:center;gap:28px;padding:0 24px 0 96px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.7)}
+.brand{display:flex;gap:9px;align-items:center;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.nav{display:flex;gap:22px;font-size:14px;color:var(--muted);font-weight:500}.nav b{color:var(--ink);font-weight:600;position:relative}
+.nav b::after{content:'';position:absolute;left:0;right:0;bottom:-19px;height:2px;background:var(--accent);border-radius:2px}
+.right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.k{font:12px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;min-width:220px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font:600 13px var(--ui);color:var(--ink);white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent}
+.main{overflow:hidden;padding:22px 24px 0;display:grid;gap:18px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.h{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.count{background:var(--ink);color:#fff;border-radius:10px;padding:1px 7px;font:700 11px var(--mono);letter-spacing:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.go{background:var(--go)}.wait{background:var(--wait)}.bad{background:var(--bad)}.off{background:#c9c4ba}
+/* needs you */
+.needs{padding:14px 18px 6px}.need{display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.need:first-of-type{border-top:0}.need p{margin:0;font-size:15px}.need small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.mono{font-family:var(--mono);font-size:.92em}
+/* lanes */
+.lanes{padding:14px 0 4px}.lanes .h{padding:0 18px 8px}
+.chips{margin-left:auto;display:flex;gap:6px;text-transform:none;letter-spacing:0;font-weight:500}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink2);background:#fff}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lane{display:grid;grid-template-columns:250px 1fr 230px;align-items:center;gap:16px;padding:10px 18px;border-top:1px solid var(--line);position:relative}
+.lane.sel{background:#fffaf6}
+.who b{display:block;font-size:14.5px;color:var(--ink)}.who span{font-size:12px;color:var(--muted)}
+.src{font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:1px 5px;margin-left:6px;background:#efece6;color:var(--ink2)}
+.now{font-size:13.5px}.now b{font-weight:600}.now small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.now.badtxt b{color:var(--bad)}.now.waittxt b{color:#b26f00}
+svg.track{width:100%;height:34px;overflow:visible}
+/* legend */
+.legend{display:flex;align-items:center;gap:6px;margin-left:18px;text-transform:none;letter-spacing:0;font-weight:500;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;margin-left:8px}
+.lg-you{background:var(--accent);clip-path:polygon(0 0,100% 35%,0 70%)}.lg-read{border:2px solid #9a948a;border-radius:50%}
+.lg-edit{background:var(--ink);border-radius:50%}.lg-run{border:2px solid var(--ink);border-radius:2px}.lg-err{border:2px solid var(--bad);border-radius:50%;background:#ffe3dc}
+/* expanded */
+.detail{grid-column:1/-1;display:grid;grid-template-columns:1fr 300px;gap:22px;padding:6px 0 10px 26px}
+.steps{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line);display:grid;gap:9px}
+.steps li{position:relative;font-size:13.5px;display:grid;grid-template-columns:1fr auto;gap:10px}
+.steps li::before{content:'';position:absolute;left:-24px;top:5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #b9b3a8}
+.steps li.you::before{background:var(--accent);border-color:var(--accent)}.steps li.err::before{border-color:var(--bad);background:#ffe3dc}
+.steps li.err{color:var(--bad)}.steps time{font:11.5px var(--mono);color:var(--muted)}
+.steps .q{font-weight:600}.steps pre{grid-column:1/-1;margin:2px 0 0;font:11.5px/1.4 var(--mono);background:#fff4f1;border:1px solid #ffd6cc;color:#8a2a14;padding:6px 8px;border-radius:7px;white-space:pre-wrap}
+.side{display:grid;gap:10px;align-content:start}
+.reply{font-size:13px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:10px 12px;line-height:1.45}
+.nudge{display:flex;gap:6px}.nudge input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:13px var(--ui)}
+.drawer{display:flex;align-items:center;gap:14px;padding:0 24px;border-top:1px solid var(--line);background:#fff;font-size:13px}
+.drawer .tab{font:12px var(--mono);color:var(--ink2);padding:4px 9px;border-radius:7px;background:var(--bg)}
+/* popover */
+.pop-wrap{width:520px;height:600px;background:linear-gradient(160deg,#cfd8e6,#e9e2d6);position:relative;font-family:var(--ui)}
+.menubar{height:26px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 14px;font-size:13px}
+.menubar .tray{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.1);border-radius:5px;padding:1px 7px;font-weight:600}
+.pop{position:absolute;right:16px;top:32px;width:380px;background:rgba(255,255,255,.96);border-radius:14px;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 20px 50px rgba(0,0,0,.25);padding:12px}
+.pop .row{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:8px 6px;border-radius:8px;font-size:13.5px}
+.pop .row:hover,.pop .row.hl{background:#f3f1ec}.pop .row small{display:block;color:var(--muted);font-size:12px}
+.pop hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.pop .foot{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);padding:6px 6px 2px}
+/* today */
+.today{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.task{display:grid;grid-template-columns:18px 1fr auto auto;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);font-size:14.5px}
+.task input{width:16px;height:16px;accent-color:var(--accent)}.task.done span{color:var(--muted);text-decoration:line-through}
+.tag{font:11.5px var(--mono);color:var(--ink2);background:var(--bg);border-radius:6px;padding:2px 7px}
+.add{display:flex;gap:8px;padding:12px 18px}.add input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px var(--ui)}
+.plan{padding:14px 18px;border-top:1px solid var(--line)}.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 10px}.bar i{display:block;height:100%;background:var(--go)}
+.pi{font-size:13.5px;display:flex;gap:8px;padding:3px 0}.pi.done{color:var(--muted);text-decoration:line-through}.pi.cur{font-weight:600}
+</style></head><body>
+
+<!-- ============ 1. AGENTS (home) ============ -->
+<section class="board" id="agents"><div class="app">
+ <header class="top">
+  <span class="brand"><svg width="24" height="24" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d1b18"/><g stroke="#f3efe6" stroke-linecap="round" fill="none"><path d="M21 58V8" stroke-width="5"/><path d="M21 40c0-14 16-16 18-32" stroke-width="5"/><path d="M47 50v8" stroke-width="3"/></g><circle cx="47" cy="42" r="7" fill="#ff5a1f"/></svg>Pointsman</span>
+  <nav class="nav"><b>Agents</b><span>Today</span><span>Toolbox</span></nav>
+  <div class="right"><span class="k">⌘K  new agent, find skill, jump…</span><button class="btn primary">+ New agent</button></div>
+ </header>
+ <main class="main">
+  <section class="card needs">
+   <div class="h">Needs you <span class="count">3</span></div>
+   <div class="need"><span class="dot bad"></span><p><b>refund webhooks</b> is stuck: <span class="mono">npm test</span> failed 3 times<small>shop-api · terminal · same error each time: duplicate created_at</small></p><button class="btn primary">See why</button></div>
+   <div class="need"><span class="dot wait"></span><p><b>hero section</b> is waiting for your reply<small>landing · desktop app · asked: “Use the dark or light product shot?”</small></p><button class="btn">Open</button></div>
+   <div class="need"><span class="dot bad"></span><p>Two agents are editing <span class="mono">src/db/queries.ts</span><small>refund webhooks + orders pagination, both in shop-api</small></p><button class="btn">Give one its own copy</button></div>
+  </section>
+
+  <section class="card lanes" id="lanes">
+   <div class="h">Agents <span style="text-transform:none;letter-spacing:0;font-weight:500">· 2 working · 1 waiting · 1 stuck</span>
+     <span class="legend"><i class="lg-you"></i>you asked <i class="lg-read"></i>read <i class="lg-edit"></i>edited <i class="lg-run"></i>ran <i class="lg-err"></i>failed</span>
+     <span class="chips"><span class="chip on">All</span><span class="chip">Office</span><span class="chip">Personal</span></span></div>
+  </section>
+ </main>
+ <footer class="drawer"><b>▸ Terminal</b><span class="tab">● shop-api</span><span class="tab">● landing</span><span style="margin-left:auto;color:var(--muted)">⌃` to open</span></footer>
+</div></section>
+
+<!-- ============ 2. MENU BAR POPOVER ============ -->
+<section class="board" id="popover"><div class="pop-wrap">
+ <div class="menubar"><span>Wi‑Fi</span><span class="tray"><span class="dot bad"></span>1 <span class="dot wait"></span>1 <span class="dot go"></span>2</span><span>Sun 18:12</span></div>
+ <div class="pop">
+  <div class="h" style="padding:4px 6px 6px">Needs you <span class="count">2</span></div>
+  <div class="row hl"><span class="dot bad"></span><span><b>refund webhooks</b> is stuck<small>npm test failed 3× · shop-api</small></span><button class="btn">See why</button></div>
+  <div class="row"><span class="dot wait"></span><span><b>hero section</b> wants a reply<small>“Dark or light product shot?”</small></span><button class="btn">Reply</button></div>
+  <hr><div class="h" style="padding:4px 6px 2px">Working</div>
+  <div class="row"><span class="dot go"></span><span>orders pagination<small>editing queries.ts · 12s</small></span><span class="mono" style="color:var(--muted)">4/5</span></div>
+  <div class="row"><span class="dot go"></span><span>pricing copy<small>running npm test · 6s</small></span><span class="mono" style="color:var(--muted)">1/3</span></div>
+  <hr><div class="foot"><span>⚠ 2 agents on queries.ts</span><span>Open Pointsman ⌘O</span></div>
+ </div>
+</div></section>
+
+<!-- ============ 3. TODAY ============ -->
+<section class="board" id="today"><div class="app">
+ <header class="top">
+  <span class="brand"><svg width="24" height="24" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d1b18"/><g stroke="#f3efe6" stroke-linecap="round" fill="none"><path d="M21 58V8" stroke-width="5"/><path d="M21 40c0-14 16-16 18-32" stroke-width="5"/><path d="M47 50v8" stroke-width="3"/></g><circle cx="47" cy="42" r="7" fill="#ff5a1f"/></svg>Pointsman</span>
+  <nav class="nav"><span>Agents</span><b>Today</b><span>Toolbox</span></nav>
+  <div class="right"><span class="k">⌘K  new agent, find skill, jump…</span><button class="btn primary">+ New agent</button></div>
+ </header>
+ <main class="main"><div class="today">
+  <section class="card" style="padding-top:14px">
+   <div class="h" style="padding:0 18px 10px">Your list · Sunday <span class="chips"><span class="chip on">All</span><span class="chip">Office</span><span class="chip">Personal</span></span></div>
+   <div class="add"><input placeholder="What should get done today?"><span class="tag" style="align-self:center">shop-api ▾</span><button class="btn primary">Add</button></div>
+   <div class="task"><input type="checkbox"><span>Fix the refund webhook retries</span><span class="tag">shop-api</span><button class="btn">▶ Running</button></div>
+   <div class="task"><input type="checkbox"><span>New hero for the landing page</span><span class="tag">landing</span><button class="btn">▶ Running</button></div>
+   <div class="task"><input type="checkbox"><span>Watering reminders for the garden app</span><span class="tag">garden-app</span><button class="btn primary">▶ Start agent</button></div>
+   <div class="task done"><input type="checkbox" checked><span>Cursor pagination for /orders</span><span class="tag">shop-api</span><span class="mono" style="color:var(--muted);font-size:12px">done 17:58</span></div>
+   <div class="task"><input type="checkbox"><span>Reply to the standup notes</span><span class="tag">office</span><span></span></div>
+  </section>
+  <section class="card" style="padding-top:14px">
+   <div class="h" style="padding:0 18px 4px">What the agents plan</div>
+   <div class="plan"><div style="display:flex;gap:8px;align-items:center"><span class="dot go"></span><b>orders pagination</b><span class="tag">shop-api</span><span style="margin-left:auto" class="mono">4 / 5</span></div><div class="bar"><i style="width:80%"></i></div>
+    <div class="pi done">✓ Find why the orders list is slow</div><div class="pi done">✓ Add cursor pagination</div><div class="pi cur">▶ Update API docs and open a draft PR</div></div>
+   <div class="plan"><div style="display:flex;gap:8px;align-items:center"><span class="dot wait"></span><b>hero section</b><span class="tag">landing</span><span style="margin-left:auto" class="mono">1 / 4</span></div><div class="bar"><i style="width:25%;background:var(--wait)"></i></div>
+    <div class="pi done">✓ Draft three headline options</div><div class="pi cur">▶ Build the hero with the product shot</div><div class="pi">○ Check contrast and mobile layout</div><div class="pi">○ Swap the old hero</div></div>
+  </section>
+ </div></main>
+ <footer class="drawer"><b>▸ Terminal</b><span class="tab">● shop-api</span><span class="tab">● landing</span><span style="margin-left:auto;color:var(--muted)">⌃` to open</span></footer>
+</div></section>
+
+<script>
+// lanes: steps → nodes on a track. kinds: you (prompt flag), read, edit, run, err, now
+const lanes=[
+ {name:'refund webhooks',proj:'shop-api · fix/refund-retry',src:'terminal',light:'bad',steps:['you','read','read','edit','run','err','edit','err','err'],now:'<b>Stuck: same test failing</b><small>↻ npm test × 3 · 30s ago</small>',cls:'badtxt',sel:true,shared:3},
+ {name:'orders pagination',proj:'shop-api · feat/cursor',src:'terminal',light:'go',steps:['you','read','read','read','edit','run','you','edit','edit','now'],now:'<b>Editing</b> <span class="mono">queries.ts</span><small>step 10 · 12s ago</small>',shared:8},
+ {name:'pricing copy',proj:'landing · main',src:'terminal',light:'go',steps:['you','read','edit','run','now'],now:'<b>Running</b> <span class="mono">npm test</span><small>6s ago</small>'},
+ {name:'hero section',proj:'landing · feat/hero',src:'desktop',light:'wait',steps:['you','read','read','edit','edit','ask'],now:'<b>Waiting for you</b><small>asked a question · 4m ago</small>',cls:'waittxt'}];
+const col={go:'#2fb36a',wait:'#f0a020',bad:'#ef4423'};
+function track(l){const W=640,n=l.steps.length,gap=Math.min(56,(W-30)/(n-1));let s=`<svg class="track" viewBox="0 0 ${W} 34"><line x1="6" x2="${6+gap*(n-1)}" y1="17" y2="17" stroke="#d9d4cb" stroke-width="2"/>`;
+ l.steps.forEach((k,i)=>{const x=6+gap*i,y=17;
+  if(k==='you')s+=`<path d="M${x} ${y+8}V${y-9}l9 4-9 4" fill="#ff5a1f" stroke="#ff5a1f" stroke-width="1.5" stroke-linejoin="round"/>`;
+  else if(k==='read')s+=`<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#9a948a" stroke-width="2"/>`;
+  else if(k==='edit')s+=`<circle cx="${x}" cy="${y}" r="5" fill="#1d1b18"/>`;
+  else if(k==='run')s+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" rx="2" fill="#fff" stroke="#1d1b18" stroke-width="2"/>`;
+  else if(k==='err')s+=`<circle cx="${x}" cy="${y}" r="7" fill="#ffe3dc" stroke="#ef4423" stroke-width="2"/><path d="M${x-3} ${y-3}l6 6m0-6l-6 6" stroke="#ef4423" stroke-width="2"/>`;
+  else if(k==='now')s+=`<circle cx="${x}" cy="${y}" r="12" fill="${col.go}" opacity=".18"/><circle cx="${x}" cy="${y}" r="6" fill="${col.go}"/>`;
+  else if(k==='ask')s+=`<circle cx="${x}" cy="${y}" r="12" fill="${col.wait}" opacity=".2"/><circle cx="${x}" cy="${y}" r="7" fill="${col.wait}"/><text x="${x}" y="${y+4}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">?</text>`;
+  if(l.shared===i)s+=`<text x="${x}" y="${y-13}" font-size="10" font-family="SF Mono, Menlo, monospace" text-anchor="middle" fill="#ef4423">queries.ts</text>`;});
+ if(l.light==='bad'){const x=6+gap*(n-1);s+=`<text x="${x+16}" y="21" font-size="12" font-weight="700" fill="#ef4423" font-family="SF Mono, Menlo, monospace">↻ 3×</text>`}
+ return s+'</svg>'}
+const box=document.getElementById('lanes');
+lanes.forEach(l=>{const d=document.createElement('div');d.className='lane'+(l.sel?' sel':'');
+ d.innerHTML=`<div class="who" style="display:flex;gap:10px;align-items:flex-start"><span class="dot ${l.light}" style="margin-top:5px"></span><span><b>${l.name}<span class="src">${l.src}</span></b><span>${l.proj}</span></span></div>${track(l)}<div class="now ${l.cls||''}">${l.now}</div>`;
+ if(l.sel)d.innerHTML+=`<div class="detail"><ol class="steps">
+  <li class="you"><span class="q">You: “Refunds sometimes retry twice. Make retries idempotent.”</span><time>17:32</time></li>
+  <li><span>Read <span class="mono">refund.ts</span>, <span class="mono">queries.ts</span></span><time>17:32</time></li>
+  <li><span>Edited <span class="mono">refund.ts</span>: added an idempotency key</span><time>17:34</time></li>
+  <li class="err"><span>Ran <span class="mono">npm test -- refunds</span>: 2 failed</span><time>17:35</time><pre>expected 1 refund row, got 2 · duplicate created_at</pre></li>
+  <li><span>Edited <span class="mono">queries.ts</span>: changed the ordering</span><time>17:36</time></li>
+  <li class="err"><span>Ran the same tests again: same 2 failed</span><time>17:37</time></li>
+  <li class="err"><span>Ran them a third time: same 2 failed</span><time>17:38</time></li>
+ </ol><div class="side"><div class="reply">“The fixture has duplicate <span class="mono">created_at</span> values, so the cursor skips rows. Not sure whether to change the fixture or the query.”</div>
+  <div class="nudge"><input value="Change the fixture, keep the query as is"><button class="btn primary">Send</button></div>
+  <div style="display:flex;gap:6px"><button class="btn">Open terminal</button><button class="btn ghost">Full history</button></div></div></div>`;
+ box.appendChild(d)});
+// conflict connector between lane 1 (refund) and lane 2 (orders) — drawn on the board as a thin red line
+const show=location.hash.slice(1)||'agents';document.getElementById(show).classList.add('on');
+</script></body></html>
