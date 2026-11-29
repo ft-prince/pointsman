@@ -19,7 +19,12 @@ const api: PointsmanApi = {
   },
   sessions: {
     focus: (sessionId) => ipcRenderer.invoke('sessions:focus', sessionId),
-    send: (sessionId, text) => ipcRenderer.invoke('sessions:send', sessionId, text)
+    send: (sessionId, text) => ipcRenderer.invoke('sessions:send', sessionId, text),
+    end: (sessionId) => ipcRenderer.invoke('sessions:end', sessionId)
+  },
+  ports: {
+    list: () => ipcRenderer.invoke('ports:list'),
+    stop: (pid) => ipcRenderer.invoke('ports:stop', pid)
   },
   discover: {
     trending: (topic, days, filter) => ipcRenderer.invoke('discover:trending', topic, days, filter),

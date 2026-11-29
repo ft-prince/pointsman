@@ -218,3 +218,16 @@ Every step, newest at the bottom. Format:
 - Why: owner's screenshot showed `<pasted_content id=…>` and long `mcp__…` names in "You asked" / "It then".
 - Checked: tests, typecheck, lint.
 - Next: nothing.
+
+## 2026-11-29 · End agents, and a Ports view
+- Did: contract `PortInfo`, `sessions.end`, `ports.list/stop`. `ipc.ts registerStops`: native confirmation sheets in
+  main, then SIGTERM (agents: terminal/dock only; ports: only a pid that holds a listed port). End button (stop icon)
+  on list rows and wall tiles; a dock agent's tab closes after. `src/main/ports.ts` (+ tests incl. a real-socket smoke
+  test) and `screens/Ports.tsx` + renderer `ports.ts` (+ tests) by a helper agent; App polls ports every 10 s, nav
+  shows the count; "Open" opens http://localhost:<port> (index.ts now allows that). Demo ports in `demo-live.ts`.
+  Agent name column widened so tokens/cost fit.
+- Why: owner: "an option to stop and close it" and "show how many ports are running, stop them, and which app".
+- Checked: tests (143+), typecheck, lint, build; real lsof run found 7 ports (postgres, a python server with its
+  folder, Chrome, Raycast…) in 55 ms; demo build: Ports view and stop buttons render. Not clicked: the native
+  confirmations (they block automation).
+- Next: owner tries End on a terminal agent and Stop on a dev server.

@@ -19,6 +19,8 @@ const api = window.pointsman
 export interface AgentActions {
   /** bring the session's own terminal tab or app window forward */
   go: (s: SessionView) => void
+  /** end it (main asks first); terminal and dock agents only */
+  end: (s: SessionView) => void
   /** start a new agent; no folder = ask for one */
   newAgent: (cwd?: string) => void
 }
@@ -27,7 +29,7 @@ interface Props extends AgentActions {
   snap: RadarSnapshot | null
 }
 
-export function Agents({ snap, go, newAgent }: Props): React.JSX.Element {
+export function Agents({ snap, go, end, newAgent }: Props): React.JSX.Element {
   const [open, setOpen] = useState<string>()
   if (!snap) return <p className="note empty">Looking for running agents…</p>
   if (snap.sessions.length === 0)
@@ -52,6 +54,7 @@ export function Agents({ snap, go, newAgent }: Props): React.JSX.Element {
           open={open}
           toggle={toggle}
           go={go}
+          end={end}
           newAgent={newAgent}
         />
       ))}
@@ -67,7 +70,16 @@ interface ProjectProps extends AgentActions {
   toggle: (id: string) => void
 }
 
-function Project({ group, all, now, open, toggle, go, newAgent }: ProjectProps): React.JSX.Element {
+function Project({
+  group,
+  all,
+  now,
+  open,
+  toggle,
+  go,
+  end,
+  newAgent
+}: ProjectProps): React.JSX.Element {
   return (
     <section className="section">
       <header className="section-head">
@@ -100,6 +112,7 @@ function Project({ group, all, now, open, toggle, go, newAgent }: ProjectProps):
           isOpen={open === s.sessionId}
           toggle={() => toggle(s.sessionId)}
           go={go}
+          end={end}
         />
       ))}
       {group.collisions.map((c) => (
@@ -137,9 +150,10 @@ interface RowProps {
   isOpen: boolean
   toggle: () => void
   go: (s: SessionView) => void
+  end: (s: SessionView) => void
 }
 
-function AgentRow({ s, now, isOpen, toggle, go }: RowProps): React.JSX.Element {
+function AgentRow({ s, now, isOpen, toggle, go, end }: RowProps): React.JSX.Element {
   const hot = needsYou(s)
   const journey = useJourney(s, isOpen || s.light === 'waiting')
   const last = journey?.stops.at(-1)
@@ -164,7 +178,10 @@ function AgentRow({ s, now, isOpen, toggle, go }: RowProps): React.JSX.Element {
           {said && <span className={s.light === 'waiting' ? 'quote' : ''}> {said}</span>}
         </span>
         <span className="ago">{timeAgo(s.lastActivityAt, now)}</span>
-        <GoButton s={s} hot={hot} go={go} />
+        <span className="row-actions">
+          <GoButton s={s} hot={hot} go={go} />
+          <EndButton s={s} end={end} />
+        </span>
       </div>
       {isOpen && <Detail s={s} journey={journey} />}
     </>
@@ -194,6 +211,30 @@ function GoButton({
   )
 }
 
+/** Ends a terminal or dock agent; the desktop app keeps its own (so no button there). */
+export function EndButton({
+  s,
+  end
+}: {
+  s: SessionView
+  end: (s: SessionView) => void
+}): React.JSX.Element {
+  if (s.source === 'desktop') return <span className="end-spacer" />
+  return (
+    <button
+      className="icon-btn"
+      title={`End ${s.name}`}
+      aria-label={`End ${s.name}`}
+      onClick={(e) => {
+        e.stopPropagation()
+        end(s)
+      }}
+    >
+      <Icon name="stop" />
+    </button>
+  )
+}
+
 const firstLine = (text: string): string => text.split('\n').find((l) => l.trim()) ?? text
 
 function Detail({
@@ -213,9 +254,7 @@ function Detail({
         <p className="said">{cleanPrompt(last.prompt)}</p>
         <h3 style={{ marginTop: 16 }}>{s.light === 'working' ? 'So far it has' : 'It then'}</h3>
         <div className="steps">
-          <span>
-            {toolsSummary(last.leg.tools) || 'Not started yet'}
-          </span>
+          <span>{toolsSummary(last.leg.tools) || 'Not started yet'}</span>
           {last.leg.errors > 0 && (
             <span className="fail">
               {last.leg.errors} step{last.leg.errors > 1 ? 's' : ''} failed

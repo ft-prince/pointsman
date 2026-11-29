@@ -203,6 +203,22 @@ export interface PtyInfo {
   kind: PtyKind
 }
 
+/** A program listening on a TCP port on this Mac. */
+export interface PortInfo {
+  port: number
+  /** "127.0.0.1", "*", "[::1]"… */
+  address: string
+  pid: number
+  /** short program name, e.g. "node" */
+  process: string
+  /** full command line, shortened */
+  command: string
+  /** the folder it runs in */
+  cwd?: string
+  /** the agent it runs under, when one of its parent processes is a live agent session */
+  agent?: { sessionId: string; name: string }
+}
+
 /** Where an order was typed: a dock tab, a Terminal tab or an iTerm session. */
 export interface SendResult {
   via: 'dock' | 'terminal' | 'iterm'

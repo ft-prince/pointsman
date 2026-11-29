@@ -47,7 +47,9 @@ function createWindow(): void {
   win.webContents.on('did-finish-load', tick)
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://')) shell.openExternal(url)
+    // web links, and the Ports view's "Open" (a dev server on this Mac)
+    if (url.startsWith('https://') || /^http:\/\/localhost:\d{1,5}\/?$/.test(url))
+      void shell.openExternal(url)
     return { action: 'deny' }
   })
 

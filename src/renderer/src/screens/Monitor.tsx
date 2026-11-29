@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FeedItem, FeedKind, PtyInfo, RadarSnapshot, SessionView } from '../../../shared/types'
 import { Icon, type IconName } from '../components/Icon'
 import { LiveScreen } from '../components/LiveScreen'
+import { EndButton } from './Agents'
 import { describeState, modelLabel, needsYou, timeAgo, usageText } from '../format'
 import {
   isDelivered,
@@ -17,6 +18,7 @@ import '../styles/monitor.css'
 interface Props {
   snap: RadarSnapshot | null
   go: (s: SessionView) => void
+  end: (s: SessionView) => void
   /** shows a toast */
   onError: (message: string) => void
   /** the List / Wall switch, shown top right */
@@ -35,7 +37,15 @@ const clock = (): number => Date.now()
 const STICK_PX = 24
 const QUICK_ORDERS = ['Continue', 'Run the tests', "Explain what you're doing"] as const
 
-export function Monitor({ snap, go, onError, switcher, ptys, openTab }: Props): React.JSX.Element {
+export function Monitor({
+  snap,
+  go,
+  end,
+  onError,
+  switcher,
+  ptys,
+  openTab
+}: Props): React.JSX.Element {
   const [filter, setFilter] = useState<MonitorFilter>('all')
   if (!snap)
     return (
@@ -74,6 +84,7 @@ export function Monitor({ snap, go, onError, switcher, ptys, openTab }: Props): 
               s={s}
               now={snap.at}
               go={go}
+              end={end}
               onError={onError}
               // agents started from Pointsman are exec'd, so the session pid is the tab's pid
               ptyId={ptys.find((p) => p.pid === s.pid)?.id}
@@ -111,12 +122,13 @@ interface TileProps {
   s: SessionView
   now: number
   go: (s: SessionView) => void
+  end: (s: SessionView) => void
   onError: (message: string) => void
   ptyId?: string
   openTab: (ptyId: string) => void
 }
 
-function Tile({ s, now, go, onError, ptyId, openTab }: TileProps): React.JSX.Element {
+function Tile({ s, now, go, end, onError, ptyId, openTab }: TileProps): React.JSX.Element {
   const [steps, setSteps] = useState(false)
   const hot = needsYou(s)
   const [word, rest] = describeState(s)
@@ -143,6 +155,7 @@ function Tile({ s, now, go, onError, ptyId, openTab }: TileProps): React.JSX.Ele
         >
           Go <Icon name="go" size={14} />
         </button>
+        <EndButton s={s} end={end} />
       </div>
       <p className="mon-state" title={rest || word}>
         <b>{word}</b>

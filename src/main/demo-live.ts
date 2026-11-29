@@ -3,7 +3,7 @@
 
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
-import type { FeedItem, PtyInfo, SessionView } from '../shared/types'
+import type { FeedItem, PortInfo, PtyInfo, SessionView } from '../shared/types'
 
 export const MIN = 60 * 1000
 export const SHOP = '~/code/shop-api'
@@ -125,3 +125,41 @@ export const DEMO_ASSISTANT_TEXT = [
   'medium effort is enough.',
   ''
 ].join('\r\n')
+
+/** Made-up listening ports for the Ports view in demo mode. */
+export const DEMO_PORTS: PortInfo[] = [
+  {
+    port: 3000,
+    address: '127.0.0.1',
+    pid: 41877,
+    process: 'node',
+    command: 'node --watch src/server.ts',
+    cwd: SHOP,
+    agent: { sessionId: ID.orders, name: 'orders pagination' }
+  },
+  {
+    port: 5173,
+    address: '*',
+    pid: 52611,
+    process: 'node',
+    command: 'node node_modules/.bin/vite --port 5173',
+    cwd: LANDING,
+    agent: { sessionId: ID.hero, name: 'new hero section' }
+  },
+  {
+    port: 5432,
+    address: '127.0.0.1',
+    pid: 801,
+    process: 'postgres',
+    command: 'postgres -D /opt/homebrew/var/postgresql',
+    cwd: '/opt/homebrew/var/postgresql'
+  },
+  {
+    port: 8080,
+    address: '*',
+    pid: 60733,
+    process: 'python3',
+    command: 'python3 -m http.server 8080',
+    cwd: GARDEN
+  }
+]

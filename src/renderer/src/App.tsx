@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AgentStart, Inventory, RadarSnapshot, SessionView } from '../../shared/types'
+import type {
+  AgentStart,
+  Inventory,
+  PortInfo,
+  RadarSnapshot,
+  SessionView
+} from '../../shared/types'
 import { DropZones, Dock, Splitter } from './components/Dock'
 import { useDockLayout } from './dockLayout'
 import { Icon } from './components/Icon'
@@ -10,15 +16,17 @@ import { allUsage, needsYou, usageText } from './format'
 import { Agents } from './screens/Agents'
 import { Discover } from './screens/Discover'
 import { Monitor } from './screens/Monitor'
+import { Ports } from './screens/Ports'
 import { Toolbox } from './screens/Toolbox'
 import { useTerminals } from './useTerminals'
 
 const TOAST_MS = 4000
 const LAYOUT_KEY = 'pointsman.agentsLayout'
 const api = window.pointsman
-type View = 'agents' | 'discover' | 'tools'
+type View = 'agents' | 'ports' | 'discover' | 'tools'
 const VIEWS: { id: View; label: string }[] = [
   { id: 'agents', label: 'Agents' },
+  { id: 'ports', label: 'Ports' },
   { id: 'discover', label: 'Discover' },
   { id: 'tools', label: 'Tools' }
 ]
@@ -49,6 +57,32 @@ function useInventory(): [Inventory | null, () => void] {
     api.toolbox.rescan().then(setInventory).catch(fail)
   }
   return [inventory, rescan]
+}
+
+const PORTS_EVERY_MS = 10_000
+
+/** Listening ports, refreshed every 10 s (lsof is cheap; per-program details are cached in main). */
+function usePorts(): { ports: PortInfo[] | null; error: string; refresh: () => void } {
+  const [ports, setPorts] = useState<PortInfo[] | null>(null)
+  const [error, setError] = useState('')
+  const refresh = useCallback(() => {
+    api.ports
+      .list()
+      .then((list) => {
+        setPorts(list)
+        setError('')
+      })
+      .catch((err: unknown) => {
+        console.error('pointsman: ports failed', err)
+        setError("Couldn't list ports.")
+      })
+  }, [])
+  useEffect(() => {
+    refresh()
+    const t = setInterval(refresh, PORTS_EVERY_MS)
+    return () => clearInterval(t)
+  }, [refresh])
+  return { ports, error, refresh }
 }
 
 function Summary({ sessions }: { sessions: SessionView[] }): React.JSX.Element | null {
@@ -89,10 +123,11 @@ export default function App(): React.JSX.Element {
   const [dragging, setDragging] = useState(false)
   const [dialog, setDialog] = useState<{ folder?: string }>()
   const term = useTerminals(showToast)
+  const ports = usePorts()
 
   useEffect(() => api.radar.onSnapshot(setSnap), [])
 
-  // ⌘N new agent · ⌘1-3 views · ⌘J dock · ⌘T new terminal. Capture phase, so a focused terminal doesn't eat them.
+  // ⌘N new agent · ⌘1-4 views · ⌘J dock · ⌘T new terminal. Capture phase, so a focused terminal doesn't eat them.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
   useEffect(() => {
     keys.current = (e) => {
@@ -133,6 +168,20 @@ export default function App(): React.JSX.Element {
         showToast(`Couldn't open ${s.name}: ${plainError(err)}`)
       })
 
+  const end = (s: SessionView): void =>
+    void api.sessions
+      .end(s.sessionId)
+      .then((r) => {
+        if (!r.ended) return
+        showToast(`Ended ${s.name}.`)
+        const tab = term.ptys.find((p) => p.pid === s.pid)
+        if (tab) term.close(tab.id)
+      })
+      .catch((err: unknown) => {
+        console.error('pointsman: end failed', err)
+        showToast(`Couldn't end ${s.name}: ${plainError(err)}`)
+      })
+
   const startAgent = (cwd: string, start: AgentStart): void => {
     setDialog(undefined)
     updateLayout({ open: true })
@@ -163,6 +212,9 @@ export default function App(): React.JSX.Element {
               onClick={() => setView(v.id)}
             >
               {v.label}
+              {v.id === 'ports' && ports.ports && ports.ports.length > 0 && (
+                <span className="count">{new Set(ports.ports.map((p) => p.port)).size}</span>
+              )}
             </button>
           ))}
         </nav>
@@ -204,17 +256,31 @@ export default function App(): React.JSX.Element {
                 <p className="note">Grouped by project. Go takes you to each one.</p>
                 <span className="end">{switcher}</span>
               </div>
-              <Agents snap={snap} go={go} newAgent={(cwd) => setDialog({ folder: cwd })} />
+              <Agents
+                snap={snap}
+                go={go}
+                end={end}
+                newAgent={(cwd) => setDialog({ folder: cwd })}
+              />
             </div>
           )}
           {view === 'agents' && agentsLayout === 'wall' && (
             <Monitor
               snap={snap}
               go={go}
+              end={end}
               onError={showToast}
               switcher={switcher}
               ptys={term.ptys}
               openTab={showTab}
+            />
+          )}
+          {view === 'ports' && (
+            <Ports
+              ports={ports.ports}
+              error={ports.error}
+              refresh={ports.refresh}
+              onError={showToast}
             />
           )}
           {view === 'discover' && <Discover onAskAssistant={ask} />}

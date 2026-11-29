@@ -4,8 +4,10 @@
 import { statSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { demoInventory, demoJourney, demoPlans, isDemo } from './demo'
+import { DEMO_PORTS } from './demo-live'
 import { focusSession, sendToSession } from './focus'
 import { installCommand, MAX_QUERY_LENGTH, search, trending } from './github'
+import { isStoppable, listPorts } from './ports'
 import { getJourney, getPlans } from './history'
 import { createPty, killPty, listPtys, ptyForPids, resizePty, writePty, type Send } from './pty'
 import { inventory, rescan } from './toolbox'
@@ -32,6 +34,7 @@ const MAX_TERMINAL_SIZE = 10_000
 const MAX_TRENDING_DAYS = 90
 const MAX_ORDER_LENGTH = 2000
 const MAX_MIN_STARS = 1_000_000
+const MAX_PID = 99_999_999
 const GOOGLE_SEARCH = 'https://www.google.com/search?q='
 const SEARCH_KINDS: readonly SearchKind[] = ['skill', 'plugin', 'mcp']
 
@@ -260,6 +263,88 @@ function registerSessions(getSnapshot: () => RadarSnapshot | null): void {
   )
 }
 
+/** A native "are you sure" sheet; true only when the user picks the action. */
+async function confirm(
+  getWindow: () => BrowserWindow | null,
+  message: string,
+  detail: string,
+  action: string
+): Promise<boolean> {
+  const options = {
+    type: 'warning' as const,
+    message,
+    detail,
+    buttons: [action, 'Cancel'],
+    defaultId: 1,
+    cancelId: 1
+  }
+  const win = getWindow()
+  const { response } = win
+    ? await dialog.showMessageBox(win, options)
+    : await dialog.showMessageBox(options)
+  return response === 0
+}
+
+/** SIGTERM: the program can save and exit cleanly. */
+function terminate(pid: number): void {
+  try {
+    process.kill(pid, 'SIGTERM')
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ESRCH') throw err // already gone is fine
+  }
+}
+
+function registerStops(
+  getWindow: () => BrowserWindow | null,
+  getSnapshot: () => RadarSnapshot | null
+): void {
+  ipcMain.handle(
+    'sessions:end',
+    logged('sessions.end', async (id: unknown) => {
+      const sessionId = str(id, 'session id', MAX_ID_LENGTH, 1)
+      const session = getSnapshot()?.sessions.find((s) => s.sessionId === sessionId)
+      if (!session) return fail('session (not running)')
+      if (session.source === 'desktop')
+        throw new Error('The desktop app manages its own agents. Use Go to close it there.')
+      const yes = await confirm(
+        getWindow,
+        `End “${session.name}”?`,
+        'It stops right away. Its work so far is saved; pick it up later with claude --resume.',
+        'End agent'
+      )
+      if (!yes) return { ended: false }
+      if (!isDemo) terminate(session.pid)
+      return { ended: true }
+    })
+  )
+  ipcMain.handle(
+    'ports:list',
+    logged('ports.list', () => (isDemo ? DEMO_PORTS : listPorts(getSnapshot()?.sessions ?? [])))
+  )
+  ipcMain.handle(
+    'ports:stop',
+    logged('ports.stop', async (p: unknown) => {
+      const pid =
+        Number.isInteger(p) && (p as number) > 1 && (p as number) <= MAX_PID
+          ? (p as number)
+          : fail('pid')
+      // only a program we just listed as holding a port, never an arbitrary pid from the renderer
+      const ports = await listPorts(getSnapshot()?.sessions ?? [])
+      if (!isStoppable(pid, ports)) return fail('pid (not holding a port)')
+      const held = ports.filter((x) => x.pid === pid)
+      const yes = await confirm(
+        getWindow,
+        `Stop ${held[0].process} on ${held.map((x) => `:${x.port}`).join(', ')}?`,
+        `${held[0].command}${held[0].cwd ? `\nin ${held[0].cwd}` : ''}`,
+        'Stop'
+      )
+      if (!yes) return { stopped: false }
+      terminate(pid)
+      return { stopped: true }
+    })
+  )
+}
+
 function registerDiscover(): void {
   ipcMain.handle(
     'discover:trending',
@@ -285,6 +370,7 @@ export function registerIpc(
   getSnapshot: () => RadarSnapshot | null
 ): void {
   registerSessions(getSnapshot)
+  registerStops(getWindow, getSnapshot)
   registerDiscover()
   registerData()
   registerPty(getWindow)

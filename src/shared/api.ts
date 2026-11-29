@@ -4,6 +4,7 @@
 import type {
   AgentPlan,
   FocusResult,
+  PortInfo,
   SendResult,
   RepoFilter,
   TrendingTopic,
@@ -29,6 +30,14 @@ export interface PointsmanApi {
      * the foreground program there (so it can never land at a shell prompt). Rejects with a plain reason otherwise.
      */
     send(sessionId: string, text: string): Promise<SendResult>
+    /** end an agent (terminal or dock; not the desktop app) after a native confirmation; resumable later */
+    end(sessionId: string): Promise<{ ended: boolean }>
+  }
+  ports: {
+    /** TCP ports listening on this Mac (your own processes), with the program, folder and agent behind each */
+    list(): Promise<PortInfo[]>
+    /** stop the program on a listed port after a native confirmation */
+    stop(pid: number): Promise<{ stopped: boolean }>
   }
   discover: {
     /** repos on a topic created in the last `days` days (0 = any time), ordered by `filter`, via `gh`; rejects when gh fails */

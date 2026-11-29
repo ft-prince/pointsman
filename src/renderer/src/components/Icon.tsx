@@ -23,7 +23,8 @@ const PATHS = {
     'M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3M4.6 4.6l1.6 1.6M9.8 9.8l1.6 1.6M11.4 4.6 9.8 6.2M6.2 9.8l-1.6 1.6',
   check: 'M3.5 8.5l3 3 6-7',
   list: 'M3 4.5h10M3 8h10M3 11.5h10',
-  wall: 'M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z'
+  wall: 'M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z',
+  stop: 'M4.5 4.5h7v7h-7z'
 } as const
 
 export type IconName = keyof typeof PATHS

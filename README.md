@@ -21,11 +21,13 @@ Pointsman watches every coding-agent session on your machine, terminal or deskto
 - **Wall.** Switch Agents from List to Wall for a wall of live tiles, like a CCTV wall: every agent's latest steps, errors and replies as they happen. Type an order into a tile (or tap Continue, Run the tests, Explain what you're doing) and it goes straight to that agent, in the dock, Terminal or iTerm.
 - **Go.** Takes you to that agent: its dock tab, its Terminal or iTerm tab, or its app window.
 - **New agent.** Pick a folder, describe the task, and Pointsman recommends a model (Haiku, Sonnet, Opus, Fable) and effort (low to max), with the reason and the price. Change either if you like; the agent starts in the dock.
+- **End an agent** with the stop button next to Go. Pointsman asks first; the agent's work is saved and you can pick it up later.
+- **Ports.** Every port open on your Mac, which program and project it belongs to, and which agent started it. Open it in your browser or stop it.
 - **Discover.** What's new on GitHub (plugins, skills, MCP servers, coding agents), and one box to find something for a task: ask the assistant, search GitHub, or search Google.
 - **The assistant** finds plugins and tools, says which model fits a task, and shows you the install command. It waits for your yes before installing anything.
 - **Tools.** Installed skills, plugins and MCP servers with how often you used them, and tools your agents tried to run that aren't installed.
 - **Menu bar** shows how many agents need you, and a notification tells you the moment one starts waiting or gets stuck.
-- **Keys:** ⌘N new agent, ⌘1 / ⌘2 / ⌘3 Agents, Discover, Tools, ⌘J show or hide the dock, ⌘T new terminal.
+- **Keys:** ⌘N new agent, ⌘1–⌘4 Agents, Ports, Discover, Tools, ⌘J show or hide the dock, ⌘T new terminal.
 
 ## Private by default
 
