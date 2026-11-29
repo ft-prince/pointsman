@@ -1,0 +1,13 @@
+# dependencies and build output
+node_modules
+out
+dist
+
+# OS and editor files
+.DS_Store
+.eslintcache
+
+# logs and local env
+*.log
+.env
+.env.*

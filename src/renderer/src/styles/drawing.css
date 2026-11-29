@@ -1,0 +1,35 @@
+/* Engineering drawing sheets: drafting paper, border with zone marks, title block, callouts. */
+
+.sheet {
+  position: relative; background-color: var(--paper); color: var(--paper-ink);
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px),
+    linear-gradient(rgba(217, 205, 178, 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(217, 205, 178, 0.45) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  border-radius: 12px; padding: 26px 28px 28px;
+  box-shadow: inset 0 0 0 10px var(--paper), inset 0 0 0 11.5px var(--paper-ink), inset 0 0 0 14px var(--paper), inset 0 0 0 15px rgba(43, 58, 85, 0.5);
+}
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.sheet h2 { margin: 0; font: 700 26px/1.05 var(--font-flap); text-transform: uppercase; letter-spacing: 0.02em; }
+.sheet .fig { font: 500 11px var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(43, 58, 85, 0.75); }
+.sheet .note { font: 13px/1.45 var(--font-mono); }
+
+.titleblock { border-collapse: collapse; font: 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; background: var(--paper); }
+.titleblock td { border: 1.2px solid var(--paper-ink); padding: 4px 8px; white-space: nowrap; }
+.titleblock td:nth-child(odd) { color: rgba(43, 58, 85, 0.65); }
+.titleblock td:nth-child(even) { font-weight: 700; }
+
+/* SVG strokes inside drawings */
+.drw text { font-family: var(--font-mono); fill: var(--paper-ink); }
+.drw .rail { stroke: var(--paper-ink); stroke-width: 3; fill: none; stroke-linecap: round; }
+.drw .rail.ghost { stroke-dasharray: 2 6; stroke-width: 2; opacity: 0.5; }
+.drw .tick { stroke: var(--paper-ink); stroke-width: 1; opacity: 0.6; }
+.drw .station { fill: var(--paper); stroke: var(--paper-ink); stroke-width: 2.5; }
+.drw .station.edit { fill: var(--paper-ink); }
+.drw .conflict { stroke: var(--danger); stroke-width: 2.5; stroke-dasharray: 5 4; fill: none; }
+.drw .conflict-mark { fill: var(--danger); }
+.drw .dim { stroke: rgba(43, 58, 85, 0.55); stroke-width: 1; fill: none; marker-start: url(#arrow); marker-end: url(#arrow); }
+.drw .lead { stroke: rgba(43, 58, 85, 0.6); stroke-width: 1; fill: none; }
+.drw .held { stroke: var(--danger); }

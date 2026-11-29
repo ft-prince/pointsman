@@ -1,0 +1,48 @@
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type { PointsmanApi } from '../shared/api'
+import type { RadarSnapshot } from '../shared/types'
+
+// The renderer gets this API and nothing else: no fs, no shell, no Node.
+
+/** Subscribe to a main → renderer channel; returns the unsubscribe function. */
+function on<A extends unknown[]>(channel: string, cb: (...args: A) => void): () => void {
+  const listener = (_: IpcRendererEvent, ...args: unknown[]): void => cb(...(args as A))
+  ipcRenderer.on(channel, listener)
+  return () => {
+    ipcRenderer.removeListener(channel, listener)
+  }
+}
+
+const api: PointsmanApi = {
+  radar: {
+    onSnapshot: (cb) => on<[RadarSnapshot]>('radar:snapshot', cb)
+  },
+  journey: {
+    get: (sessionId) => ipcRenderer.invoke('journey:get', sessionId)
+  },
+  plans: {
+    get: () => ipcRenderer.invoke('plans:get')
+  },
+  toolbox: {
+    inventory: () => ipcRenderer.invoke('toolbox:inventory'),
+    rescan: () => ipcRenderer.invoke('toolbox:rescan'),
+    search: (kind, query) => ipcRenderer.invoke('toolbox:search', kind, query),
+    installCommand: (kind, fullName) => ipcRenderer.invoke('toolbox:installCommand', kind, fullName)
+  },
+  pty: {
+    create: (req) => ipcRenderer.invoke('pty:create', req),
+    write: (id, data) => ipcRenderer.send('pty:write', id, data),
+    resize: (id, cols, rows) => ipcRenderer.send('pty:resize', id, cols, rows),
+    kill: (id) => ipcRenderer.send('pty:kill', id),
+    list: () => ipcRenderer.invoke('pty:list'),
+    onData: (cb) => on<[string, string]>('pty:data', cb),
+    onExit: (cb) => on<[string, number]>('pty:exit', cb)
+  },
+  system: {
+    openPath: (path) => ipcRenderer.invoke('system:openPath', path),
+    pickFolder: () => ipcRenderer.invoke('system:pickFolder'),
+    isDemo: process.argv.includes('--pointsman-demo=1')
+  }
+}
+
+contextBridge.exposeInMainWorld('pointsman', api)
