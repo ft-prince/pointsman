@@ -31,6 +31,24 @@ const api: PointsmanApi = {
     dismiss: (teamId, messageId) => ipcRenderer.invoke('teams:dismiss', teamId, messageId),
     stop: (teamId) => ipcRenderer.invoke('teams:stop', teamId)
   },
+  board: {
+    add: (card, start) => ipcRenderer.invoke('board:add', card, start),
+    start: (id) => ipcRenderer.invoke('board:start', id),
+    accept: (id) => ipcRenderer.invoke('board:accept', id),
+    sendBack: (id, note) => ipcRenderer.invoke('board:sendBack', id, note),
+    stop: (id) => ipcRenderer.invoke('board:stop', id),
+    remove: (id) => ipcRenderer.invoke('board:remove', id),
+    diff: (id) => ipcRenderer.invoke('board:diff', id)
+  },
+  autopilots: {
+    add: (a) => ipcRenderer.invoke('autopilots:add', a),
+    setEnabled: (id, enabled) => ipcRenderer.invoke('autopilots:setEnabled', id, enabled),
+    remove: (id) => ipcRenderer.invoke('autopilots:remove', id),
+    runNow: (id) => ipcRenderer.invoke('autopilots:runNow', id)
+  },
+  log: {
+    get: (sessionId) => ipcRenderer.invoke('log:get', sessionId)
+  },
   commander: {
     dismiss: (id) => ipcRenderer.invoke('commander:dismiss', id)
   },

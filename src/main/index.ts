@@ -22,6 +22,8 @@ import {
   writeSituation
 } from './commander'
 import { listBattalions, tickTeams } from './teams'
+import { listAutopilots, listCards, tickBoard } from './board'
+import { DEMO_AUTOPILOTS, DEMO_CARDS } from './demo-board'
 import { demoPlans, demoSnapshot, isDemo } from './demo'
 import { DEMO_BATTALIONS, DEMO_PROPOSALS, DEMO_TEAMS } from './demo-live'
 import { getPlans } from './history'
@@ -187,12 +189,17 @@ async function tick(): Promise<void> {
       console.error('pointsman: teams tick failed:', err)
       return []
     })
+    await tickBoard().catch((err: unknown) => console.error('pointsman: board tick failed:', err))
     const shownTeams = isDemo && teams.length === 0 ? DEMO_TEAMS(raw.at) : teams
     const snap = {
       ...raw,
       proposals,
       teams: shownTeams,
-      battalions: isDemo && teams.length === 0 ? DEMO_BATTALIONS : listBattalions()
+      battalions: isDemo && teams.length === 0 ? DEMO_BATTALIONS : listBattalions(),
+      // demo: made-up cards until you file your own (in the demo's own data folder)
+      cards: isDemo && listCards().length === 0 ? DEMO_CARDS(raw.at) : listCards(),
+      autopilots:
+        isDemo && listAutopilots().length === 0 ? DEMO_AUTOPILOTS(raw.at) : listAutopilots()
     }
     void brief(snap)
     lastSnap = snap

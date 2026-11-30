@@ -11,6 +11,7 @@ import {
   modelLabel,
   toolsSummary,
   usageText,
+  allUsage,
   groupByProject,
   needsYou,
   shortPath,
@@ -90,6 +91,9 @@ function Project({
       <header className="section-head">
         <h2>{group.project}</h2>
         <span className="path">{group.cwd}</span>
+        <span className="note mono" title="Tokens and estimated cost of this project's live agents">
+          {usageText(allUsage(group.sessions))}
+        </span>
         <span className="end">
           <button
             className="icon-btn"

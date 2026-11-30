@@ -4,6 +4,7 @@
 import { statSync } from 'node:fs'
 import { MAX_QUERY_LENGTH } from './github'
 import {
+  CADENCES,
   EFFORTS,
   MODEL_ALIASES,
   REPO_LANGUAGES,
@@ -11,6 +12,8 @@ import {
   TEAM_MODES,
   TRENDING_TOPICS,
   type AgentStart,
+  type NewAutopilot,
+  type NewCard,
   type PtyRequest,
   type RepoFilter,
   type SearchKind,
@@ -135,4 +138,59 @@ export const isDirectory = (p: string): boolean => {
 
 export function teamMode(v: unknown): TeamMode {
   return oneOf(v, TEAM_MODES, 'team mode') ?? fail('team mode')
+}
+
+export const MAX_CARD_TASK = MAX_TASK_LENGTH
+export const MAX_NOTE_LENGTH = MAX_ORDER_LENGTH
+
+/** A folder that exists, or fail. */
+const folder = (v: unknown): string => {
+  const p = str(v, 'path', MAX_PATH_LENGTH, 1)
+  return isDirectory(p) ? p : fail('path (not a directory)')
+}
+
+/** The task may span lines (the agent gets it as one quoted argument); other control characters go. */
+const taskText = (v: unknown): string => {
+  const t = str(v, 'task', MAX_CARD_TASK, 1)
+    .split('\n')
+    .map((line) => oneLine(line) ?? '')
+    .join('\n')
+    .trim()
+  return t || fail('task (empty)')
+}
+
+export function newCard(v: unknown): NewCard {
+  if (typeof v !== 'object' || v === null) return fail('card')
+  const c = v as Record<string, unknown>
+  return {
+    title: oneLine(optStr(c.title, 'title', MAX_TITLE_LENGTH))?.trim() || undefined,
+    task: taskText(c.task),
+    cwd: folder(c.cwd),
+    model: oneOf(c.model, MODEL_ALIASES, 'model'),
+    effort: oneOf(c.effort, EFFORTS, 'effort')
+  }
+}
+
+const DAYS_IN_WEEK = 7
+
+export function newAutopilot(v: unknown): NewAutopilot {
+  const card = newCard(v)
+  const a = v as Record<string, unknown>
+  const at = str(a.at, 'time', 5, 5)
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(at)) return fail('time')
+  const cadence = oneOf(a.cadence, CADENCES, 'cadence') ?? fail('cadence')
+  const day =
+    cadence !== 'weekly'
+      ? undefined
+      : Number.isInteger(a.day) && (a.day as number) >= 0 && (a.day as number) < DAYS_IN_WEEK
+        ? (a.day as number)
+        : fail('day')
+  const title = card.title ?? card.task.split('\n')[0].slice(0, MAX_TITLE_LENGTH)
+  return { ...card, title, cadence, at, day }
+}
+
+/** Your note to a card's agent: one line, like an order. */
+export function cardNote(v: unknown): string {
+  const n = oneLine(str(v, 'note', MAX_NOTE_LENGTH, 1))?.trim()
+  return n || fail('note (empty)')
 }

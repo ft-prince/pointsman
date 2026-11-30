@@ -1,11 +1,10 @@
 // Everything ⌘K can do, built from what's live right now.
 
+import { VIEWS, type View } from './views'
 import type { PortInfo, RecentSession, SessionView } from '../../shared/types'
 import type { AgentsLayout } from './components/LayoutSwitch'
 import { modelLabel, timeAgo } from './format'
 import type { PaletteItem } from './palette'
-
-type View = 'agents' | 'ports' | 'discover' | 'tools'
 
 export interface PaletteContext {
   sessions: SessionView[]
@@ -16,6 +15,7 @@ export interface PaletteContext {
   setLayout: (l: AgentsLayout) => void
   newAgent: () => void
   newTeam: () => void
+  newCard: () => void
   newTerminal: () => void
   toggleDock: () => void
   go: (s: SessionView) => void
@@ -24,13 +24,6 @@ export interface PaletteContext {
   stopPort: (p: PortInfo) => void
   resume: (r: RecentSession) => void
 }
-
-const VIEWS: [View, string][] = [
-  ['agents', 'Agents'],
-  ['ports', 'Ports'],
-  ['discover', 'Discover'],
-  ['tools', 'Tools']
-]
 
 export function paletteItems(c: PaletteContext): PaletteItem[] {
   const agents = c.sessions.flatMap((s): PaletteItem[] => [
@@ -55,6 +48,7 @@ export function paletteItems(c: PaletteContext): PaletteItem[] {
   ])
   const actions: PaletteItem[] = [
     { id: 'new-agent', group: 'Actions', label: 'New agent', hint: '⌘N', run: c.newAgent },
+    { id: 'new-card', group: 'Actions', label: 'New card on the board', run: c.newCard },
     {
       id: 'new-team',
       group: 'Actions',
@@ -76,7 +70,7 @@ export function paletteItems(c: PaletteContext): PaletteItem[] {
       run: () => (c.setView('agents'), c.setLayout('list'))
     }
   ]
-  const views = VIEWS.map(([v, label], i): PaletteItem => ({
+  const views = VIEWS.map(({ id: v, label }, i): PaletteItem => ({
     id: `view-${v}`,
     group: 'Views',
     label,

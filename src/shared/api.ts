@@ -3,6 +3,12 @@
 
 import type {
   AgentPlan,
+  Card,
+  CardDiff,
+  FeedItem,
+  NewAutopilot,
+  NewCard,
+  Autopilot,
   FocusResult,
   PortInfo,
   RecentSession,
@@ -56,6 +62,33 @@ export interface PointsmanApi {
     dismiss(teamId: string, messageId: string): Promise<void>
     /** end every agent in the team (asks natively first) */
     stop(teamId: string): Promise<{ stopped: boolean }>
+  }
+  board: {
+    /** file a card in Todo, or start its agent right away */
+    add(card: NewCard, start: boolean): Promise<Card>
+    /** start a Todo card's agent in a dock tab */
+    start(id: string): Promise<void>
+    /** Review → Done */
+    accept(id: string): Promise<void>
+    /** Review → Running: type your note into its agent (or resume it if its tab ended) */
+    sendBack(id: string, note: string): Promise<void>
+    /** end a running card's agent; it moves to Review */
+    stop(id: string): Promise<void>
+    /** drop a card that isn't running */
+    remove(id: string): Promise<void>
+    /** what changed in its folder since it started (git) */
+    diff(id: string): Promise<CardDiff | null>
+  }
+  autopilots: {
+    add(a: NewAutopilot): Promise<Autopilot>
+    setEnabled(id: string, enabled: boolean): Promise<void>
+    remove(id: string): Promise<void>
+    /** file and start its card now */
+    runNow(id: string): Promise<void>
+  }
+  log: {
+    /** every step of a session's transcript (running or ended), oldest first, at most the last 2000 */
+    get(sessionId: string): Promise<FeedItem[]>
   }
   commander: {
     /** drop a proposal (after it was sent, or when the user dismisses it) */

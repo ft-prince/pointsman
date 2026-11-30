@@ -9,7 +9,10 @@ interface Props {
   /** folders of running agents, most recent first */
   folders: string[]
   initialFolder?: string
-  onStart: (cwd: string, start: AgentStart) => void
+  /** card: files a board card (Add to Todo, or Start now) instead of starting a bare agent */
+  kind?: 'agent' | 'card'
+  /** `now` is false for "Add to Todo" */
+  onStart: (cwd: string, start: AgentStart, now: boolean) => void
   onClose: () => void
 }
 
@@ -63,6 +66,7 @@ function Segmented<T extends string>(props: SegmentedProps<T>): React.JSX.Elemen
 export function NewAgentDialog({
   folders,
   initialFolder,
+  kind = 'agent',
   onStart,
   onClose
 }: Props): React.JSX.Element {
@@ -109,17 +113,28 @@ export function NewAgentDialog({
     }
   }
 
-  const submit = (e: React.FormEvent): void => {
-    e.preventDefault()
-    if (!folder) return
+  const isCard = kind === 'card'
+  const canSubmit = folder !== '' && (!isCard || task.trim() !== '')
+
+  const finish = (now: boolean): void => {
+    if (!canSubmit) return
     const trimmedTask = task.trim()
     const trimmedName = name.trim()
-    onStart(folder, {
-      model,
-      effort,
-      ...(trimmedTask ? { task: trimmedTask } : {}),
-      ...(trimmedName ? { name: trimmedName } : {})
-    })
+    onStart(
+      folder,
+      {
+        model,
+        effort,
+        ...(trimmedTask ? { task: trimmedTask } : {}),
+        ...(trimmedName ? { name: trimmedName } : {})
+      },
+      now
+    )
+  }
+
+  const submit = (e: React.FormEvent): void => {
+    e.preventDefault()
+    finish(true)
   }
 
   return (
@@ -137,7 +152,7 @@ export function NewAgentDialog({
         onSubmit={submit}
       >
         <h2 id={titleId} className="dlg-title">
-          New agent
+          {isCard ? 'New card' : 'New agent'}
         </h2>
 
         <div className="dlg-field">
@@ -218,7 +233,7 @@ export function NewAgentDialog({
 
         <div className="dlg-field">
           <label className="dlg-label" htmlFor={nameId}>
-            Name <span className="muted">(optional)</span>
+            {isCard ? 'Title' : 'Name'} <span className="muted">(optional)</span>
           </label>
           <input
             id={nameId}
@@ -233,8 +248,18 @@ export function NewAgentDialog({
           <button type="button" className="btn quiet" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="btn primary" disabled={!folder}>
-            Start agent
+          {isCard && (
+            <button
+              type="button"
+              className="btn"
+              disabled={!canSubmit}
+              onClick={() => finish(false)}
+            >
+              Add to Todo
+            </button>
+          )}
+          <button type="submit" className="btn primary" disabled={!canSubmit}>
+            {isCard ? 'Start now' : 'Start agent'}
           </button>
         </div>
       </form>

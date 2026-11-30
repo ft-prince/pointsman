@@ -422,3 +422,38 @@ Every step, newest at the bottom. Format:
   `assets/logo-lockup.svg` in stencil caps). `build/render-icon.sh` renders it with headless Chrome into
   `build/icon.png`, `build/icon.icns` (all sizes via iconutil) and `resources/icon.png` (window/tray).
 - Checked: looked at the 1024 icon; lint, typecheck; rebuilt both DMGs with it.
+
+## 2026-12-01 · Board, autopilots, cost per card and project, full run log
+- Did: the owner wants Pointsman to work like a shared task board for agents (issues assigned to agents, review
+  before done), kept local. New **Board** view (⌘2; Ports/Discover/Tools are now ⌘3-5):
+  - Cards in Todo / Running / Review / Done (`screens/Board.tsx`, `components/CardDetail.tsx`, `styles/board.css`,
+    helpers `board.ts` + test). New card = the New agent dialog in card mode (`kind="card"`: Add to Todo / Start now).
+  - Main: `src/main/board.ts` (state, saved to `<userData>/board.json`, sync write via temp + rename; a broken file
+    is kept as `board.json.bak`), pure moves in `board-rules.ts` + tests. Start spawns a dock agent tab with the card
+    as its task and records HEAD. Every tick `follow` moves a running card to Review when its agent is idle after
+    being busy (or replied after the turn started: a quick turn can fall between two ticks), or its tab ended.
+    Cards that were running when Pointsman quit come back in Review ("Pointsman restarted").
+  - Review: Changes = `git diff` since the start commit + untracked files (`src/main/git.ts`, execFile, no external
+    diff/textconv/fsmonitor, output capped; test against a real temp repo). Run log = every step of the session's
+    transcript (`src/main/runlog.ts`, last 4 MB, ≤ 2000 steps, works for ended sessions; test). Accept → Done.
+    Send back types your note into its idle agent (rechecked before Enter; notes starting with / ! # refused), or
+    resumes the session with the same model/effort if its tab ended.
+  - **Autopilots**: daily / weekdays / weekly at HH:MM (`components/NewAutopilotDialog.tsx`, `isDue` in
+    board-rules). When due (and Pointsman is open) they file and start a card; model/effort from the advisor.
+    Not run for a slot before they were created or turned back on (`enabledAt`).
+  - Cost: per card (on the card and its detail), board total and per project (top of Board), and per project on the
+    Agents list heads. Board tab shows how many cards wait for review.
+  - Contract: `Card`, `NewCard`, `Autopilot`, `NewAutopilot`, `Cadence`, `CardDiff`, `RadarSnapshot.cards/autopilots`;
+    API `board.*`, `autopilots.*`, `log.get`. IPC split: `ipc-board.ts`, `ipc-teams.ts` (moved out of `ipc.ts`),
+    `ipc-util.ts` (`logged`, `confirm`); validators `newCard`, `newAutopilot`, `cardNote` (+ first `ipc-validate.test.ts`).
+    `components/TopBar.tsx` + `views.ts` taken out of App.tsx (both App and ipc.ts were over 400 lines).
+  - Demo: `demo-board.ts` shows a card in every column (snapshot only; their buttons don't work in demo).
+- Why: owner pointed at a board-style agent workspace on GitHub and asked for "board, cost, autopilots, and the rest
+  you think" (run log was my pick).
+- Checked: test (267), typecheck, lint, build. Screenshots of the Board (light) and an opened card (dark) in demo.
+  Real end to end twice with a Haiku card in this repo: Start → Running → Review ("Finished") on its own in < 5 s,
+  Send back → Running → Review, diff and run log read, Accept, Remove; a double Start spawned one tab and refused the
+  second; a "/help" note was refused. A reviewer pass found a double-start race, quick turns stuck in Running,
+  Enter without a recheck, untrusted git config, lost writes on quit, re-enabled autopilots firing at once: all fixed.
+- Next: owner tries a real card and an autopilot. Open: autopilots only run while Pointsman is open; the diff shows
+  everything in the folder since the start, including other agents' or your own changes there.

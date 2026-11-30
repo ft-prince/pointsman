@@ -1,7 +1,7 @@
 # Pointsman: handoff
 
 The state of the project right now. Update this whenever a step changes it (see `AGENTS.md`).
-Last updated: 2026-11-29, after v0.3 (dock with terminals and assistant, model advisor, Discover).
+Last updated: 2026-12-01, after the Board (cards worked by agents, review, autopilots, run log).
 
 ## What it is
 
@@ -19,12 +19,24 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 |---|---|---|
 | Agents (home): live sessions grouped by project, needs-you first, Go, open a row in place; model shown per agent | `screens/Agents.tsx`, `format.ts` | snapshot, `journey.get(id)` |
 | Agents → Wall layout (List / Wall switch, remembered in localStorage): a wall of live tiles, one per agent: its last 15 steps (you / tool / error / said), state, Go, quick orders and an order box | `screens/Monitor.tsx`, `monitor.ts`, `styles/monitor.css` | `SessionView.recent` (from `feedItems` in `radar.ts`), `sessions.send` |
-| Ports (⌘2): every TCP port listening on this Mac (your processes): program, command, folder, and the agent it runs under; Open in the browser, Stop | `screens/Ports.tsx`, `ports.ts` (renderer helpers) | `ports.list` / `ports.stop` (`src/main/ports.ts`, polled every 10 s by App) |
+| Board (⌘2): cards Todo → Running → Review → Done, each worked by an agent in a dock tab; Review shows the git diff since it started and the full run log, Accept / Send back; cost per card and per project; Autopilots below | `screens/Board.tsx`, `components/CardDetail.tsx`, `NewAutopilotDialog.tsx`, `board.ts`, `cadence.ts`, `styles/board.css` | `snap.cards/autopilots`, `board.*`, `autopilots.*`, `log.get` |
+| Ports (⌘3): every TCP port listening on this Mac (your processes): program, command, folder, and the agent it runs under; Open in the browser, Stop | `screens/Ports.tsx`, `ports.ts` (renderer helpers) | `ports.list` / `ports.stop` (`src/main/ports.ts`, polled every 10 s by App) |
 | Discover: "find something for a task" (ask the assistant / GitHub / Google) + GitHub trending by topic; one filter row (sort, stars, language, created) for both | `screens/Discover.tsx` | `discover.trending`, `discover.webSearch`, `toolbox.search/installCommand` |
 | Tools: installed skills, plugins, MCP, missing tools | `screens/Toolbox.tsx` | `toolbox.*` |
 | Dock: the assistant + terminal/agent tabs; left, right or bottom (drag the grip onto an edge, or the 3 layout buttons), resizable, hideable; remembered in localStorage | `components/Dock.tsx`, `components/Terminal.tsx`, `termRegistry.ts`, `useTerminals.ts`, `dockLayout.ts` | `pty.*` |
 | New agent dialog: folder, task; model and effort default to Auto (follows the advisor live), or pick one | `components/NewAgentDialog.tsx`, `advisor.ts` | starts a pty with `agent: AgentStart` |
 
+- **Board** (`src/main/board.ts` state + I/O, `board-rules.ts` pure + tests, IPC `ipc-board.ts`): saved to
+  `<userData>/board.json` (sync temp + rename on every change; unreadable → kept as `.bak`). Start: HEAD recorded
+  (`git.ts headCommit`), agent spawned in a dock tab with title + task (`cardPrompt`), `turnAt` set. Tick: `follow`
+  moves Running → Review when the agent is `idle` after being seen busy or after a reply newer than `turnAt`, or when
+  its tab is gone; usage and edited files copied onto the card each tick. Running cards become Review on launch.
+  Send back: idle tab → type + recheck idle + Enter; no tab → `--resume <session>` with the note, same model/effort.
+  Done cards are dropped after 30 days. Diff: `git diff --no-ext-diff --no-textconv <base> --` + untracked, run with
+  `core.fsmonitor=false`, capped at 8 MB / 400 KB shown. Run log: `runlog.ts`, transcript found by `<session>.jsonl`
+  under the projects dir, last 4 MB.
+- **Autopilots**: `isDue` (board-rules): enabled, today matches the cadence, time passed, and not run since that slot
+  (nor created/re-enabled after it). Due ones file + start a card from the tick. Only while Pointsman runs.
 - **Assistant:** started on launch in the dock (`claude --model sonnet --effort medium --name 'Pointsman assistant'
   --append-system-prompt …`). "Ask the assistant" types the request into it and presses Enter (or starts it with the
   request as its first task). In demo mode agents never start; a made-up transcript is shown (`DEMO_ASSISTANT_TEXT`).
@@ -109,7 +121,7 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 - App hooks live in `hooks.ts` (toast, inventory, ports, recent); the top-bar summary in `components/Summary.tsx`.
 - Menu bar: app icon + number of agents that need you. A macOS notification fires when an agent starts waiting or gets
   stuck (`alerts.ts`, not on the first tick, not while Pointsman is focused); clicking it opens the window.
-- Keys (App.tsx, capture phase so terminals don't swallow them): ⌘K find anything, ⌘N new agent, ⌘1-4 views, ⌘J dock, ⌘T terminal.
+- Keys (App.tsx, capture phase so terminals don't swallow them): ⌘K find anything, ⌘N new agent, ⌘1-5 views, ⌘J dock, ⌘T terminal.
 - Design: a field command post, flat 2D. Tokens in `styles/app.css` (olive drab `--enamel`, khaki `--brass`, cream,
   iron, field-paper ground, one `--signal`); the dressing (olive top bar, stencil labels, shield unit patches, lamps,
   key buttons, iron dock head) in `styles/signalbox.css`; wall/teams/dialog/palette/orders in their own files.
@@ -181,6 +193,11 @@ renderer (React)  ──window.pointsman──▶  preload  ──ipcRenderer─
 - Stuck detection is heuristic: 3 failed tool calls in a row, or one file edited 5× in 20 steps.
 - Missing tools aren't filtered by frequency (one-off typos show up).
 - Skill usage counts only `Skill` tool calls and slash commands; plugins that work through hooks look unused.
+- Board diff is "everything in the folder since the card started": two cards (or you) in one folder share it.
+  Worktrees per card are the upgrade path.
+- Autopilots only run while Pointsman is open (no launchd job); a missed day catches up once on next launch.
+- Demo board cards are snapshot-only; their buttons fail with "That card is gone."
+- Send back checks idle from the 2 s snapshot; the recheck before Enter narrows but doesn't close that gap.
 - No packaged release yet (`npm run build:mac` untested); Windows/Linux untested.
 
 - Orders: a tiny gap between the foreground check and the typing (if the agent quits in that moment the text

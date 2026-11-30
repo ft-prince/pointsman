@@ -81,6 +81,8 @@ export interface RadarSnapshot {
   proposals?: Proposal[]
   teams?: Team[]
   battalions?: Battalion[]
+  cards?: Card[]
+  autopilots?: Autopilot[]
 }
 
 // ---------- journey ----------
@@ -299,7 +301,7 @@ export interface RecentSession {
 export type UiCommand =
   | { kind: 'newAgent' }
   | { kind: 'showTab'; ptyId: string }
-  | { kind: 'view'; view: 'agents' | 'ports' | 'discover' | 'tools' }
+  | { kind: 'view'; view: 'agents' | 'board' | 'ports' | 'discover' | 'tools' }
 
 /** A program listening on a TCP port on this Mac. */
 export interface PortInfo {
@@ -354,3 +356,91 @@ export interface RepoFilter {
   language?: RepoLanguage
 }
 export const TRENDING_TOPICS: readonly TrendingTopic[] = ['plugins', 'skills', 'mcp', 'agents']
+
+// ---------- board ----------
+
+/** Todo: waiting to start. Running: its agent is on it. Review: its turn ended, your call. Done: you accepted it. */
+export type CardColumn = 'todo' | 'running' | 'review' | 'done'
+export const CARD_COLUMNS: readonly CardColumn[] = ['todo', 'running', 'review', 'done']
+
+/** A task on the board, worked by one agent in a dock tab. Stored in Pointsman's data folder. */
+export interface Card {
+  id: string
+  title: string
+  task: string
+  cwd: string
+  project: string
+  column: CardColumn
+  model?: ModelAlias
+  effort?: Effort
+  createdAt: number
+  startedAt?: number
+  finishedAt?: number
+  /** its dock tab and agent while it runs (the agent is exec'd, so tab pid == agent pid) */
+  ptyId?: string
+  pid?: number
+  sessionId?: string
+  /** busy at least once since its turn started: idle after that means its turn ended */
+  wasBusy?: boolean
+  /** when its current turn started (Start, or Send back) */
+  turnAt?: number
+  /** HEAD when it started, for the review diff (absent outside a git repo) */
+  baseCommit?: string
+  /** tokens its session used, by model id (kept after the session ends) */
+  usage?: Record<string, TokenCounts>
+  /** files it edited, newest first */
+  files?: string[]
+  /** why it moved to Review ("Finished", "Its tab ended", "Pointsman restarted") */
+  note?: string
+  /** the autopilot that filed it */
+  autopilot?: string
+}
+
+/** What you fill in to file a card. */
+export interface NewCard {
+  title?: string
+  task: string
+  cwd: string
+  model?: ModelAlias
+  effort?: Effort
+}
+
+export type Cadence = 'daily' | 'weekdays' | 'weekly'
+export const CADENCES: readonly Cadence[] = ['daily', 'weekdays', 'weekly']
+
+/** A card filed and started on a schedule, while Pointsman is open. */
+export interface Autopilot {
+  id: string
+  title: string
+  task: string
+  cwd: string
+  project: string
+  model?: ModelAlias
+  effort?: Effort
+  cadence: Cadence
+  /** local time, "HH:MM" */
+  at: string
+  /** weekly only: 0 = Sunday … 6 = Saturday */
+  day?: number
+  enabled: boolean
+  createdAt: number
+  /** when it was last turned back on (a slot missed while off doesn't fire) */
+  enabledAt?: number
+  lastRunAt?: number
+}
+
+export type NewAutopilot = Omit<
+  Autopilot,
+  'id' | 'project' | 'createdAt' | 'lastRunAt' | 'enabled' | 'enabledAt'
+>
+
+/** What git says changed since a card started. */
+export interface CardDiff {
+  /** `git diff --stat` against the start commit */
+  stat: string
+  /** new files git doesn't track yet */
+  untracked: string[]
+  /** the patch, cut at a size limit */
+  patch: string
+  truncated: boolean
+}

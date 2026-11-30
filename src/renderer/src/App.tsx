@@ -1,4 +1,5 @@
 import './styles/signalbox.css'
+import './styles/board.css'
 import { useEffect, useRef, useState } from 'react'
 import type {
   AgentStart,
@@ -12,17 +13,18 @@ import { Orders } from './components/Orders'
 import { Teams } from './components/Teams'
 import { Palette } from './components/Palette'
 import { RecentSessions } from './components/RecentSessions'
-import { Summary } from './components/Summary'
+import { TopBar } from './components/TopBar'
+import { VIEWS, type View } from './views'
 import { paletteItems } from './paletteItems'
 import { plainError } from './format'
 import { PlansContext, useInventory, usePlans, usePorts, useRecent, useToast } from './hooks'
 import { DropZones, Dock, Splitter } from './components/Dock'
 import { useDockLayout } from './dockLayout'
-import { Icon } from './components/Icon'
 import { LayoutSwitch, type AgentsLayout } from './components/LayoutSwitch'
-import { Logo } from './components/Logo'
 import { NewAgentDialog } from './components/NewAgentDialog'
+import { NewAutopilotDialog } from './components/NewAutopilotDialog'
 import { Agents } from './screens/Agents'
+import { Board } from './screens/Board'
 import { Discover } from './screens/Discover'
 import { FieldMap } from './screens/FieldMap'
 import { Monitor } from './screens/Monitor'
@@ -33,13 +35,6 @@ import { useTerminals } from './useTerminals'
 const LAYOUT_KEY = 'pointsman.agentsLayout'
 const LAYOUTS: AgentsLayout[] = ['list', 'wall', 'map']
 const api = window.pointsman
-type View = 'agents' | 'ports' | 'discover' | 'tools'
-const VIEWS: { id: View; label: string }[] = [
-  { id: 'agents', label: 'Agents' },
-  { id: 'ports', label: 'Ports' },
-  { id: 'discover', label: 'Discover' },
-  { id: 'tools', label: 'Tools' }
-]
 
 export default function App(): React.JSX.Element {
   const [snap, setSnap] = useState<RadarSnapshot | null>(null)
@@ -56,7 +51,8 @@ export default function App(): React.JSX.Element {
   const [toast, showToast] = useToast()
   const [layout, updateLayout] = useDockLayout()
   const [dragging, setDragging] = useState(false)
-  const [dialog, setDialog] = useState<{ folder?: string }>()
+  const [dialog, setDialog] = useState<{ folder?: string; card?: boolean }>()
+  const [autopilotDialog, setAutopilotDialog] = useState(false)
   const term = useTerminals(showToast)
   const ports = usePorts()
   const recent = useRecent()
@@ -66,7 +62,7 @@ export default function App(): React.JSX.Element {
 
   useEffect(() => api.radar.onSnapshot(setSnap), [])
 
-  // ⌘N new agent · ⌘1-4 views · ⌘J dock · ⌘T new terminal. Capture phase, so a focused terminal doesn't eat them.
+  // ⌘N new agent · ⌘1-5 views · ⌘J dock · ⌘T new terminal. Capture phase, so a focused terminal doesn't eat them.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
   useEffect(() => {
     keys.current = (e) => {
@@ -121,6 +117,24 @@ export default function App(): React.JSX.Element {
         console.error('pointsman: end failed', err)
         showToast(`Couldn't end ${s.name}: ${plainError(err)}`)
       })
+
+  const fileCard = (cwd: string, start: AgentStart, now: boolean): void => {
+    setDialog(undefined)
+    if (now) updateLayout({ open: true })
+    void api.board
+      .add(
+        {
+          cwd,
+          task: start.task ?? '',
+          title: start.name,
+          model: start.model,
+          effort: start.effort
+        },
+        now
+      )
+      .then((c) => showToast(now ? `${c.title}: its agent is on it.` : `${c.title} is in Todo.`))
+      .catch((err: unknown) => showToast(`Couldn't file the card: ${plainError(err)}`))
+  }
 
   const startAgent = (cwd: string, start: AgentStart): void => {
     setDialog(undefined)
@@ -185,50 +199,18 @@ export default function App(): React.JSX.Element {
   return (
     <PlansContext.Provider value={plans}>
       <div className="app">
-        <header className="topbar">
-          <span className="brand">
-            <Logo size={22} /> Pointsman
-          </span>
-          <nav className="views" aria-label="Views">
-            {VIEWS.map((v, i) => (
-              <button
-                key={v.id}
-                title={`${v.label} (⌘${i + 1})`}
-                aria-current={view === v.id ? 'page' : undefined}
-                onClick={() => setView(v.id)}
-              >
-                {v.label}
-                {v.id === 'ports' && ports.ports && ports.ports.length > 0 && (
-                  <span className="count">{new Set(ports.ports.map((p) => p.port)).size}</span>
-                )}
-              </button>
-            ))}
-          </nav>
-          <Summary sessions={snap?.sessions ?? []} />
-          <span className="actions">
-            {api.system.isDemo && <span className="demo-badge">Demo data</span>}
-            <button
-              className="icon-btn"
-              aria-pressed={layout.open}
-              title={layout.open ? 'Hide the dock (⌘J)' : 'Show the assistant and terminals (⌘J)'}
-              aria-label="Assistant and terminals"
-              onClick={() => updateLayout({ open: !layout.open })}
-            >
-              <Icon
-                name={
-                  layout.side === 'left'
-                    ? 'dockLeft'
-                    : layout.side === 'bottom'
-                      ? 'dockBottom'
-                      : 'dockRight'
-                }
-              />
-            </button>
-            <button className="btn primary" title="New agent (⌘N)" onClick={() => setDialog({})}>
-              <Icon name="plus" size={14} /> New agent
-            </button>
-          </span>
-        </header>
+        <TopBar
+          view={view}
+          setView={setView}
+          counts={{
+            ports: new Set((ports.ports ?? []).map((p) => p.port)).size,
+            board: (snap?.cards ?? []).filter((c) => c.column === 'review').length
+          }}
+          sessions={snap?.sessions ?? []}
+          layout={layout}
+          toggleDock={() => updateLayout({ open: !layout.open })}
+          newAgent={() => setDialog({})}
+        />
 
         <div
           className={`workspace dock-${layout.side} ${layout.open ? '' : 'no-dock'}`}
@@ -242,19 +224,7 @@ export default function App(): React.JSX.Element {
                   <p className="note">Grouped by project. Go takes you to each one.</p>
                   <span className="end">{switcher}</span>
                 </div>
-                <Orders
-                  proposals={snap?.proposals ?? []}
-                  onError={showToast}
-                  onSent={(p) => showToast(`Sent to ${p.name}.`)}
-                />
-                <Teams
-                  battalions={snap?.battalions ?? []}
-                  teams={snap?.teams ?? []}
-                  sessions={snap?.sessions ?? []}
-                  onOpenTab={showTab}
-                  onNewTeam={() => setTeamDialog(true)}
-                  onError={showToast}
-                />
+                {commandAbove}
                 <Agents
                   snap={snap}
                   go={go}
@@ -283,6 +253,15 @@ export default function App(): React.JSX.Element {
                 onError={showToast}
                 switcher={switcher}
                 above={commandAbove}
+              />
+            )}
+            {view === 'board' && (
+              <Board
+                snap={snap}
+                onNewCard={() => setDialog({ card: true })}
+                onNewAutopilot={() => setAutopilotDialog(true)}
+                onOpenTab={showTab}
+                onError={showToast}
               />
             )}
             {view === 'ports' && (
@@ -326,8 +305,22 @@ export default function App(): React.JSX.Element {
           <NewAgentDialog
             folders={folders}
             initialFolder={dialog.folder}
-            onStart={startAgent}
+            kind={dialog.card ? 'card' : 'agent'}
+            onStart={dialog.card ? fileCard : startAgent}
             onClose={() => setDialog(undefined)}
+          />
+        )}
+        {autopilotDialog && (
+          <NewAutopilotDialog
+            folders={folders}
+            onClose={() => setAutopilotDialog(false)}
+            onSave={(a) => {
+              setAutopilotDialog(false)
+              void api.autopilots
+                .add(a)
+                .then((p) => showToast(`Autopilot ${p.title} saved.`))
+                .catch((err: unknown) => showToast(`Couldn't save it: ${plainError(err)}`))
+            }}
           />
         )}
         {teamDialog && (
@@ -355,6 +348,7 @@ export default function App(): React.JSX.Element {
               setView,
               setLayout: chooseLayout,
               newAgent: () => setDialog({}),
+              newCard: () => setDialog({ card: true }),
               newTeam: () => setTeamDialog(true),
               newTerminal: () => {
                 updateLayout({ open: true })

@@ -22,33 +22,19 @@ import {
   topic,
   size,
   ptyRequest,
-  isDirectory,
-  teamMode,
-  agentStart,
-  optStr,
-  MAX_TASK_LENGTH
+  isDirectory
 } from './ipc-validate'
 import { installCommand, search, trending } from './github'
 import { isStoppable, listPorts } from './ports'
 import { listRecent } from './recent'
 import { dropProposal } from './commander'
-import { addSoldier, approve, createTeam, dismiss, initTeams, setMode, stopTeam } from './teams'
 import { getJourney, getPlans } from './history'
+import { registerBoard } from './ipc-board'
+import { registerTeams, tabDeps } from './ipc-teams'
+import { confirm, logged } from './ipc-util'
 import { createPty, killPty, listPtys, ptyForPids, resizePty, writePty, type Send } from './pty'
 import { inventory, rescan } from './toolbox'
-import type { Battalion, RadarSnapshot } from '../shared/types'
-
-/** Log with context, then rethrow so the renderer's promise rejects. */
-function logged<A extends unknown[], R>(name: string, fn: (...args: A) => Promise<R> | R) {
-  return async (_e: unknown, ...args: A): Promise<R> => {
-    try {
-      return await fn(...args)
-    } catch (err) {
-      console.error(`pointsman: ${name} failed:`, err)
-      throw err
-    }
-  }
-}
+import type { RadarSnapshot } from '../shared/types'
 
 function registerData(): void {
   ipcMain.handle(
@@ -171,28 +157,6 @@ function registerSessions(getSnapshot: () => RadarSnapshot | null): void {
   )
 }
 
-/** A native "are you sure" sheet; true only when the user picks the action. */
-async function confirm(
-  getWindow: () => BrowserWindow | null,
-  message: string,
-  detail: string,
-  action: string
-): Promise<boolean> {
-  const options = {
-    type: 'warning' as const,
-    message,
-    detail,
-    buttons: [action, 'Cancel'],
-    defaultId: 1,
-    cancelId: 1
-  }
-  const win = getWindow()
-  const { response } = win
-    ? await dialog.showMessageBox(win, options)
-    : await dialog.showMessageBox(options)
-  return response === 0
-}
-
 /** SIGTERM: the program can save and exit cleanly. */
 function terminate(pid: number): void {
   try {
@@ -289,89 +253,6 @@ function registerDiscover(): void {
   )
 }
 
-const MAX_MISSION_LENGTH = 4000
-const MAX_BATTALION_NAME = 60
-const MAX_OBJECTIVE = 300
-
-function battalion(v: unknown): Battalion | undefined {
-  if (v === undefined || v === null) return undefined
-  if (typeof v !== 'object') return fail('battalion')
-  const b = v as Record<string, unknown>
-  const name = oneLine(str(b.name, 'battalion name', MAX_BATTALION_NAME, 1))?.trim()
-  if (!name) return fail('battalion name (empty)')
-  return {
-    name,
-    objective: oneLine(optStr(b.objective, 'objective', MAX_OBJECTIVE))?.trim() || undefined
-  }
-}
-
-function registerTeams(
-  getWindow: () => BrowserWindow | null,
-  getSnapshot: () => RadarSnapshot | null,
-  send: Send
-): void {
-  initTeams({
-    spawn: (req) => {
-      const info = createPty(req, send)
-      send('pty:created', info)
-      return info
-    },
-    write: writePty,
-    kill: killPty,
-    tabs: listPtys,
-    sessions: () => getSnapshot()?.sessions ?? []
-  })
-  const teamId = (v: unknown): string => str(v, 'team id', MAX_ID_LENGTH, 1)
-  ipcMain.handle(
-    'teams:create',
-    logged('teams.create', async (c: unknown, m: unknown, st: unknown, b: unknown) => {
-      const cwd = str(c, 'path', MAX_PATH_LENGTH, 1)
-      if (!isDirectory(cwd)) return fail('path (not a directory)')
-      const mission = oneLine(str(m, 'mission', MAX_MISSION_LENGTH, 1))?.trim()
-      if (!mission) return fail('mission (empty)')
-      const start = agentStart(st) ?? {}
-      return createTeam(cwd, mission, { model: start.model, effort: start.effort }, battalion(b))
-    })
-  )
-  ipcMain.handle(
-    'teams:addSoldier',
-    logged('teams.addSoldier', (t: unknown, task: unknown) =>
-      addSoldier(teamId(t), oneLine(optStr(task, 'task', MAX_TASK_LENGTH)))
-    )
-  )
-  ipcMain.handle(
-    'teams:setMode',
-    logged('teams.setMode', (t: unknown, m: unknown) => setMode(teamId(t), teamMode(m)))
-  )
-  ipcMain.handle(
-    'teams:approve',
-    logged('teams.approve', (t: unknown, id: unknown) =>
-      approve(teamId(t), str(id, 'message id', MAX_ID_LENGTH, 1))
-    )
-  )
-  ipcMain.handle(
-    'teams:dismiss',
-    logged('teams.dismiss', (t: unknown, id: unknown) =>
-      dismiss(teamId(t), str(id, 'message id', MAX_ID_LENGTH, 1))
-    )
-  )
-  ipcMain.handle(
-    'teams:stop',
-    logged('teams.stop', async (t: unknown) => {
-      const id = teamId(t)
-      const yes = await confirm(
-        getWindow,
-        'Stop this team?',
-        'Every agent in it ends now. Their work so far is saved; each can be resumed later.',
-        'Stop team'
-      )
-      if (!yes) return { stopped: false }
-      stopTeam(id)
-      return { stopped: true }
-    })
-  )
-}
-
 export function registerIpc(
   getWindow: () => BrowserWindow | null,
   getSnapshot: () => RadarSnapshot | null
@@ -386,5 +267,6 @@ export function registerIpc(
   }
   registerPty(send)
   registerTeams(getWindow, getSnapshot, send)
+  registerBoard(tabDeps(getSnapshot, send))
   registerSystem(getWindow)
 }
