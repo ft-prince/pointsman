@@ -5,10 +5,14 @@ import type { Card, CardDiff, FeedItem, FeedKind, SessionView } from '../../../s
 import { COLUMN_INFO } from '../board'
 import { modelLabel, plainError, timeAgo, usageText } from '../format'
 import { feedKeys, feedLineText } from '../monitor'
+import { CopyButton } from './CopyButton'
 import { Icon, type IconName } from './Icon'
 
 const api = window.pointsman
 const LOG_REFRESH_MS = 3000
+
+/** Single-quoted for a POSIX shell (the command is only copied, never run). */
+const shellQuote = (s: string): string => `'${s.replace(/'/g, `'\\''`)}'`
 
 interface Props {
   card: Card
@@ -212,6 +216,21 @@ export function CardDetail({
           {usage && ` · ${usage}`}
           {card.note && ` · ${card.note}`}
         </p>
+        {card.branch && (
+          <p className="card-branch">
+            <span className="muted">
+              {card.worktree ? 'Working on branch' : 'Its work is on branch'}
+            </span>
+            <code>{card.branch}</code>
+            {card.column === 'done' && (
+              <CopyButton
+                quiet
+                label="Copy merge command"
+                getText={() => `git -C ${shellQuote(card.cwd)} merge ${card.branch}`}
+              />
+            )}
+          </p>
+        )}
         <details className="card-task">
           <summary>Task</summary>
           <p>{card.task}</p>
@@ -263,7 +282,7 @@ export function CardDetail({
               <Icon name="terminal" size={14} /> Open its tab
             </button>
           )}
-          {session?.light === 'waiting' && (
+          {card.column === 'running' && session?.light === 'waiting' && (
             <span className="error">It’s asking you something.</span>
           )}
           {card.column === 'running' && (

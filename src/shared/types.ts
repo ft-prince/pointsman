@@ -384,8 +384,13 @@ export interface Card {
   wasBusy?: boolean
   /** when its current turn started (Start, or Send back) */
   turnAt?: number
+  /** wanted its own worktree (used when it starts, if the folder is a git repo) */
+  isolate?: boolean
   /** HEAD when it started, for the review diff (absent outside a git repo) */
   baseCommit?: string
+  /** its own git worktree while it's open (its agent works there), and the branch that keeps its work */
+  worktree?: string
+  branch?: string
   /** tokens its session used, by model id (kept after the session ends) */
   usage?: Record<string, TokenCounts>
   /** files it edited, newest first */
@@ -401,6 +406,8 @@ export interface NewCard {
   title?: string
   task: string
   cwd: string
+  /** work in its own git worktree and branch (git folders only) */
+  isolate?: boolean
   model?: ModelAlias
   effort?: Effort
 }

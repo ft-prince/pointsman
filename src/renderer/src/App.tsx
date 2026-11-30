@@ -118,7 +118,7 @@ export default function App(): React.JSX.Element {
         showToast(`Couldn't end ${s.name}: ${plainError(err)}`)
       })
 
-  const fileCard = (cwd: string, start: AgentStart, now: boolean): void => {
+  const fileCard = (cwd: string, start: AgentStart, now: boolean, isolate: boolean): void => {
     setDialog(undefined)
     if (now) updateLayout({ open: true })
     void api.board
@@ -128,7 +128,8 @@ export default function App(): React.JSX.Element {
           task: start.task ?? '',
           title: start.name,
           model: start.model,
-          effort: start.effort
+          effort: start.effort,
+          isolate
         },
         now
       )

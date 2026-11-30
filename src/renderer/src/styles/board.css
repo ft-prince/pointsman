@@ -50,6 +50,12 @@
 .ap-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink-2); }
 .dlg-row.ap-when select, .dlg-row.ap-when input { width: auto; }
 
+/* the card dialog's "own branch" choice */
+.dlg-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.dlg-check input { margin-top: 3px; flex: none; }
+.card-branch { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.card-branch code { font-family: var(--font-mono); }
+
 /* an opened card */
 .card-detail { width: min(820px, 100%); }
 .card-detail-head { display: flex; align-items: center; gap: 12px; padding-top: 18px; }

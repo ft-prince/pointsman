@@ -16,7 +16,7 @@ import type {
 import { CARD_COLUMNS } from '../shared/types'
 import { cardPrompt, follow, isDue, titleFor } from './board-rules'
 import { commanderDir } from './commander'
-import { headCommit } from './git'
+import { addWorktree, closeWorktree, headCommit } from './git'
 
 const SUBMIT_DELAY_MS = 150
 /** done cards older than this are dropped, so the file doesn't grow forever */
@@ -134,6 +134,7 @@ export async function addCard(n: NewCard, start: boolean, autopilot?: string): P
     column: 'todo',
     model: n.model,
     effort: n.effort,
+    isolate: n.isolate,
     createdAt: Date.now(),
     autopilot
   })
@@ -145,15 +146,29 @@ const mustBeTodo = (card: Card): Card => {
   return card
 }
 
+/** Standing instructions for an agent in a card's own worktree. */
+const worktreePrompt = (branch: string): string =>
+  `You are working on a task card from Pointsman, in your own git worktree on branch ${branch}, made for this ` +
+  'task. Stay in this folder. Commit your work on this branch when it is done; do not merge, rebase or push.'
+
 export async function startCard(id: string): Promise<Card> {
-  const baseCommit = await headCommit(mustBeTodo(getCard(id)).cwd)
-  // checked again after the await, then spawned and saved in one go: a double click or a Remove in between
-  // can't start two agents or bring a removed card back
+  const first = mustBeTodo(getCard(id))
+  const baseCommit = await headCommit(first.cwd)
+  // a second Start fails here: the card's branch already exists
+  const wt =
+    first.isolate && baseCommit ? await addWorktree(first.cwd, first.id, baseCommit) : undefined
+  // checked again after the awaits, then spawned and saved in one go: a Remove in between can't bring it back
   const card = mustBeTodo(getCard(id))
   const info = need().spawn({
-    cwd: card.cwd,
+    cwd: wt?.path ?? card.cwd,
     title: `Card · ${card.title}`,
-    agent: { task: cardPrompt(card), model: card.model, effort: card.effort, name: card.title }
+    agent: {
+      task: cardPrompt(card),
+      model: card.model,
+      effort: card.effort,
+      name: card.title,
+      system: wt && worktreePrompt(wt.branch)
+    }
   })
   return putCard({
     ...card,
@@ -164,13 +179,24 @@ export async function startCard(id: string): Promise<Card> {
     pid: info.pid,
     wasBusy: false,
     baseCommit,
+    worktree: wt?.path,
+    branch: wt?.branch,
     note: undefined
   })
 }
 
-export function acceptCard(id: string): void {
-  const card = getCard(id)
-  if (card.column !== 'review') throw new Error('Only a card in Review can be accepted.')
+/** Its agent ended, its worktree's work committed to its branch and the folder removed; the branch stays. */
+async function closed(card: Card): Promise<Card> {
+  if (!card.worktree || !card.branch) return card
+  // its agent would be left in a folder that's gone
+  if (card.ptyId) need().kill(card.ptyId)
+  await closeWorktree(card.cwd, { path: card.worktree, branch: card.branch }, card.title)
+  return { ...card, worktree: undefined }
+}
+
+export async function acceptCard(id: string): Promise<void> {
+  if (getCard(id).column !== 'review') throw new Error('Only a card in Review can be accepted.')
+  const card = await closed(getCard(id))
   putCard({ ...card, column: 'done', finishedAt: Date.now() })
 }
 
@@ -199,7 +225,8 @@ export function sendBack(id: string, note: string): void {
   if (!card.sessionId)
     throw new Error('Its agent never started a session. Start a new card instead.')
   const info = d.spawn({
-    cwd: card.cwd,
+    // the session belongs to the folder it ran in
+    cwd: card.worktree ?? card.cwd,
     title: `Card · ${card.title}`,
     agent: {
       resume: card.sessionId,
@@ -226,8 +253,10 @@ export function stopCard(id: string): void {
   if (card.column === 'running' && card.ptyId) need().kill(card.ptyId)
 }
 
-export function removeCard(id: string): void {
+/** Its worktree is closed first, so its work stays on its branch. */
+export async function removeCard(id: string): Promise<void> {
   if (getCard(id).column === 'running') throw new Error('Stop it first.')
+  await closed(getCard(id))
   set({ ...state, cards: state.cards.filter((c) => c.id !== id) })
 }
 
@@ -265,7 +294,8 @@ export async function runAutopilot(id: string): Promise<void> {
   const a = getPilot(id)
   putPilot({ ...a, lastRunAt: Date.now() })
   await addCard(
-    { title: a.title, task: a.task, cwd: a.cwd, model: a.model, effort: a.effort },
+    // unattended: always on its own branch when the folder is a git repo
+    { title: a.title, task: a.task, cwd: a.cwd, model: a.model, effort: a.effort, isolate: true },
     true,
     a.id
   )

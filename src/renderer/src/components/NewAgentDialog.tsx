@@ -11,8 +11,8 @@ interface Props {
   initialFolder?: string
   /** card: files a board card (Add to Todo, or Start now) instead of starting a bare agent */
   kind?: 'agent' | 'card'
-  /** `now` is false for "Add to Todo" */
-  onStart: (cwd: string, start: AgentStart, now: boolean) => void
+  /** `now` is false for "Add to Todo"; `isolate`: cards only, its own git worktree and branch */
+  onStart: (cwd: string, start: AgentStart, now: boolean, isolate: boolean) => void
   onClose: () => void
 }
 
@@ -79,6 +79,7 @@ export function NewAgentDialog({
   const [folder, setFolder] = useState(initialFolder ?? folders[0] ?? '')
   const [task, setTask] = useState('')
   const [name, setName] = useState('')
+  const [isolate, setIsolate] = useState(true)
   const [modelChoice, setModelChoice] = useState<ModelAlias | null>(null)
   const [effortChoice, setEffortChoice] = useState<Effort | null>(null)
   const [pickError, setPickError] = useState<string | null>(null)
@@ -128,7 +129,8 @@ export function NewAgentDialog({
         ...(trimmedTask ? { task: trimmedTask } : {}),
         ...(trimmedName ? { name: trimmedName } : {})
       },
-      now
+      now,
+      isCard && isolate
     )
   }
 
@@ -243,6 +245,23 @@ export function NewAgentDialog({
             onChange={(e) => setName(e.target.value)}
           />
         </div>
+
+        {isCard && (
+          <label className="dlg-check">
+            <input
+              type="checkbox"
+              checked={isolate}
+              onChange={(e) => setIsolate(e.target.checked)}
+            />
+            <span>
+              Own branch{' '}
+              <span className="muted">
+                (git folders: its agent works in a separate worktree on branch pointsman/…, so it
+                can’t touch your files or other cards)
+              </span>
+            </span>
+          </label>
+        )}
 
         <div className="dlg-footer">
           <button type="button" className="btn quiet" onClick={onClose}>

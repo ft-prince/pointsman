@@ -32,7 +32,10 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   moves Running → Review when the agent is `idle` after being seen busy or after a reply newer than `turnAt`, or when
   its tab is gone; usage and edited files copied onto the card each tick. Running cards become Review on launch.
   Send back: idle tab → type + recheck idle + Enter; no tab → `--resume <session>` with the note, same model/effort.
-  Done cards are dropped after 30 days. Diff: `git diff --no-ext-diff --no-textconv <base> --` + untracked, run with
+  Done cards are dropped after 30 days. **Own branch** (default; autopilots always): Start makes
+  `<repo>/.pointsman/worktrees/<id>` on `pointsman/<id>` (excluded via `.git/info/exclude`), the agent runs there;
+  Accept/Remove end its agent, commit leftovers, remove the worktree; branches are never deleted (Done shows a
+  copyable merge command). Git runs with hooks and fsmonitor off. Diff: `git diff --no-ext-diff --no-textconv <base> --` + untracked, run with
   `core.fsmonitor=false`, capped at 8 MB / 400 KB shown. Run log: `runlog.ts`, transcript found by `<session>.jsonl`
   under the projects dir, last 4 MB.
 - **Autopilots**: `isDue` (board-rules): enabled, today matches the cadence, time passed, and not run since that slot
@@ -193,8 +196,9 @@ renderer (React)  ──window.pointsman──▶  preload  ──ipcRenderer─
 - Stuck detection is heuristic: 3 failed tool calls in a row, or one file edited 5× in 20 steps.
 - Missing tools aren't filtered by frequency (one-off typos show up).
 - Skill usage counts only `Skill` tool calls and slash commands; plugins that work through hooks look unused.
-- Board diff is "everything in the folder since the card started": two cards (or you) in one folder share it.
-  Worktrees per card are the upgrade path.
+- Cards without "Own branch" (or outside git) diff "everything in the folder since the card started".
+- A card's worktree starts without node_modules / .env; its agent sets up what it needs. Its live session shows on
+  the Agents list under the card id as project.
 - Autopilots only run while Pointsman is open (no launchd job); a missed day catches up once on next launch.
 - Demo board cards are snapshot-only; their buttons fail with "That card is gone."
 - Send back checks idle from the 2 s snapshot; the recheck before Enter narrows but doesn't close that gap.

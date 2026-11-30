@@ -166,6 +166,7 @@ export function newCard(v: unknown): NewCard {
     title: oneLine(optStr(c.title, 'title', MAX_TITLE_LENGTH))?.trim() || undefined,
     task: taskText(c.task),
     cwd: folder(c.cwd),
+    isolate: c.isolate === true,
     model: oneOf(c.model, MODEL_ALIASES, 'model'),
     effort: oneOf(c.effort, EFFORTS, 'effort')
   }

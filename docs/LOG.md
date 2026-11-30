@@ -457,3 +457,23 @@ Every step, newest at the bottom. Format:
   Enter without a recheck, untrusted git config, lost writes on quit, re-enabled autopilots firing at once: all fixed.
 - Next: owner tries a real card and an autopilot. Open: autopilots only run while Pointsman is open; the diff shows
   everything in the folder since the start, including other agents' or your own changes there.
+
+## 2026-12-01 · Each card in its own git worktree
+- Did: New card has "Own branch" (on by default; autopilot cards always). In a git folder, Start makes a worktree
+  at `<repo>/.pointsman/worktrees/<card id>` on branch `pointsman/<card id>` from HEAD (`addWorktree` in
+  `src/main/git.ts`), adds `/.pointsman/` to the repo's own `.git/info/exclude` (never committed), and runs the
+  agent there with standing instructions to commit on that branch and not merge/rebase/push. Diff reads the
+  worktree; once closed, `base..branch`. Accept and Remove close it (`closeWorktree`: end its agent, commit leftovers
+  with --no-verify, `git worktree remove`); the branch is never deleted. Done cards show the branch and copy a
+  `git -C <repo> merge <branch>` command (copied, never run). All of Pointsman's git calls now run with
+  `core.hooksPath=/dev/null` (worktree add would run the repo's post-checkout hook). Card fields `isolate`,
+  `worktree`, `branch`; `NewCard.isolate` (validated). Fixed "It's asking you something" showing on Review cards.
+- Why: the board's diff mixed everything in a folder (parallel cards, your own edits); owner said "do what's best".
+- Checked: test (268; `git.test.ts` builds a real repo: worktree, clean main status, exclude line, diff, close keeps
+  the work on the branch, main folder untouched, second worktree for one card refused), typecheck, lint, build.
+  Live with a Haiku card in this repo: the agent started in the worktree with no folder-trust question (the repo's
+  trust covers it), created and committed a file on its branch, card went to Review on its own; the diff showed only
+  that file; my uncommitted edits in the main folder never appeared in it; Accept removed the worktree and kept the
+  commit on the branch. Test branch deleted afterwards.
+- Next: a fresh worktree has no node_modules / .env: agents that need them install or copy them (their choice,
+  visible in the tab). Live sessions in a worktree show under the card id as project on the Agents list.

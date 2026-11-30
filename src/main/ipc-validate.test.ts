@@ -10,6 +10,7 @@ describe('newCard', () => {
       title: undefined,
       task: 'line one\nline two',
       cwd: dir,
+      isolate: false,
       model: 'opus',
       effort: undefined
     })

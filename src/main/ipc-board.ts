@@ -40,7 +40,9 @@ export function registerBoard(deps: BoardDeps): void {
   handle('board:diff', (c) => {
     // the folder and commit come from our own card, never from the renderer
     const card = listCards().find((x) => x.id === id(c))
-    return card?.baseCommit ? diffSince(card.cwd, card.baseCommit) : null
+    if (!card?.baseCommit) return null
+    if (card.worktree) return diffSince(card.worktree, card.baseCommit)
+    return diffSince(card.cwd, card.baseCommit, card.branch)
   })
   handle('autopilots:add', (a) => addAutopilot(newAutopilot(a)))
   handle('autopilots:setEnabled', (a, on) => setAutopilotEnabled(id(a), on === true))
