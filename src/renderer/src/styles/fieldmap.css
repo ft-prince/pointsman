@@ -30,7 +30,7 @@
 .fmap-label span { font: 11.5px var(--font-mono); color: var(--cream-dim); }
 
 /* one painted line per agent, a buffer tick at the start */
-.fmap-track { position: relative; height: 52px; }
+.fmap-track { position: relative; height: 56px; }
 .fmap-track::before {
   content: ''; position: absolute; left: 0; right: 0; top: 16px; height: 3px; border-radius: 2px; background: var(--track);
 }

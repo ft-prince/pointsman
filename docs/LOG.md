@@ -391,3 +391,9 @@ Every step, newest at the bottom. Format:
   hook (advice slip in `dialog.css`, roster sheets in `screens.css`, Map slip, toast): full outlines instead.
 - Why: a read-only review by another session measured WCAG fails; the side bars read as AI-made.
 - Checked: test (233), typecheck, lint, build. Not re-screenshotted on main.
+
+## 2026-11-30 · Last side-bar accents removed
+- Did: ⌘K selected row is outlined instead of a left bar (`palette.css`); commander orders lose their left bar
+  (`orders.css`); Map rows are 56px tall so the label under a box has room (`fieldmap.css`).
+- Why: the re-measure by the reviewing session passed every contrast fix and pointed at these two remaining side bars.
+- Checked: test, lint; no `inset 3px/4px 0 0` side accents left in styles/.
