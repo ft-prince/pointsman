@@ -28,6 +28,8 @@ export interface RawSession {
   entrypoint?: string
   statusUpdatedAt?: number
   updatedAt?: number
+  /** when the process started (UTC, `ps -o lstart` format); guards against reused pids */
+  procStart?: string
 }
 
 export interface TranscriptSummary {
@@ -210,12 +212,22 @@ export function lightFor(status: string, summary: TranscriptSummary, now: number
 
 const SOURCE: Record<string, string> = { cli: 'terminal', 'claude-desktop': 'desktop' }
 
+const NAME_FROM_PROMPT = 40
+/** An unnamed session is called by what you last asked it, so "untitled" rows can be told apart. */
+function lastAsked(summary: TranscriptSummary): string | undefined {
+  const text = [...(summary.recent ?? [])].reverse().find((f) => f.kind === 'you')?.text
+  return (
+    text &&
+    (text.length > NAME_FROM_PROMPT ? `${text.slice(0, NAME_FROM_PROMPT - 1).trimEnd()}…` : text)
+  )
+}
+
 export function toView(raw: RawSession, summary: TranscriptSummary, now: number): SessionView {
   const status = raw.status ?? 'unknown'
   return {
     pid: raw.pid,
     sessionId: raw.sessionId,
-    name: raw.name || 'untitled',
+    name: raw.name || lastAsked(summary) || 'untitled',
     cwd: raw.cwd,
     project: raw.cwd.split('/').filter(Boolean).pop() ?? raw.cwd,
     source: SOURCE[raw.entrypoint ?? ''] ?? raw.entrypoint ?? 'unknown',

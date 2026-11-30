@@ -1,16 +1,18 @@
-// Pure helpers for the Monitor wall: tile order, filter, feed line text, error text.
+// Pure helpers for the Monitor wall: tile order, filter, feed line text, delivery check.
 
 import type { FeedItem, SessionView } from '../../shared/types'
 import { describeTool, LIGHT_ORDER, needsYou } from './format'
 
 export type MonitorFilter = 'all' | 'needs-you'
 
-/** Needs you first (stuck, then waiting), then working, then idle; most recent activity first within each. */
+/** Needs you first (stuck, then waiting), then working, then idle; by name (then id) within each, so tiles
+ * only move when their light changes, not every time an agent does something. */
 export function sortForMonitor(sessions: SessionView[]): SessionView[] {
   return [...sessions].sort(
     (a, b) =>
       LIGHT_ORDER.indexOf(a.light) - LIGHT_ORDER.indexOf(b.light) ||
-      (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0)
+      a.name.localeCompare(b.name) ||
+      a.sessionId.localeCompare(b.sessionId)
   )
 }
 
@@ -41,12 +43,6 @@ export function feedKeys(items: FeedItem[]): string[] {
     seen.set(base, n + 1)
     return n === 0 ? base : `${base}#${n}`
   })
-}
-
-/** "Error invoking remote method 'x': Error: no tab found" → "no tab found". */
-export function plainError(err: unknown): string {
-  const message = err instanceof Error ? err.message : String(err)
-  return message.replace(/^.*Error: /, '') || 'Could not send the order.'
 }
 
 /** Transcript times and the app clock come from the same Mac; allow a little drift anyway. */

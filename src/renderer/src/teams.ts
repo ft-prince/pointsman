@@ -68,9 +68,3 @@ export function statusLabel(msg: TeamMessage): string {
 export function visibleLog(log: readonly TeamMessage[], showAll: boolean): TeamMessage[] {
   return showAll ? [...log] : log.slice(-LOG_PREVIEW)
 }
-
-/** An IPC rejection as one plain sentence ("Error invoking remote method …: Error: reason" → "reason"). */
-export function errorText(err: unknown): string {
-  const message = err instanceof Error ? err.message : String(err)
-  return message.replace(/^.*Error: /, '')
-}

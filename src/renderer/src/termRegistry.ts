@@ -21,7 +21,7 @@ const LIGHT = {
   blue: '#2f5f9e',
   magenta: '#8a3f8f',
   cyan: '#1f7a7a',
-  white: '#8f8a82',
+  white: '#6f6a62', // = --muted; 5.1:1 on the paper background
   brightBlack: '#57534d',
   brightRed: '#d9441f',
   brightGreen: '#3a9461',

@@ -30,3 +30,21 @@ export function rankItems(items: PaletteItem[], query: string): PaletteItem[] {
     .slice(0, MAX_RESULTS)
     .map((r) => r.item)
 }
+
+/** Where the highlight is: the item with this id, else the first one. The list re-ranks as live state changes,
+ * so the highlight follows the item, not a position. */
+export function activeIndex(shown: PaletteItem[], activeId: string | null): number {
+  const i = shown.findIndex((item) => item.id === activeId)
+  return i === -1 ? 0 : i
+}
+
+/** The id `step` places away from the highlighted item, wrapping around; null when nothing is shown. */
+export function stepActive(
+  shown: PaletteItem[],
+  activeId: string | null,
+  step: number
+): string | null {
+  if (shown.length === 0) return null
+  const next = (activeIndex(shown, activeId) + step + shown.length) % shown.length
+  return shown[next].id
+}

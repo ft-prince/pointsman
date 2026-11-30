@@ -151,3 +151,9 @@ export function cleanPrompt(text: string): string {
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
+
+/** Electron wraps main-process errors as "Error invoking remote method 'x': Error: <message>"; keep the message. */
+export function plainError(err: unknown, fallback = 'Something went wrong.'): string {
+  const message = err instanceof Error ? err.message : String(err)
+  return message.replace(/^.*Error: /, '') || fallback
+}

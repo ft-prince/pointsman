@@ -3,6 +3,7 @@ import {
   shell,
   BrowserWindow,
   Menu,
+  dialog,
   Notification,
   Tray,
   nativeImage,
@@ -62,6 +63,8 @@ function createWindow(): void {
   win.on('closed', () => (win = null))
   win.webContents.on('did-finish-load', tick)
 
+  // a dropped file or link must never replace the app (a remote page would get the preload API)
+  win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(({ url }) => {
     // web links, and the Ports view's "Open" (a dev server on this Mac)
     if (url.startsWith('https://') || /^http:\/\/localhost:\d{1,5}\/?$/.test(url))
@@ -145,7 +148,7 @@ function notify(snap: RadarSnapshot): void {
   if (!Notification.isSupported() || win?.isFocused()) return
   for (const a of alerts) {
     const n = new Notification({ title: a.title, body: a.body })
-    n.on('click', showWindow)
+    n.on('click', () => void jumpTo(a.sessionId))
     n.show()
   }
 }
@@ -164,7 +167,12 @@ async function brief(snap: RadarSnapshot): Promise<void> {
   }
 }
 
+let ticking = false
+
 async function tick(): Promise<void> {
+  // a slow tick must not finish after a newer one and roll the picture back
+  if (ticking) return
+  ticking = true
   try {
     const raw = isDemo ? demoSnapshot(Date.now(), listPtys()) : await takeSnapshot()
     const proposals = isDemo ? DEMO_PROPOSALS(raw.at) : await readProposals(raw).catch(() => [])
@@ -181,6 +189,8 @@ async function tick(): Promise<void> {
     if (win && !win.isDestroyed()) win.webContents.send('radar:snapshot', snap)
   } catch (err) {
     console.error('pointsman: radar tick failed:', err)
+  } finally {
+    ticking = false
   }
 }
 
@@ -205,7 +215,28 @@ app.whenReady().then(() => {
   })
 })
 
-app.on('before-quit', killAllPtys)
+let quitConfirmed = false
+// quitting ends every agent in the dock: ask first, like End does
+app.on('before-quit', (e) => {
+  const agents = listPtys().filter((p) => p.kind !== 'shell').length
+  if (quitConfirmed || agents === 0 || isDemo) return killAllPtys()
+  e.preventDefault()
+  const options = {
+    type: 'warning' as const,
+    message: `Quit and end ${agents} agent${agents > 1 ? 's' : ''} in the dock?`,
+    detail: 'Their work so far is saved; each can be resumed later.',
+    buttons: ['Quit', 'Cancel'],
+    defaultId: 1,
+    cancelId: 1
+  }
+  void (win ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options)).then(
+    ({ response }) => {
+      if (response !== 0) return
+      quitConfirmed = true
+      app.quit()
+    }
+  )
+})
 
 // Keep running in the menu bar when the window closes (macOS); quit elsewhere.
 app.on('window-all-closed', () => {

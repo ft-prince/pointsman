@@ -71,7 +71,9 @@ export async function search(
     return Array.isArray(parsed) ? parsed.map(toHit).filter((h) => h.fullName) : []
   } catch (err) {
     console.error(`pointsman: gh search (${kind}) failed:`, err)
-    return []
+    throw new Error('GitHub search failed. Is the GitHub CLI (gh) installed and signed in?', {
+      cause: err
+    })
   }
 }
 

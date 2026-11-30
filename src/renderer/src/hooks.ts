@@ -7,10 +7,6 @@ const TOAST_MS = 4000
 const RECENT_EVERY_MS = 60_000
 const api = window.pointsman
 
-/** Electron wraps main-process errors as "Error invoking remote method 'x': Error: <message>". */
-export const plainError = (err: unknown): string =>
-  (err instanceof Error ? err.message : String(err)).replace(/^.*Error: /, '')
-
 export function useToast(): [string, (msg: string) => void] {
   const [msg, setMsg] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)

@@ -151,3 +151,20 @@ describe('feedItems', () => {
     expect(feedItems({ type: 'user', message: { content: '<command-name>/clear' } })).toEqual([])
   })
 })
+
+describe('unnamed sessions', () => {
+  it('are called by what you last asked them', () => {
+    const raw = { pid: 1, sessionId: 'x', cwd: '/p/app', status: 'busy' }
+    const summary = {
+      editedFiles: [],
+      recent: [
+        {
+          kind: 'you' as const,
+          text: 'Make the refund retries idempotent and add a test for it please'
+        }
+      ]
+    }
+    expect(toView(raw, summary, 0).name).toBe('Make the refund retries idempotent and…')
+    expect(toView(raw, { editedFiles: [] }, 0).name).toBe('untitled')
+  })
+})

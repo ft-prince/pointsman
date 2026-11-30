@@ -9,6 +9,7 @@ import {
   folderLabel,
   groupByProject,
   modelLabel,
+  plainError,
   usageText
 } from './format'
 
@@ -110,5 +111,21 @@ describe('opened row text', () => {
       'send me the location\n\n<pasted_content id="0d65">ude --resume 123\nmore</pasted_content>'
     expect(cleanPrompt(raw)).toBe('send me the location\n\n[pasted text]')
     expect(cleanPrompt('<command-name>/clear</command-name> hi')).toBe('/clear hi')
+  })
+})
+
+describe('plainError', () => {
+  it('strips the remote method prefix from IPC errors', () => {
+    const err = new Error("Error invoking remote method 'sessions:send': Error: no tab found")
+    expect(plainError(err)).toBe('no tab found')
+  })
+
+  it('falls back to the given message, or a generic one, when nothing is left', () => {
+    expect(plainError(new Error(''), 'Could not send the order.')).toBe('Could not send the order.')
+    expect(plainError(new Error(''))).toBe('Something went wrong.')
+  })
+
+  it('handles values that are not errors', () => {
+    expect(plainError('offline')).toBe('offline')
   })
 })

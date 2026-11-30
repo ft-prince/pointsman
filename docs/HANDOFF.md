@@ -66,6 +66,10 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   Agents (list and wall, `components/Orders.tsx`) with Send (goes through `sessions.send`, same safety checks) and
   Dismiss (`commander.dismiss` removes the line). The commander never types into a session itself. **Lieutenant** =
   one status line per project (`lieutenant.ts projectStatus`, problems first), computed, not another agent.
+- Safety (review fixes): the window never navigates (dropped files/links are ignored); orders and team messages are
+  typed only when the target's session is `idle` (never into a permission menu); Quit asks before ending dock agents;
+  a session counts only if its process started at the file's `procStart` (`isSameProcess`, guards reused pids); a
+  missing folder is an error, not `~`; GitHub search errors surface.
 - IPC argument checks now live in `src/main/ipc-validate.ts` (pure); `ipc.ts` only wires handlers.
 - **Copy brief** (`brief.ts` + tests, `components/CopyBrief.tsx`; on opened rows and wall tiles): a markdown handoff
   note per agent (folder, branch, state, last request marked as the user's own words, its task list, files touched,

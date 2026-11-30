@@ -13,15 +13,8 @@ import { Palette } from './components/Palette'
 import { RecentSessions } from './components/RecentSessions'
 import { Summary } from './components/Summary'
 import { paletteItems } from './paletteItems'
-import {
-  plainError,
-  PlansContext,
-  useInventory,
-  usePlans,
-  usePorts,
-  useRecent,
-  useToast
-} from './hooks'
+import { plainError } from './format'
+import { PlansContext, useInventory, usePlans, usePorts, useRecent, useToast } from './hooks'
 import { DropZones, Dock, Splitter } from './components/Dock'
 import { useDockLayout } from './dockLayout'
 import { Icon } from './components/Icon'

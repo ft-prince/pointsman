@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { RepoFilter, RepoHit, SearchKind, TrendingTopic } from '../../../shared/types'
+import { CopyButton } from '../components/CopyButton'
 import { Icon } from '../components/Icon'
 import { RepoFilters } from '../components/RepoFilters'
 
@@ -7,7 +8,6 @@ interface Props {
   onAskAssistant: (prompt: string) => void
 }
 
-const COPIED_MS = 2000
 const MAX_QUERY_LENGTH = 100
 const GH_ERROR = "Couldn't reach GitHub. Is the GitHub CLI (gh) installed and signed in?"
 
@@ -325,51 +325,5 @@ function RepoRow({
         </button>
       </span>
     </div>
-  )
-}
-
-/** A button that copies a command to the clipboard. Nothing ever runs it. */
-function CopyButton({
-  label,
-  getText
-}: {
-  label: string
-  getText: () => string | Promise<string>
-}): React.JSX.Element {
-  const [message, setMessage] = useState('')
-  const [isFailed, setIsFailed] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current)
-    },
-    []
-  )
-
-  const flash = (text: string, isError: boolean): void => {
-    if (timer.current) clearTimeout(timer.current)
-    setMessage(text)
-    setIsFailed(isError)
-    timer.current = setTimeout(() => setMessage(''), COPIED_MS)
-  }
-
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(await getText())
-      flash('Copied. Paste it in a terminal.', false)
-    } catch (err) {
-      console.error('pointsman: copy failed', err)
-      flash("Couldn't copy the command.", true)
-    }
-  }
-
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-      {message && <span className={isFailed ? 'error' : 'note'}>{message}</span>}
-      <button className="btn" type="button" onClick={copy}>
-        <Icon name="copy" /> {label}
-      </button>
-    </span>
   )
 }

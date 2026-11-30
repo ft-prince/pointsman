@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionView } from '../../shared/types'
-import {
-  feedKeys,
-  feedLineText,
-  filterSessions,
-  isDelivered,
-  plainError,
-  sortForMonitor
-} from './monitor'
+import { feedKeys, feedLineText, filterSessions, isDelivered, sortForMonitor } from './monitor'
 
 const s = (over: Partial<SessionView>): SessionView => ({
   pid: 1,
@@ -23,21 +16,43 @@ const s = (over: Partial<SessionView>): SessionView => ({
 })
 
 describe('sortForMonitor', () => {
-  it('puts agents that need you first, then working, then idle, newest first within each', () => {
+  it('puts agents that need you first, then working, then idle, by name within each', () => {
     // Arrange
     const sessions = [
-      s({ sessionId: 'idle', light: 'idle', lastActivityAt: 900 }),
-      s({ sessionId: 'old-work', light: 'working', lastActivityAt: 100 }),
-      s({ sessionId: 'new-work', light: 'working', lastActivityAt: 500 }),
-      s({ sessionId: 'wait', light: 'waiting', lastActivityAt: 50 }),
-      s({ sessionId: 'stuck', light: 'stuck', lastActivityAt: 10 })
+      s({ sessionId: 'idle', name: 'idle', light: 'idle', lastActivityAt: 900 }),
+      s({ sessionId: 'z-work', name: 'zeta', light: 'working', lastActivityAt: 900 }),
+      s({ sessionId: 'a-work', name: 'alpha', light: 'working', lastActivityAt: 100 }),
+      s({ sessionId: 'wait', name: 'wait', light: 'waiting', lastActivityAt: 50 }),
+      s({ sessionId: 'stuck', name: 'stuck', light: 'stuck', lastActivityAt: 10 })
     ]
 
     // Act
     const order = sortForMonitor(sessions).map((x) => x.sessionId)
 
     // Assert
-    expect(order).toEqual(['stuck', 'wait', 'new-work', 'old-work', 'idle'])
+    expect(order).toEqual(['stuck', 'wait', 'a-work', 'z-work', 'idle'])
+  })
+
+  it('keeps the same order when only activity times change', () => {
+    // Arrange
+    const before = [
+      s({ sessionId: '1', name: 'api', lastActivityAt: 100 }),
+      s({ sessionId: '2', name: 'web', lastActivityAt: 200 })
+    ]
+    const after = before.map((x, i) => ({ ...x, lastActivityAt: 1000 - i * 500 }))
+
+    // Act / Assert
+    expect(sortForMonitor(after).map((x) => x.sessionId)).toEqual(
+      sortForMonitor(before).map((x) => x.sessionId)
+    )
+  })
+
+  it('breaks ties between same-named agents by session id', () => {
+    // Arrange
+    const sessions = [s({ sessionId: 'b', name: 'same' }), s({ sessionId: 'a', name: 'same' })]
+
+    // Act / Assert
+    expect(sortForMonitor(sessions).map((x) => x.sessionId)).toEqual(['a', 'b'])
   })
 
   it('does not reorder the array it was given', () => {
@@ -98,21 +113,6 @@ describe('feedKeys', () => {
 
     // Assert
     expect(new Set(keys).size).toBe(2)
-  })
-})
-
-describe('plainError', () => {
-  it('strips the remote method prefix from IPC errors', () => {
-    const err = new Error("Error invoking remote method 'sessions:send': Error: no tab found")
-    expect(plainError(err)).toBe('no tab found')
-  })
-
-  it('falls back to a plain message when nothing is left', () => {
-    expect(plainError(new Error(''))).toBe('Could not send the order.')
-  })
-
-  it('handles values that are not errors', () => {
-    expect(plainError('offline')).toBe('offline')
   })
 })
 

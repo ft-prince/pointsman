@@ -161,6 +161,11 @@ function registerSessions(getSnapshot: () => RadarSnapshot | null): void {
       if (isDemo) return { via: 'dock' as const }
       const session = getSnapshot()?.sessions.find((s) => s.sessionId === sessionId)
       if (!session) return fail('session (not running)')
+      // its Enter could pick "Yes" on a permission menu: only type when it's idle at its prompt
+      if (session.status !== 'idle')
+        throw new Error(
+          `${session.name} is busy or asking you something. Go to it, or send this when it's back at its prompt.`
+        )
       return sendToSession(session.pid, text, ptyForPids, writePty)
     })
   )

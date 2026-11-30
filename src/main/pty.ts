@@ -63,7 +63,8 @@ export const ptyForPids = (pids: number[]): string | undefined =>
   [...ptys.values()].find((p) => pids.includes(p.info.pid))?.info.id
 
 export function createPty(req: PtyRequest, send: Send): PtyInfo {
-  const cwd = req.cwd && isDirectory(req.cwd) ? req.cwd : homedir()
+  if (req.cwd && !isDirectory(req.cwd)) throw new Error(`That folder no longer exists: ${req.cwd}`)
+  const cwd = req.cwd || homedir()
   const id = String(nextId++)
   const pty = spawn(process.env.SHELL || DEFAULT_SHELL, ['-l'], {
     name: 'xterm-256color',

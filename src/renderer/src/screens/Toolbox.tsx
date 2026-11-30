@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { Inventory, RepoHit, SearchKind } from '../../../shared/types'
+import { CopyButton } from '../components/CopyButton'
 import { Icon } from '../components/Icon'
 
 interface Props {
   inventory: Inventory | null
   rescan: () => void
 }
-
-const COPIED_MS = 2000
 
 const ELLIPSIS: React.CSSProperties = {
   minWidth: 0,
@@ -49,54 +48,6 @@ export function Toolbox({ inventory, rescan }: Props): React.JSX.Element {
       )}
       <Find />
     </div>
-  )
-}
-
-/** A button that copies a command to the clipboard. Nothing ever runs it. */
-function CopyButton({
-  label,
-  getText,
-  quiet = false
-}: {
-  label: string
-  getText: () => string | Promise<string>
-  quiet?: boolean
-}): React.JSX.Element {
-  const [message, setMessage] = useState('')
-  const [failed, setFailed] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current)
-    },
-    []
-  )
-
-  const flash = (text: string, isError: boolean): void => {
-    if (timer.current) clearTimeout(timer.current)
-    setMessage(text)
-    setFailed(isError)
-    timer.current = setTimeout(() => setMessage(''), COPIED_MS)
-  }
-
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(await getText())
-      flash('Copied. Paste it in a terminal.', false)
-    } catch (err) {
-      console.error('pointsman: copy failed', err)
-      flash("Couldn't copy the command.", true)
-    }
-  }
-
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, justifySelf: 'end' }}>
-      {message && <span className={failed ? 'error' : 'note'}>{message}</span>}
-      <button className={quiet ? 'btn quiet' : 'btn'} onClick={copy}>
-        <Icon name="copy" /> {label}
-      </button>
-    </span>
   )
 }
 

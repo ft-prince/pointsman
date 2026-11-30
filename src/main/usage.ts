@@ -91,6 +91,11 @@ interface FileState {
 const states = new Map<string, FileState>()
 const inflight = new Map<string, Promise<Usage>>()
 
+/** Forget files that no live session uses any more (the app runs for days in the menu bar). */
+export function pruneUsage(livePaths: ReadonlySet<string>): void {
+  for (const path of [...states.keys()]) if (!livePaths.has(path)) states.delete(path)
+}
+
 const fresh = (): FileState => ({ offset: 0, totals: {}, seen: new Set() })
 
 /** Reads from state.offset to `size` in chunks; counts complete lines only. Returns the new state. */

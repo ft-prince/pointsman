@@ -1,7 +1,7 @@
 // The ⌘K box: type to find any agent, port, view or action, Enter to run it.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { rankItems, type PaletteItem } from '../palette'
+import { activeIndex, rankItems, stepActive, type PaletteItem } from '../palette'
 import { Icon } from './Icon'
 
 export function Palette({
@@ -12,11 +12,12 @@ export function Palette({
   onClose: () => void
 }): React.JSX.Element {
   const [query, setQuery] = useState('')
-  const [active, setActive] = useState(0)
+  // by id, not position: the list re-ranks every few seconds and Enter must run the item you see highlighted
+  const [activeId, setActiveId] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const shown = useMemo(() => rankItems(items, query), [items, query])
-  const current = Math.min(active, Math.max(0, shown.length - 1))
+  const current = activeIndex(shown, activeId)
 
   useEffect(() => input.current?.focus(), [])
   useEffect(() => {
@@ -31,8 +32,8 @@ export function Palette({
 
   const onKey = (e: React.KeyboardEvent): void => {
     const moves: Record<string, () => void> = {
-      ArrowDown: () => setActive((current + 1) % Math.max(1, shown.length)),
-      ArrowUp: () => setActive((current - 1 + shown.length) % Math.max(1, shown.length)),
+      ArrowDown: () => setActiveId(stepActive(shown, activeId, 1)),
+      ArrowUp: () => setActiveId(stepActive(shown, activeId, -1)),
       Enter: () => run(shown[current]),
       Escape: onClose
     }
@@ -63,7 +64,7 @@ export function Palette({
             aria-activedescendant={shown[current] ? `pal-${shown[current].id}` : undefined}
             onChange={(e) => {
               setQuery(e.target.value)
-              setActive(0)
+              setActiveId(null)
             }}
           />
           <kbd>esc</kbd>
@@ -81,7 +82,7 @@ export function Palette({
                 role="option"
                 aria-selected={i === current}
                 className="pal-item"
-                onMouseMove={() => setActive(i)}
+                onMouseMove={() => setActiveId(item.id)}
                 onClick={() => run(item)}
               >
                 <span className="pal-label">{item.label}</span>

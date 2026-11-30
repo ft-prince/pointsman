@@ -293,3 +293,16 @@ Every step, newest at the bottom. Format:
 - Checked: tests (204), typecheck, lint, build; demo instance: team tree, Auto/Ask, log with a queued message.
   Not run: a real team of live agents (needs the owner's go; it starts real agent sessions).
 - Next: fix the whole-app review findings.
+
+## 2026-11-30 · Whole-app review fixes (branch feat/handoff)
+- Did: from a fresh read-only review of the whole app. Main: `will-navigate` blocked + drops ignored (main.tsx);
+  `sessions:send` refuses unless the session is idle; Quit confirms when dock agents run; `isSameProcess` checks
+  `procStart` against `TZ=UTC ps -o lstart` (+ real-ps test); tick overlap guard; transcript-miss cache (10 s);
+  caches pruned when sessions end (`pruneUsage`, tail cache); tighter task-list needles; missing cwd throws; `search()`
+  rethrows; notification click jumps to the agent; unnamed sessions take their last prompt as name (+ test).
+  Renderer (helper agent): ⌘K highlight by id, stable wall order, LiveScreen measures once per frame, muted text
+  ≥ 4.5:1 in light and dark, one `plainError`, shared `CopyButton`.
+- Why: owner asked to make the whole app the best it can be; several findings mattered more once teams act on their own.
+- Checked: tests (212), typecheck, lint, build; demo wall and list render.
+- Next: owner tries a real team and merges feat/handoff when happy. Still open from the review: journey/plans read
+  whole transcripts (incremental reading), scrollback lost after closing the window, IPC validator tests.

@@ -6,7 +6,6 @@ import { TEAM_MODES } from '../../../shared/types'
 import type { SessionView, Team, TeamMember, TeamMessage, TeamMode } from '../../../shared/types'
 import {
   canAddSoldier,
-  errorText,
   LOG_PREVIEW,
   logLine,
   MAX_SOLDIERS,
@@ -16,6 +15,7 @@ import {
   visibleLog,
   type MemberNode
 } from '../teams'
+import { plainError } from '../format'
 import { Icon } from './Icon'
 
 const api = window.pointsman
@@ -96,7 +96,7 @@ function useAction(onError: (message: string) => void): Action {
       await action()
     } catch (err) {
       console.error(`pointsman: team ${what} failed`, err)
-      onError(`Couldn't ${what}: ${errorText(err)}`)
+      onError(`Couldn't ${what}: ${plainError(err)}`)
     } finally {
       setBusy(undefined)
     }

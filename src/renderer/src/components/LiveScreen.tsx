@@ -43,15 +43,30 @@ export function LiveScreen({
         0,
         Math.min(natural - (height - INSET * 2), cursorBottom - (height - INSET * 2))
       )
-      setFit({ scale, height, shift })
+      // same numbers: keep the old object so React skips the render
+      setFit((old) =>
+        old.scale === scale && old.height === height && old.shift === shift
+          ? old
+          : { scale, height, shift }
+      )
     }
-    const cursor = term.onCursorMove(measure)
-    const observer = new ResizeObserver(measure)
+    // the cursor moves on every keystroke of output; measure (which forces layout) at most once per frame
+    let frameId = 0
+    const schedule = (): void => {
+      if (frameId) return
+      frameId = requestAnimationFrame(() => {
+        frameId = 0
+        measure()
+      })
+    }
+    const cursor = term.onCursorMove(schedule)
+    const observer = new ResizeObserver(schedule)
     observer.observe(box)
     const screen = el.querySelector('.xterm-screen')
     if (screen) observer.observe(screen)
-    requestAnimationFrame(measure)
+    schedule()
     return () => {
+      cancelAnimationFrame(frameId)
       cursor.dispose()
       observer.disconnect()
       close()

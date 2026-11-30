@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { SessionView, Team, TeamMember, TeamMessage } from '../../shared/types'
 import {
   canAddSoldier,
-  errorText,
   LOG_PREVIEW,
   logLine,
   memberLight,
@@ -223,21 +222,6 @@ describe('visibleLog', () => {
   it('shows every message when asked', () => {
     // Act / Assert
     expect(visibleLog(log, true)).toHaveLength(12)
-  })
-})
-
-describe('errorText', () => {
-  it('strips the IPC wrapper from a rejection', () => {
-    // Arrange
-    const err = new Error("Error invoking remote method 'teams:stop': Error: no such team")
-
-    // Act / Assert
-    expect(errorText(err)).toBe('no such team')
-  })
-
-  it('passes a non-Error value through as text', () => {
-    // Arrange / Act / Assert
-    expect(errorText('offline')).toBe('offline')
   })
 })
 

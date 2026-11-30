@@ -7,7 +7,7 @@
   --surface: #ffffff;
   --ink: #1c1b19;
   --ink-2: #57534d;
-  --muted: #8f8a82;
+  --muted: #6f6a62; /* 4.9:1 on --bg, 5.4:1 on --surface (WCAG AA for body text) */
   --line: #e7e4de;
   --line-strong: #d6d2ca;
   --hover: rgba(28, 27, 25, 0.035);
@@ -57,7 +57,7 @@
     --surface: #232220;
     --ink: #ecebe7;
     --ink-2: #b4b0a8;
-    --muted: #8a857d;
+    --muted: #9a958d; /* ≥ 4.5:1 on the dark surface */
     --line: rgba(255, 255, 255, 0.08);
     --line-strong: rgba(255, 255, 255, 0.16);
     --hover: rgba(255, 255, 255, 0.05);

@@ -4,8 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { MODEL_ALIASES } from '../../../shared/types'
 import type { Effort, ModelAlias } from '../../../shared/types'
 import { advise, MODEL_INFO } from '../advisor'
-import { folderLabel } from '../format'
-import { errorText } from '../teams'
+import { folderLabel, plainError } from '../format'
 import { Icon } from './Icon'
 
 interface Props {
@@ -62,7 +61,7 @@ export function NewTeamDialog({
       const picked = await window.pointsman.system.pickFolder()
       if (picked) setFolder(picked)
     } catch (err) {
-      setPickError(`Couldn't open the folder picker: ${errorText(err)}`)
+      setPickError(`Couldn't open the folder picker: ${plainError(err)}`)
     }
   }
 

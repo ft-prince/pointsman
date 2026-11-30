@@ -6,13 +6,12 @@ import { LiveScreen } from '../components/LiveScreen'
 import { planProgress } from '../brief'
 import { PlansContext } from '../hooks'
 import { EndButton } from './Agents'
-import { describeState, modelLabel, needsYou, timeAgo, usageText } from '../format'
+import { describeState, modelLabel, needsYou, plainError, timeAgo, usageText } from '../format'
 import {
   isDelivered,
   feedKeys,
   feedLineText,
   filterSessions,
-  plainError,
   sortForMonitor,
   type MonitorFilter
 } from '../monitor'
@@ -285,7 +284,7 @@ function OrderBar({
       setDelivery({ kind: 'waiting', text: trimmed, at: clock() })
     } catch (err) {
       setDelivery({ kind: 'idle' })
-      onError(plainError(err))
+      onError(plainError(err, 'Could not send the order.'))
     }
   }
 

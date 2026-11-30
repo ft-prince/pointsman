@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { EFFORTS, MODEL_ALIASES } from '../../../shared/types'
 import type { AgentStart, Effort, ModelAlias } from '../../../shared/types'
 import { advise, EFFORT_INFO, MODEL_INFO } from '../advisor'
-import { folderLabel } from '../format'
+import { folderLabel, plainError } from '../format'
 import { Icon } from './Icon'
 
 interface Props {
@@ -23,10 +23,6 @@ const NAME_MAX_CHARS = 40
 function suggestName(task: string): string {
   const words = task.trim().split(/\s+/).slice(0, NAME_WORDS).join(' ')
   return words.length > NAME_MAX_CHARS ? `${words.slice(0, NAME_MAX_CHARS).trimEnd()}…` : words
-}
-
-function errorText(err: unknown): string {
-  return err instanceof Error ? err.message : String(err)
 }
 
 interface SegmentedProps<T extends string> {
@@ -109,7 +105,7 @@ export function NewAgentDialog({
       const picked = await window.pointsman.system.pickFolder()
       if (picked) setFolder(picked)
     } catch (err) {
-      setPickError(`Couldn't open the folder picker: ${errorText(err)}`)
+      setPickError(`Couldn't open the folder picker: ${plainError(err)}`)
     }
   }
 

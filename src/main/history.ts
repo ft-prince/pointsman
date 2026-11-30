@@ -9,7 +9,7 @@ import { findTranscript, readLiveSessions } from './sources'
 import type { AgentPlan, Journey, PlanItem } from '../shared/types'
 
 const JOURNEY_NEEDLES = ['"type":"user"', '"type":"assistant"']
-const PLAN_NEEDLES = ['Task', 'TodoWrite']
+const PLAN_NEEDLES = ['"TaskCreate"', '"TaskUpdate"', 'TodoWrite', 'Task #']
 
 interface Cached<T> {
   mtimeMs: number
