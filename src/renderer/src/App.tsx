@@ -23,12 +23,14 @@ import { Logo } from './components/Logo'
 import { NewAgentDialog } from './components/NewAgentDialog'
 import { Agents } from './screens/Agents'
 import { Discover } from './screens/Discover'
+import { FieldMap } from './screens/FieldMap'
 import { Monitor } from './screens/Monitor'
 import { Ports } from './screens/Ports'
 import { Toolbox } from './screens/Toolbox'
 import { useTerminals } from './useTerminals'
 
 const LAYOUT_KEY = 'pointsman.agentsLayout'
+const LAYOUTS: AgentsLayout[] = ['list', 'wall', 'map']
 const api = window.pointsman
 type View = 'agents' | 'ports' | 'discover' | 'tools'
 const VIEWS: { id: View; label: string }[] = [
@@ -41,8 +43,8 @@ const VIEWS: { id: View; label: string }[] = [
 export default function App(): React.JSX.Element {
   const [snap, setSnap] = useState<RadarSnapshot | null>(null)
   const [view, setView] = useState<View>('agents')
-  const [agentsLayout, setAgentsLayout] = useState<AgentsLayout>(() =>
-    localStorage.getItem(LAYOUT_KEY) === 'wall' ? 'wall' : 'list'
+  const [agentsLayout, setAgentsLayout] = useState<AgentsLayout>(
+    () => LAYOUTS.find((l) => l === localStorage.getItem(LAYOUT_KEY)) ?? 'list'
   )
   const chooseLayout = (l: AgentsLayout): void => {
     localStorage.setItem(LAYOUT_KEY, l)
@@ -160,6 +162,25 @@ export default function App(): React.JSX.Element {
     ...new Set([...(snap?.sessions ?? []).map((s) => s.cwd), ...term.ptys.map((p) => p.cwd)])
   ]
 
+  // the commander's orders and the teams, shown above the Wall and the Map
+  const commandAbove = (
+    <>
+      <Orders
+        proposals={snap?.proposals ?? []}
+        onError={showToast}
+        onSent={(p) => showToast(`Sent to ${p.name}.`)}
+      />
+      <Teams
+        battalions={snap?.battalions ?? []}
+        teams={snap?.teams ?? []}
+        sessions={snap?.sessions ?? []}
+        onOpenTab={showTab}
+        onNewTeam={() => setTeamDialog(true)}
+        onError={showToast}
+      />
+    </>
+  )
+
   return (
     <PlansContext.Provider value={plans}>
       <div className="app">
@@ -249,25 +270,18 @@ export default function App(): React.JSX.Element {
                 end={end}
                 onError={showToast}
                 switcher={switcher}
-                above={
-                  <>
-                    <Orders
-                      proposals={snap?.proposals ?? []}
-                      onError={showToast}
-                      onSent={(p) => showToast(`Sent to ${p.name}.`)}
-                    />
-                    <Teams
-                      battalions={snap?.battalions ?? []}
-                      teams={snap?.teams ?? []}
-                      sessions={snap?.sessions ?? []}
-                      onOpenTab={showTab}
-                      onNewTeam={() => setTeamDialog(true)}
-                      onError={showToast}
-                    />
-                  </>
-                }
+                above={commandAbove}
                 ptys={term.ptys}
                 openTab={showTab}
+              />
+            )}
+            {view === 'agents' && agentsLayout === 'map' && (
+              <FieldMap
+                snap={snap}
+                go={go}
+                onError={showToast}
+                switcher={switcher}
+                above={commandAbove}
               />
             )}
             {view === 'ports' && (

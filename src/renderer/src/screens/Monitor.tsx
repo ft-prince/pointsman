@@ -250,7 +250,7 @@ type Delivery =
   | { kind: 'delivered'; text: string }
   | { kind: 'unseen'; text: string }
 
-function OrderBar({
+export function OrderBar({
   s,
   onError
 }: {

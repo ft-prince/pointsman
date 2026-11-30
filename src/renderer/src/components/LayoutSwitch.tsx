@@ -1,13 +1,14 @@
 import { Icon } from './Icon'
 
-export type AgentsLayout = 'list' | 'wall'
+export type AgentsLayout = 'list' | 'wall' | 'map'
 
 const OPTIONS: { id: AgentsLayout; label: string; hint: string }[] = [
   { id: 'list', label: 'List', hint: 'One line per agent, grouped by project' },
-  { id: 'wall', label: 'Wall', hint: 'A live tile per agent, with orders' }
+  { id: 'wall', label: 'Wall', hint: 'A live tile per agent, with orders' },
+  { id: 'map', label: 'Map', hint: 'A line per project; agents move along as they work' }
 ]
 
-/** List or Wall: two ways to look at the same agents. */
+/** List, Wall or Map: three ways to look at the same agents. */
 export function LayoutSwitch({
   value,
   onChange

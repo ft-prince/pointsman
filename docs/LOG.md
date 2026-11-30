@@ -370,3 +370,14 @@ Every step, newest at the bottom. Format:
   is a lighter #ffa184 on olive).
 - Open: Overpass not bundled (system fonts; needs a download the owner approves); the commander's project path shows
   the full demo userData path; tile header crowds the project/model text at narrow widths.
+
+## 2026-11-30 · Map layout: each project a line, agents ride it (branch feat/signal-box-ui)
+- Did: a third Agents layout, Map (`screens/FieldMap.tsx`, `styles/fieldmap.css`, placement in `fieldmap.ts` with
+  `fieldmap.test.ts`). Each project is a line on an olive board; each agent is a box on its own painted line, placed
+  by tasks done (its task list) or else by tokens against the busiest agent; the label under it says which. Projects
+  that need you come first; red boxes need you, dashed ones are idle. Click a box for an order slip under the board
+  (Go, plus the Wall's order form, now exported as `OrderBar` from `Monitor.tsx`, with delivery confirmation).
+  Orders and Teams sit above it like on the Wall (`commandAbove` in `App.tsx`). Layout choice persists (list/wall/map).
+- Why: owner asked for the landing page's track view in the app: control the terminals and see how much each worked.
+- Checked: test (233), typecheck, lint, build; demo screenshots of the Map in light and dark; boxes stay on the line at
+  both ends (anchored by their own width).
