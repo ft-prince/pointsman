@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Inventory, RepoHit, SearchKind } from '../../../shared/types'
 import { CopyButton } from '../components/CopyButton'
 import { Icon } from '../components/Icon'
+import '../styles/screens.css'
 
 interface Props {
   inventory: Inventory | null
@@ -18,7 +19,7 @@ const SMALL_MUTED: React.CSSProperties = { fontSize: 12 }
 
 export function Toolbox({ inventory, rescan }: Props): React.JSX.Element {
   return (
-    <div className="page-inner">
+    <div className="page-inner reg-screen">
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 20 }}>
         <div style={{ display: 'grid', gap: 2 }}>
           <h1 className="page-title">Tools</h1>
@@ -60,8 +61,13 @@ function SectionHead({ title, end }: { title: string; end?: React.ReactNode }): 
   )
 }
 
-function timesText(n: number, verb: string): string {
-  return `${verb} ${n.toLocaleString()} ${n === 1 ? 'time' : 'times'}`
+/** "used 12 times", with the number set as a register numeral */
+function Times({ n, verb }: { n: number; verb: string }): React.JSX.Element {
+  return (
+    <>
+      {verb} <span className="num">{n.toLocaleString()}</span> {n === 1 ? 'time' : 'times'}
+    </>
+  )
 }
 
 function Missing({ inv }: { inv: Inventory }): React.JSX.Element | null {
@@ -75,7 +81,9 @@ function Missing({ inv }: { inv: Inventory }): React.JSX.Element | null {
           <span className="mono" style={{ ...ELLIPSIS, fontWeight: 600 }}>
             {m.tool}
           </span>
-          <span className="muted">{timesText(m.count, 'not found')}</span>
+          <span className="muted">
+            <Times n={m.count} verb="not found" />
+          </span>
           <span className="mono" style={{ ...ELLIPSIS, color: 'var(--ink-2)' }} title={m.install}>
             {m.install}
           </span>
@@ -131,7 +139,7 @@ function Skills({ inv }: { inv: Inventory }): React.JSX.Element {
             {s.source}
           </span>
           <span className={s.uses ? undefined : 'muted'} style={{ textAlign: 'right' }}>
-            {s.uses ? timesText(s.uses, 'used') : 'never used'}
+            {s.uses ? <Times n={s.uses} verb="used" /> : 'never used'}
           </span>
         </div>
       ))}
@@ -156,7 +164,8 @@ function Plugins({ inv }: { inv: Inventory }): React.JSX.Element {
         <div key={p.id} className="list-row" style={{ gridTemplateColumns: columns }}>
           <span style={{ ...ELLIPSIS, fontWeight: 600 }}>{p.id}</span>
           <span className="muted" style={SMALL_MUTED}>
-            v{p.version}, {p.skills} {p.skills === 1 ? 'skill' : 'skills'}
+            <span className="num">v{p.version}</span>, <span className="num">{p.skills}</span>{' '}
+            {p.skills === 1 ? 'skill' : 'skills'}
           </span>
           <span className={p.enabled ? undefined : 'muted'}>{p.enabled ? 'On' : 'Off'}</span>
           {isIdle(p.id, p.enabled, p.skills) ? (
@@ -289,10 +298,11 @@ function Find(): React.JSX.Element {
             {h.description || 'No description.'}
           </span>
           <span className="muted" style={SMALL_MUTED}>
-            {h.stars.toLocaleString()} {h.stars === 1 ? 'star' : 'stars'}
+            <span className="num">{h.stars.toLocaleString()}</span>{' '}
+            {h.stars === 1 ? 'star' : 'stars'}
           </span>
           <span className="muted" style={SMALL_MUTED}>
-            updated {h.updatedAt.slice(0, 10)}
+            updated <span className="num">{h.updatedAt.slice(0, 10)}</span>
           </span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6, justifySelf: 'end' }}>
             <a className="btn quiet" href={h.url} target="_blank" rel="noreferrer">

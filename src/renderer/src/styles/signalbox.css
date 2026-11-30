@@ -1,0 +1,98 @@
+/* The command-post dressing over app.css (flat 2D): olive top bar, stencilled labels, khaki plates, unit patches,
+   signal lamps, key buttons, an iron dock head.
+   Dark strips rescope the tokens (--ink, --muted, --surface...) so the shared rules in app.css keep working on them. */
+
+/* ---------- type: heavier titles, stencilled labels ---------- */
+/* stencil: heavy mono capitals, tracked, like paint through a stencil plate */
+.page-title { font-family: var(--font-mono); font-size: 22px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+.stencil,
+.orders .section-head h2,
+.teams .section-head h2,
+.detail h3 {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-2);
+}
+
+/* ---------- top bar: the olive command strip ---------- */
+.topbar {
+  --ink: var(--cream);
+  --ink-2: var(--cream-dim);
+  --muted: var(--cream-dim);
+  --hover: rgba(235, 227, 207, 0.1);
+  --surface: rgba(235, 227, 207, 0.12);
+  --shadow-1: none;
+  background: var(--enamel);
+  color: var(--cream);
+  border-bottom: 3px solid var(--enamel-deep);
+}
+.brand { font-family: var(--font-mono); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 0.14em; }
+.views button { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; border-radius: 5px; }
+.views button[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--cream); border-radius: 5px 5px 2px 2px; }
+.views .count { font-family: var(--font-mono); }
+.topbar .summary { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.01em; }
+/* red on green fails contrast, so "needs you" is a lit indicator: cream-on-signal plate */
+.topbar .summary .hot {
+  padding: 2px 7px; border-radius: 4px; background: var(--signal); color: #fff; font-weight: 700;
+}
+.topbar .btn.primary { background: var(--brass); color: var(--brass-ink); box-shadow: var(--shadow-key); }
+.topbar .btn.primary:hover { background: var(--brass-hover); }
+.topbar .demo-badge {
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+  padding: 2px 6px; border: 1px solid rgba(235, 227, 207, 0.35); border-radius: 3px;
+}
+
+/* ---------- buttons: keys on a cabinet ---------- */
+.btn { border-radius: 8px; font-weight: 650; box-shadow: var(--shadow-key); }
+.btn:hover { box-shadow: var(--shadow-key); }
+.btn:active { transform: translateY(1px); }
+.btn.quiet, .btn.quiet:hover { box-shadow: none; }
+.btn.hot { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(120, 30, 8, 0.35); }
+.layout-switch { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+.layout-switch button[aria-checked='true'] { box-shadow: var(--shadow-key); }
+.input { box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-inset); }
+.chip { border-radius: 4px; font-family: var(--font-mono); font-size: 11.5px; }
+
+/* ---------- units: each project is a numbered unit with a shield patch, ruled like the site's headings ---------- */
+.page-inner { counter-reset: line; }
+.section-head { border-bottom: 2px solid var(--ink); padding-bottom: 9px; }
+.section-head h2 { font-weight: 750; font-size: 16px; }
+.section.line .section-head h2::before {
+  counter-increment: line;
+  content: counter(line, decimal-leading-zero);
+  display: inline-block; width: 26px; height: 30px; margin-right: 10px; padding-top: 6px;
+  background: var(--enamel); color: var(--cream); text-align: center;
+  font: 800 12px/1 var(--font-mono); letter-spacing: 0.02em; vertical-align: -8px;
+  clip-path: polygon(0 0, 100% 0, 100% 68%, 50% 100%, 0 68%); /* the shoulder-patch shield */
+}
+.lt-line { font-family: var(--font-mono); font-size: 11.5px; }
+
+/* agent rows read like a register: mono data, plain names */
+.agent .sub, .agent .ago { font-family: var(--font-mono); font-size: 11.5px; }
+
+/* ---------- lamps: a lens in a housing ---------- */
+.lamp { width: 10px; height: 10px; outline: 1.5px solid var(--line-strong); outline-offset: 2px; }
+.lamp.waiting, .lamp.stuck { box-shadow: none; outline-color: var(--signal); }
+.lamp.idle { outline-color: var(--line); }
+
+/* ---------- dock: an iron cabinet head over paper terminals ---------- */
+.dock { background: var(--term-paper); }
+.dock-head {
+  --ink: var(--iron-ink);
+  --ink-2: #bbb9b1;
+  --muted: #9c9a92;
+  --hover: rgba(255, 255, 255, 0.08);
+  --surface: rgba(255, 255, 255, 0.1);
+  --line: rgba(255, 255, 255, 0.12);
+  --shadow-1: none;
+  background: var(--iron); color: var(--iron-ink); border-bottom: 0;
+}
+.dock-tab[aria-selected='true'] { box-shadow: inset 0 -2px 0 var(--brass); border-radius: 5px 5px 2px 2px; }
+.splitter { background: var(--line-strong); }
+
+/* ---------- toast: a dispatch slip ---------- */
+.toast { background: var(--iron); color: var(--iron-ink); font-family: var(--font-mono); font-size: 12.5px; border-left: 4px solid var(--brass); }
+
+/* at night the olive patch sinks into the ground: a khaki patch instead */
+@media (prefers-color-scheme: dark) {
+  .section.line .section-head h2::before { background: var(--brass); color: var(--brass-ink); }
+}

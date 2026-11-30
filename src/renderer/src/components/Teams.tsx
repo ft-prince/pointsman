@@ -25,7 +25,7 @@ import {
   groupByBattalion
 } from '../teams'
 import { plainError } from '../format'
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
 
 const api = window.pointsman
 
@@ -75,7 +75,7 @@ export function Teams({
           <div key={g.name ?? '·'} className={g.name ? 'battalion' : undefined}>
             {g.name && (
               <div className="battalion-head">
-                <Icon name="wall" size={14} />
+                <Icon name="flag" size={14} />
                 <b>Battalion {g.name}</b>
                 {g.objective && <span className="muted">{g.objective}</span>}
                 <span className="muted battalion-count">
@@ -234,6 +234,13 @@ function MemberBranch(props: {
   )
 }
 
+/** the insignia a member wears: lieutenant a bar, soldier two chevrons, anyone else (the commander) a star */
+function rankIcon(role: string): IconName {
+  if (role === 'lieutenant') return 'bar'
+  if (role === 'soldier') return 'chevron'
+  return 'star'
+}
+
 /** read once per render of a row; the 2 s snapshot re-renders it */
 const clock = (): number => Date.now()
 
@@ -249,7 +256,10 @@ function MemberRow(props: {
     <div className={`team-member ${m.alive ? '' : 'ended'} ${asking ? 'asking' : ''}`}>
       <span className={`lamp ${light}`} title={light === 'ended' ? 'Ended' : light} />
       <span className="team-member-name">{m.name}</span>
-      <span className="muted">{m.role}</span>
+      <span className="rank">
+        <Icon name={rankIcon(m.role)} size={13} />
+        {m.role}
+      </span>
       <span className="team-member-task" title={asking ? undefined : m.task}>
         {asking ? (
           <b className="asking-note">

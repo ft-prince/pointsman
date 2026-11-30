@@ -110,7 +110,10 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 - Menu bar: app icon + number of agents that need you. A macOS notification fires when an agent starts waiting or gets
   stuck (`alerts.ts`, not on the first tick, not while Pointsman is focused); clicking it opens the window.
 - Keys (App.tsx, capture phase so terminals don't swallow them): ⌘K find anything, ⌘N new agent, ⌘1-4 views, ⌘J dock, ⌘T terminal.
-- Design: `styles/app.css` (rules in its header) + `styles/dialog.css`. Terminals use a light theme to match.
+- Design: a field command post, flat 2D. Tokens in `styles/app.css` (olive drab `--enamel`, khaki `--brass`, cream,
+  iron, field-paper ground, one `--signal`); the dressing (olive top bar, stencil labels, shield unit patches, lamps,
+  key buttons, iron dock head) in `styles/signalbox.css`; wall/teams/dialog/palette/orders in their own files.
+  Dark strips rescope tokens locally (`.topbar`, `.dock-head`, `.mon-tile`). Terminals keep their own paper theme.
 
 ## Architecture
 
@@ -162,7 +165,7 @@ renderer (React)  ──window.pointsman──▶  preload  ──ipcRenderer─
 - **One place** (v0.3): terminals came back as a dock beside the list, so the owner can work without switching
   apps. Desk, Board, Journey and Today stay removed (git history before v0.2).
 - **Model advice is rules, not an LLM call:** offline, free and instant; the assistant handles fuzzy questions.
-- **Design:** quiet Mac utility, one signal colour (see `styles/app.css`).
+- **Design:** field command post, flat 2D, one signal colour (see `styles/app.css` and `styles/signalbox.css`).
 - **Demo mode** exists so README screenshots never show real work.
 
 ## Known gaps

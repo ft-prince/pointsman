@@ -1,5 +1,6 @@
 /* Teams: a lieutenant, its soldiers as a tree, and their messages. Hairlines, no cards.
-   Tokens from app.css only; the signal colour appears only on messages waiting for you. */
+   Tokens from app.css only; the signal colour appears only on messages waiting for you.
+   Reads as a roster: mono callsigns, ranks as drawn insignia in khaki with the word beside them; labels are stencilled (mono, caps, tracked). */
 
 .team-empty { padding: 12px 4px; }
 
@@ -17,19 +18,32 @@
 .team-branch { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--line-strong); }
 
 .team-member {
-  display: grid; grid-template-columns: 18px auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  display: grid; grid-template-columns: 18px auto 7.5em minmax(0, 1fr) auto; align-items: center; gap: 10px;
   min-height: 36px; padding: 2px 4px; border-radius: var(--radius-sm);
 }
 .team-member:hover { background: var(--hover); }
-.team-member-name { font-weight: 600; white-space: nowrap; }
+/* the roster: callsigns in mono, rank beside them, then the task */
+.team-member-name { font-family: var(--font-mono); font-size: 13px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
 .team-member-task { min-width: 0; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .team-member.ended .team-member-name, .team-member.ended .team-member-task { color: var(--muted); }
+/* rank: insignia + the word, so it never rests on colour */
+.rank {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); white-space: nowrap;
+}
+.rank svg { flex: none; color: var(--rank); }
+.team-member.ended .rank svg { color: var(--muted); }
 /* a member whose tab ended: a flat hairline dash instead of a dot */
 .lamp.ended { height: 2px; border-radius: 1px; background: var(--line-strong); }
 
 /* what they said, newest last */
 .team-log { margin: 10px 0 0 4px; }
-.team-log h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.team-log h3, .battalion-head b {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+.team-log h3 { color: var(--muted); margin-bottom: 4px; }
 .team-msg { display: flex; align-items: center; gap: 12px; min-height: 30px; font-size: 13px; color: var(--ink-2); }
 .team-msg-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .team-msg-status { display: inline-flex; align-items: center; gap: 5px; flex: none; max-width: 40%; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -39,9 +53,21 @@
 .team-msg.waiting .team-msg-status { color: var(--signal); font-weight: 550; }
 .team-more { margin-top: 4px; height: 26px; padding: 0 8px; font-size: 12.5px; }
 
-/* a battalion: teams grouped under one objective */
-.battalion { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--line-strong); }
-.battalion-head { display: flex; align-items: baseline; gap: 10px; padding: 10px 4px 2px; font-size: 13.5px; }
-.battalion-head svg { align-self: center; color: var(--ink-2); }
-.battalion-head .battalion-count { margin-left: auto; font-size: 12.5px; }
+/* a battalion: teams grouped under one objective, held by a bracket like the landing page's:
+   a 2px rule under the label with short ticks down at both ends */
+.battalion { margin-top: 14px; }
+.battalion-head {
+  position: relative; display: flex; align-items: baseline; gap: 10px;
+  padding: 8px 4px 7px; margin-bottom: 6px; font-size: 13px;
+  border-bottom: 2px solid var(--line-strong);
+}
+.battalion-head::before, .battalion-head::after {
+  content: ''; position: absolute; bottom: -8px; width: 2px; height: 8px; background: var(--line-strong);
+}
+.battalion-head::before { left: 0; }
+.battalion-head::after { right: 0; }
+.battalion-head svg { align-self: center; flex: none; color: var(--rank); }
+.battalion-head b { color: var(--ink); }
+.battalion-head .battalion-count { margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; }
+.battalion .team { margin: 0 12px; }
 .team-member .asking-note { color: var(--signal); font-weight: 600; }

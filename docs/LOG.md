@@ -353,3 +353,20 @@ Every step, newest at the bottom. Format:
 - Checked: test, typecheck, lint, build. Not yet tried live: needs the app restarted (main-process change) and a new
   commander. `/effort` left out: not confirmed as a typed command.
 - Next: owner restarts the app, starts the assistant, asks it to move an idle agent to another model.
+
+## 2026-11-30 · Army look for the app, flat 2D (branch feat/signal-box-ui)
+- Did: restyled the app as a field command post to match the landing page's world, pushed further to army on the
+  owner's ask. Tokens in `styles/app.css` (olive drab `--enamel`, khaki `--brass`, cream, iron, field-paper ground,
+  one `--signal`); new `styles/signalbox.css` (olive top bar with stencilled mono nav, stencil page titles, shield
+  unit patches numbering each project via a CSS counter on `.section.line`, lamps in housings, key buttons, iron
+  dock head, dispatch toast). Helper agent A: Wall tiles as olive units with khaki dog-tag name plates on a map grid
+  (`monitor.css`), rank insignia star/bar/chevron + battalion flag and bracket (`Icon.tsx`, `Teams.tsx`,
+  `teams.css`). Helper agent B: dialogs as field order forms (`dialog.css`), ⌘K as a command console
+  (`palette.css`), orders as dispatch slips (`orders.css`), Ports/Discover/Tools as rosters with mono numerals
+  (`styles/screens.css`, Ports column headings + pid). Commander icon is now the star (Dock, Orders).
+- Why: owner asked for the UI to look like the landing page, "army look", in 2D.
+- Checked: test (230), typecheck, lint, build; demo screenshots (POINTSMAN_DEMO=1) of list, wall, teams, dialog,
+  palette, ports, discover, tools in light and dark; contrast of cream/khaki/red on olive measured >= 4.5:1 (tile red
+  is a lighter #ffa184 on olive).
+- Open: Overpass not bundled (system fonts; needs a download the owner approves); the commander's project path shows
+  the full demo userData path; tile header crowds the project/model text at narrow widths.

@@ -1,14 +1,45 @@
-/* ⌘K box. Uses the tokens from app.css (they switch with dark mode). */
-.pal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; justify-items: center; align-items: start; padding-top: 12vh; background: var(--backdrop, rgba(28, 27, 25, 0.22)); }
-.pal { width: min(600px, calc(100vw - 48px)); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-2), 0 0 0 1px var(--line); overflow: hidden; }
-.pal-input { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 50px; border-bottom: 1px solid var(--line); color: var(--muted); }
-.pal-input input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; font-size: 15px; color: var(--ink); }
-.pal-input input::placeholder { color: var(--muted); }
-.pal-input kbd { font: 11.5px var(--font-ui); color: var(--muted); padding: 2px 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--line-strong); }
-.pal-list { max-height: min(420px, 60vh); overflow-y: auto; padding: 6px; }
-.pal-group { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
-.pal-item { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
-.pal-item[aria-selected='true'] { background: var(--hover); }
+/* ⌘K box: a command console. Olive header strip holds the input; group headings are stencilled;
+   the selected row carries an ink bar on its left.
+   Uses the tokens from app.css (they switch with dark mode). */
+.pal-backdrop {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; justify-items: center; align-items: start; padding-top: 12vh;
+  background: var(--backdrop);
+}
+.pal {
+  width: min(600px, calc(100vw - 48px)); overflow: hidden;
+  border-radius: 6px; border: 1px solid var(--line-strong);
+  background: var(--surface); box-shadow: var(--shadow-2);
+}
+.pal-input {
+  display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px;
+  background: var(--enamel); border-bottom: 3px solid var(--enamel-deep); color: var(--cream);
+}
+.pal-input input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent;
+  font-size: 15px; color: var(--cream); caret-color: var(--cream);
+}
+.pal-input input::placeholder { color: var(--cream-dim); }
+.pal-input kbd {
+  font: 700 10.5px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream);
+  padding: 2px 7px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--cream-dim);
+}
+.pal-list { max-height: min(420px, 60vh); overflow-y: auto; padding: 4px 6px 6px; }
+.pal-group {
+  display: flex; align-items: center; gap: 10px; padding: 12px 10px 5px;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+.pal-group::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.pal-item {
+  display: flex; align-items: baseline; gap: 10px; padding: 8px 10px 8px 12px;
+  border-radius: 3px; cursor: pointer;
+}
+.pal-item[aria-selected='true'] { background: var(--hover); box-shadow: inset 3px 0 0 var(--ink); }
 .pal-label { font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pal-hint { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-item[aria-selected='true'] .pal-label { font-weight: 600; }
+.pal-hint {
+  margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .pal-empty { padding: 18px 10px; }

@@ -1,0 +1,28 @@
+/* Ports, Discover, Tools: each section is a page of a roster / log book. Stencilled section labels over a
+   heavy ink rule, rows on paper with hairline rules, numbers (ports, pids, stars, counts) in tabular mono.
+   Scoped to .reg-screen so the Agents view keeps its own look. */
+
+.reg-screen .section {
+  margin-top: 24px; padding: 12px 16px 2px 18px;
+  border-radius: 3px 6px 6px 3px;
+  background: var(--paper);
+  box-shadow: inset 3px 0 0 var(--line), 0 0 0 1px var(--line), 0 1px 2px rgba(27, 28, 25, 0.06);
+}
+.reg-screen .section-head { align-items: center; min-height: 30px; padding: 0 0 7px; border-bottom: 2px solid var(--ink); }
+.reg-screen .section-head h2,
+.reg-cols span {
+  font-family: var(--font-mono); font-weight: 700; text-transform: uppercase;
+}
+.reg-screen .section-head h2 { font-size: 11.5px; letter-spacing: 0.14em; color: var(--ink); }
+.reg-screen .list-row { padding-left: 0; padding-right: 0; }
+.reg-screen .section > .list-row:last-child { border-bottom: 0; }
+.reg-screen .repo-filters { padding-left: 0; padding-right: 0; }
+
+/* the roster's column headings (Ports) */
+.reg-cols { padding-top: 8px; padding-bottom: 6px; }
+.reg-cols span { font-size: 10.5px; letter-spacing: 0.12em; color: var(--muted); }
+
+/* numerals: ports, pids, stars, counts */
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.01em; }
+.num.big { font-size: 16px; color: var(--ink); }
+.num.small { font-size: 11.5px; }

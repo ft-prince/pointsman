@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { PortInfo } from '../../../shared/types'
 import { Icon } from '../components/Icon'
 import { addressLabel, plainStopError, projectName, stopTitle } from '../ports'
+import '../styles/screens.css'
 
 interface Props {
   /** null while the first list is loading */
@@ -13,7 +14,8 @@ interface Props {
   onError: (message: string) => void
 }
 
-const COLUMNS = 'minmax(90px, 120px) minmax(0, 1.4fr) minmax(0, 1fr) auto'
+// fixed action column so the register's column headings line up with every row
+const COLUMNS = 'minmax(90px, 120px) minmax(0, 1.4fr) minmax(0, 1fr) 210px'
 const ELLIPSIS: React.CSSProperties = {
   minWidth: 0,
   overflow: 'hidden',
@@ -38,7 +40,7 @@ export function Ports({ ports, error, refresh, onError }: Props): React.JSX.Elem
   }
 
   return (
-    <div className="page-inner">
+    <div className="page-inner reg-screen">
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 8 }}>
         <div style={{ display: 'grid', gap: 2 }}>
           <h1 className="page-title">Ports</h1>
@@ -91,7 +93,13 @@ function Body({
   }
   const sorted = [...ports].sort((a, b) => a.port - b.port || a.pid - b.pid)
   return (
-    <div className="section" style={{ borderTop: '1px solid var(--line)' }}>
+    <div className="section">
+      <div className="list-row reg-cols" style={{ gridTemplateColumns: COLUMNS }}>
+        <span>Port</span>
+        <span>Program</span>
+        <span>Where</span>
+        <span />
+      </div>
       {sorted.map((p) => (
         <PortRow
           key={`${p.pid}:${p.port}`}
@@ -119,15 +127,18 @@ function PortRow({
   return (
     <div className="list-row" style={{ gridTemplateColumns: COLUMNS }}>
       <div style={{ display: 'grid', gap: 2, minWidth: 0 }}>
-        <span className="mono" style={{ fontSize: 16, fontWeight: 600 }}>
-          :{row.port}
-        </span>
+        <span className="num big">:{row.port}</span>
         <span className="muted" style={{ ...SMALL, ...ELLIPSIS }} title={row.address}>
           {addressLabel(row.address)}
         </span>
       </div>
       <div style={{ display: 'grid', gap: 2, minWidth: 0 }}>
-        <span style={{ fontWeight: 600, ...ELLIPSIS }}>{row.process}</span>
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
+          <span style={{ fontWeight: 600, ...ELLIPSIS }}>{row.process}</span>
+          <span className="num small muted" style={{ flex: 'none' }}>
+            pid {row.pid}
+          </span>
+        </span>
         <span className="mono muted" style={{ ...SMALL, ...ELLIPSIS }} title={row.command}>
           {row.command}
         </span>
@@ -148,7 +159,7 @@ function PortRow({
           </span>
         )}
       </div>
-      <div style={{ display: 'flex', gap: 4 }}>
+      <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
         <a
           className="btn quiet"
           href={`http://localhost:${row.port}`}

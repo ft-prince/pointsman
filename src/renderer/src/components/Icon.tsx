@@ -25,7 +25,12 @@ const PATHS = {
   list: 'M3 4.5h10M3 8h10M3 11.5h10',
   wall: 'M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z',
   stop: 'M4.5 4.5h7v7h-7z',
-  resume: 'M3.2 8a4.8 4.8 0 1 0 1.4-3.4M3.5 2.5v2.6h2.6M7 6v4l3-2z'
+  resume: 'M3.2 8a4.8 4.8 0 1 0 1.4-3.4M3.5 2.5v2.6h2.6M7 6v4l3-2z',
+  // ranks and colours of a team: commander's star, lieutenant's bar, soldier's two chevrons, battalion flag
+  star: 'M8 2.6 9.3 6.5h4.1l-3.3 2.4 1.3 3.9L8 10.4l-3.4 2.4 1.3-3.9-3.3-2.4h4.1z',
+  bar: 'M3 6.6h10v2.8H3z',
+  chevron: 'M3.5 7.6 8 4.4l4.5 3.2M3.5 11.6 8 8.4l4.5 3.2',
+  flag: 'M4 13.8V2.4M4 3h8.5l-2 2.75 2 2.75H4'
 } as const
 
 export type IconName = keyof typeof PATHS

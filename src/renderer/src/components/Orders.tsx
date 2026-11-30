@@ -40,7 +40,7 @@ export function Orders({ proposals, onError, onSent }: Props): React.JSX.Element
       </div>
       {proposals.map((p) => (
         <div key={p.id} className="list-row order">
-          <Icon name="sparkle" />
+          <Icon name="star" />
           <div className="order-body">
             <p>
               <b>To {p.name}:</b> {p.text}

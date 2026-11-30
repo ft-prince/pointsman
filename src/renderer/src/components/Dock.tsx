@@ -110,7 +110,7 @@ export function Dock(p: DockProps): React.JSX.Element {
                 aria-selected={p.active === t.id}
                 onClick={() => p.onActivate(t.id)}
               >
-                <Icon name={t.kind === 'assistant' ? 'sparkle' : 'terminal'} size={14} />
+                <Icon name={t.kind === 'assistant' ? 'star' : 'terminal'} size={14} />
                 {t.title}
               </button>
               <button className="x" aria-label={`Close ${t.title}`} onClick={() => p.onClose(t.id)}>
@@ -162,7 +162,7 @@ export function Dock(p: DockProps): React.JSX.Element {
             <span style={{ display: 'flex', gap: 8 }}>
               {!hasAssistant && (
                 <button className="btn primary" onClick={p.onStartAssistant}>
-                  <Icon name="sparkle" size={14} /> Start the assistant
+                  <Icon name="star" size={14} /> Start the assistant
                 </button>
               )}
               <button className="btn" onClick={p.onNewAgent}>

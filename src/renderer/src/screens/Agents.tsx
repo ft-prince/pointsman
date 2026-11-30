@@ -86,7 +86,7 @@ function Project({
 }: ProjectProps): React.JSX.Element {
   const status = projectStatus(group, useContext(PlansContext))
   return (
-    <section className="section">
+    <section className="section line">
       <header className="section-head">
         <h2>{group.project}</h2>
         <span className="path">{group.cwd}</span>

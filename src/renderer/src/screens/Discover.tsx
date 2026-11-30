@@ -3,6 +3,7 @@ import type { RepoFilter, RepoHit, SearchKind, TrendingTopic } from '../../../sh
 import { CopyButton } from '../components/CopyButton'
 import { Icon } from '../components/Icon'
 import { RepoFilters } from '../components/RepoFilters'
+import '../styles/screens.css'
 
 interface Props {
   onAskAssistant: (prompt: string) => void
@@ -64,7 +65,7 @@ const askAboutRepo = (fullName: string): string =>
 export function Discover({ onAskAssistant }: Props): React.JSX.Element {
   const [filter, setFilter] = useState<RepoFilter>(DEFAULT_FILTER)
   return (
-    <div className="page-inner">
+    <div className="page-inner reg-screen">
       <div style={{ display: 'grid', gap: 2, marginTop: 8 }}>
         <h1 className="page-title">Discover</h1>
         <p className="note">
@@ -304,8 +305,8 @@ function RepoRow({
           {hit.description || 'No description.'}
         </span>
         <span className="muted" style={SMALL_MUTED}>
-          {hit.stars.toLocaleString()} {hit.stars === 1 ? 'star' : 'stars'} ·{' '}
-          {updatedText(hit.updatedAt)}
+          <span className="num">{hit.stars.toLocaleString()}</span>{' '}
+          {hit.stars === 1 ? 'star' : 'stars'} · {updatedText(hit.updatedAt)}
         </span>
       </span>
       <span style={{ display: 'flex', alignItems: 'center', gap: 6, justifySelf: 'end' }}>

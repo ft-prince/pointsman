@@ -1,41 +1,56 @@
-/* Pointsman: a quiet Mac utility. Warm neutrals, system type, hairline lists.
+/* Pointsman: a field command post for coding agents, flat 2D. Field-paper ground, olive drab, khaki, cream stencil, iron.
    ONE signal colour (--signal), used only for things that need you: waiting, stuck, two agents on one file.
-   Mono only for file paths and commands. Icons are drawn SVG (components/Icon.tsx), never text glyphs. */
+   Mono for data, paths and stencilled labels. Icons are drawn SVG (components/Icon.tsx), never text glyphs.
+   The world's dressing (top bar, dock head, wall tiles, plates, ranks) lives in signalbox.css. */
 
 :root {
-  --bg: #f5f4f1;
-  --surface: #ffffff;
-  --ink: #1c1b19;
-  --ink-2: #57534d;
-  --muted: #6f6a62; /* 4.9:1 on --bg, 5.4:1 on --surface (WCAG AA for body text) */
-  --line: #e7e4de;
-  --line-strong: #d6d2ca;
-  --hover: rgba(28, 27, 25, 0.035);
+  --bg: #e6e3d8; /* field paper */
+  --surface: #f3f1ea;
+  --ink: #1b1c19;
+  --ink-2: #4c4d47;
+  --muted: #64655e; /* 5.0:1 on --bg, 5.5:1 on --surface (WCAG AA for body text) */
+  --line: #d6d2c8;
+  --line-strong: #bcb7ab;
+  --hover: rgba(27, 28, 25, 0.045);
   --signal: #d9441f;
-  --signal-soft: #fbe9e2;
+  --signal-soft: rgba(217, 68, 31, 0.12);
   --signal-hover: #c63c19;
   --on-signal: #fff;
 
-  /* paper: terminals, feeds, the dock. surface-hover/-active: pressed states of surface controls */
+  /* paper: terminals and feeds (matches the terminal background in termRegistry.ts) */
   --paper: #fbfaf8;
-  --surface-hover: #fbfaf8;
-  --surface-active: #f1efeb;
-  /* the primary button and the toast: ink on light, inverted (light on dark) in dark mode */
+  --term-paper: #fbfaf8;
+  --surface-hover: #f9f8f5;
+  --surface-active: #e9e7e1;
   --primary-bg: var(--ink);
-  --primary-bg-hover: #33312d;
-  --primary-ink: #fff;
-  --selection: #e8e2d6;
-  --backdrop: rgba(28, 27, 25, 0.28);
-  --drop-bg: rgba(245, 244, 241, 0.85);
-  --drop-bg-hover: rgba(255, 255, 255, 0.95);
+  --primary-bg-hover: #33342f;
+  --primary-ink: #f4f3ef;
+  --selection: rgba(217, 68, 31, 0.16);
+  --backdrop: rgba(27, 28, 25, 0.32);
+  --drop-bg: rgba(233, 231, 225, 0.85);
+  --drop-bg-hover: rgba(244, 243, 239, 0.95);
+
+  /* the command post. --enamel is olive drab and --brass is khaki (names kept from the landing page) */
+  --enamel: #434a2c;
+  --enamel-deep: #333923;
+  --cream: #ebe3cf;
+  --cream-dim: rgba(235, 227, 207, 0.8);
+  --brass: #cbbb8b;
+  --brass-hover: #d6c89c;
+  --brass-ink: #262412;
+  --rank: #6f6530;
+  --iron: #2a2926;
+  --iron-ink: #ecebe6;
 
   --radius: 10px;
   --radius-sm: 7px;
-  --shadow-1: 0 1px 2px rgba(28, 27, 25, 0.06), 0 0 0 1px rgba(28, 27, 25, 0.06);
-  --shadow-2: 0 1px 2px rgba(28, 27, 25, 0.05), 0 8px 24px rgba(28, 27, 25, 0.08);
-  --shadow-hover: 0 1px 3px rgba(28, 27, 25, 0.1), 0 0 0 1px rgba(28, 27, 25, 0.1);
-  --shadow-inset: inset 0 1px 2px rgba(28, 27, 25, 0.05);
-  --focus-halo: rgba(28, 27, 25, 0.08);
+  --shadow-1: 0 0 0 1px rgba(27, 28, 25, 0.08), 0 1px 2px rgba(27, 28, 25, 0.08);
+  --shadow-2: 0 1px 2px rgba(27, 28, 25, 0.08), 0 10px 28px -6px rgba(27, 28, 25, 0.22);
+  --shadow-hover: 0 0 0 1px rgba(27, 28, 25, 0.14), 0 1px 3px rgba(27, 28, 25, 0.12);
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(27, 28, 25, 0.18), 0 2px 6px -2px rgba(27, 28, 25, 0.16);
+  --shadow-inset: inset 0 1px 2px rgba(27, 28, 25, 0.06);
+  --focus-halo: rgba(27, 28, 25, 0.1);
 
   --font-ui: -apple-system, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -50,37 +65,45 @@
   color-scheme: light dark;
 }
 
-/* dark: follows the macOS appearance. Warm near-black, never blue-black; the signal a touch lighter */
+/* dark: follows the macOS appearance. The signal box at night: warm near-black, the signal a touch lighter */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1a1917;
-    --surface: #232220;
-    --ink: #ecebe7;
-    --ink-2: #b4b0a8;
-    --muted: #9a958d; /* ≥ 4.5:1 on the dark surface */
+    --bg: #171812;
+    --surface: #262623;
+    --ink: #ecebe6;
+    --ink-2: #bbb9b1;
+    --muted: #9c9a92; /* >= 4.5:1 on the dark surface */
     --line: rgba(255, 255, 255, 0.08);
-    --line-strong: rgba(255, 255, 255, 0.16);
+    --line-strong: rgba(255, 255, 255, 0.17);
     --hover: rgba(255, 255, 255, 0.05);
     --signal: #f06a43;
     --signal-soft: rgba(240, 106, 67, 0.16);
     --signal-hover: #f47d59;
-    --on-signal: #1a1917; /* dark text on the lighter signal: ~5.7:1 instead of ~3:1 */
+    --on-signal: #1a1917; /* dark text on the lighter signal: ~5.7:1 */
 
     --paper: #1e1d1b;
-    --surface-hover: #2a2926;
-    --surface-active: #302e2b;
+    --term-paper: #1e1d1b;
+    --surface-hover: #2d2d2a;
+    --surface-active: #333330;
     --primary-bg: var(--ink);
     --primary-bg-hover: #ffffff;
     --primary-ink: #1a1917;
-    --selection: #45413b;
+    --selection: rgba(240, 106, 67, 0.24);
     --backdrop: rgba(0, 0, 0, 0.5);
-    --drop-bg: rgba(26, 25, 23, 0.85);
-    --drop-bg-hover: rgba(35, 34, 32, 0.95);
+    --drop-bg: rgba(25, 26, 24, 0.85);
+    --drop-bg-hover: rgba(38, 38, 35, 0.95);
 
-    --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-2: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.45);
-    --shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.3);
-    --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    --enamel: #343a23;
+    --enamel-deep: #262b19;
+    --rank: #cbbb8b;
+    --iron: #121211;
+
+    --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-2: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 10px 28px rgba(0, 0, 0, 0.5);
+    --shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.13), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.05),
+      0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+    --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.3);
     --focus-halo: rgba(255, 255, 255, 0.1);
   }
   /* the logo's dark square needs an edge to read on a dark ground */

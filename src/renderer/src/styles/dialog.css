@@ -1,4 +1,6 @@
-/* New agent dialog. Uses the tokens from app.css. The selected segment is --ink, never the signal colour. */
+/* New agent / New team dialogs: a field order form. Olive (--enamel) header strip with a cream stencil title,
+   stencilled field labels, keys for every choice (--shadow-key), recessed paper fields.
+   The selected key is ink, never the signal. */
 
 .dlg-backdrop {
   position: fixed; inset: 0; z-index: 50;
@@ -8,54 +10,93 @@
 .dlg {
   display: grid; gap: 16px;
   width: min(580px, 100%); max-height: calc(100vh - 48px); overflow-x: hidden; overflow-y: auto;
-  padding: 22px 24px 18px;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--radius); box-shadow: var(--shadow-2);
+  padding: 0 24px 18px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 6px; box-shadow: var(--shadow-2);
 }
 .dlg select, .dlg textarea { font: inherit; color: inherit; }
-.dlg-title { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
 
-.dlg-field { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.dlg-label { padding: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+/* the header strip: cream stencil on olive, stays put while the form scrolls */
+.dlg-title {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 -24px 2px; padding: 13px 24px 12px;
+  background: var(--enamel); color: var(--cream);
+  border-bottom: 3px solid var(--enamel-deep);
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+}
+/* a khaki tab at the start of the strip, like the marking block on a form: drawn, not a glyph */
+.dlg-title::before { content: ''; flex: none; width: 4px; height: 14px; background: var(--brass); }
+
+.dlg-field { display: grid; gap: 7px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.dlg-label {
+  padding: 0; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2);
+}
+/* the "(optional: …)" aside reads as plain prose, not stencil */
+.dlg-label .muted {
+  margin-left: 2px; font-family: var(--font-ui); font-size: 12.5px; font-weight: 500;
+  letter-spacing: 0; text-transform: none;
+}
 .dlg-row { display: flex; align-items: center; gap: 8px; }
-.dlg-select { flex: 1; width: 100%; min-width: 0; cursor: pointer; text-overflow: ellipsis; }
+
+/* selects are keys; text fields are recessed paper */
+.dlg select.input {
+  flex: 1; width: 100%; min-width: 0; height: 32px; cursor: pointer; text-overflow: ellipsis;
+  background: var(--surface); box-shadow: var(--shadow-key);
+}
+.dlg select.input:focus { box-shadow: var(--shadow-key), 0 0 0 2px var(--ink); }
+.dlg input.input, .dlg-textarea {
+  background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-inset);
+}
+.dlg input.input:focus, .dlg-textarea:focus { box-shadow: inset 0 0 0 1.5px var(--ink), var(--shadow-inset); }
+.dlg .btn.quiet { box-shadow: var(--shadow-key); background: var(--surface); color: var(--ink); }
+.dlg .btn.quiet:hover { background: var(--surface-hover); }
+.dlg-footer .btn.quiet { box-shadow: none; background: transparent; color: var(--ink-2); }
+.dlg-footer .btn.quiet:hover { background: var(--hover); color: var(--ink); }
 
 .dlg-textarea {
   width: 100%; min-height: 72px; padding: 8px 10px; resize: vertical;
-  border: 0; border-radius: var(--radius-sm); outline: none;
-  background: var(--surface); box-shadow: var(--shadow-1); line-height: 1.45;
+  border: 0; border-radius: var(--radius-sm); outline: none; line-height: 1.45;
 }
-.dlg-textarea:focus { box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--focus-halo); }
 .dlg-textarea::placeholder { color: var(--muted); }
 
+/* the recommendation: a paper slip with a khaki edge */
 .dlg-advice {
-  display: grid; gap: 2px; padding: 10px 12px;
-  border-radius: var(--radius-sm); background: var(--hover);
+  display: grid; gap: 2px; padding: 10px 12px 10px 14px;
+  border-radius: 3px; background: var(--paper);
+  box-shadow: inset 3px 0 0 var(--brass), inset 0 0 0 1px var(--line);
   font-size: 13px;
 }
-.dlg-advice p:first-child { font-weight: 600; }
-.dlg-price { font-size: 12px; color: var(--muted); }
+.dlg-advice p:first-child { font-weight: 650; }
+.dlg-price { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
 
-/* segmented choice: radio buttons drawn as one row of buttons */
+/* segmented choice: a row of keys sunk into the cabinet; the chosen one is pressed and inked */
 .dlg-seg {
-  display: grid; gap: 2px; padding: 2px;
-  border-radius: var(--radius-sm); box-shadow: var(--shadow-1); background: var(--surface);
+  display: grid; gap: 5px; padding: 4px;
+  border-radius: var(--radius-sm); background: var(--bg); box-shadow: var(--shadow-inset), inset 0 0 0 1px var(--line);
 }
 .dlg-seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .dlg-seg-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .dlg-seg-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .dlg-seg-item {
   position: relative; display: grid; gap: 1px; align-content: center; justify-items: center;
-  min-height: 30px; padding: 5px 6px; border-radius: 5px;
+  min-height: 32px; padding: 6px 6px; border-radius: 5px;
   text-align: center; cursor: pointer; color: var(--ink-2);
-  transition: background 0.12s ease, color 0.12s ease;
+  background: var(--surface); box-shadow: var(--shadow-key);
+  transition: background 0.12s ease, color 0.12s ease, transform 0.08s ease;
 }
-.dlg-seg-item:hover { background: var(--hover); color: var(--ink); }
-.dlg-seg-item:has(input:checked) { background: var(--primary-bg); color: var(--primary-ink); }
+.dlg-seg-item:hover { background: var(--surface-hover); color: var(--ink); }
+.dlg-seg-item:active { transform: translateY(1px); }
+.dlg-seg-item:has(input:checked) {
+  background: var(--primary-bg); color: var(--primary-ink);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); transform: translateY(1px);
+}
 .dlg-seg-item:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-.dlg-seg-title { font-size: 13px; font-weight: 550; }
+.dlg-seg-title { font-size: 13px; font-weight: 600; }
 .dlg-seg-blurb { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
-.dlg-seg-item:has(input:checked) .dlg-seg-blurb { color: var(--primary-ink); opacity: 0.72; }
+.dlg-seg-item:has(input:checked) .dlg-seg-blurb { color: var(--primary-ink); opacity: 0.8; }
 
 .dlg-effort-note { margin-top: -10px; }
 .dlg-reset { justify-self: start; margin-top: -8px; }
@@ -64,3 +105,5 @@
   display: flex; justify-content: flex-end; gap: 8px;
   padding-top: 14px; border-top: 1px solid var(--line);
 }
+.dlg-footer .btn { height: 32px; }
+.dlg-footer .btn.primary { padding: 0 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.3); }
