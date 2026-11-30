@@ -405,3 +405,13 @@ Every step, newest at the bottom. Format:
   labelled "Commander" and its "waiting" (it ends replies with a question) shows as idle, so "need you", the tray,
   notifications and the Map stop counting it. Tests in `commander.test.ts`.
 - Checked: test (235), typecheck, lint, build. Needs an app restart (main-process change).
+
+## 2026-11-30 · Mac installers
+- Did: `electron-builder.yml` cleaned of template leftovers (camera/microphone usage strings, example.com publish URL,
+  linux maintainer); DMGs per chip named `Pointsman-<version>-<arch>.dmg`; developer-tools category.
+  `npm run build:mac` builds `dist/Pointsman-1.0.0-arm64.dmg` and `-x64.dmg` (~135 MB each). Unsigned and not
+  notarized (no Developer ID on this Mac), so macOS asks the user to allow it in Privacy & Security on first open.
+- Checked: both apps carry node-pty prebuilds for darwin arm64 and x64, spawn-helper executable; launched the packaged
+  arm64 app in demo mode with its own data folder: window renders, a terminal opens.
+- Note: `npm run build:mac` rewrites `out/`, which stops a running `npm run dev`; restart it afterwards.
+- Next: owner decides whether to publish a GitHub release (the landing page's Download links point at /releases).
