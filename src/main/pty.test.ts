@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agentCommand, shellArgs, shellQuote } from './pty'
+import { agentCommand, cleanEnv, shellArgs, shellQuote } from './pty'
 
 describe('shellQuote', () => {
   it('wraps plain text in single quotes', () => {
@@ -61,5 +61,19 @@ describe('shellArgs', () => {
 
   it('starts a plain interactive login shell for a terminal tab', () => {
     expect(shellArgs({})).toEqual(['-l'])
+  })
+})
+
+describe('cleanEnv', () => {
+  it('drops agent-host variables and keeps the rest', () => {
+    const env = cleanEnv({
+      PATH: '/usr/bin',
+      HOME: '/Users/me',
+      CLAUDECODE: '1',
+      CLAUDE_CODE_SESSION_ID: 'x',
+      CLAUDE_CODE_MESSAGING_TOKEN: 't',
+      ANTHROPIC_BASE_URL: 'http://localhost:1'
+    })
+    expect(env).toEqual({ PATH: '/usr/bin', HOME: '/Users/me' })
   })
 })

@@ -319,3 +319,16 @@ Every step, newest at the bottom. Format:
   the agent starts, then waits on its own "trust this folder?" question for the new folder, which Pointsman must not
   answer for the user. The test continues once the owner answers it in the test window.
 - Next: finish the real test (soldier spawn, messages, report to commander); landing page (helper running).
+
+## 2026-11-30 · Real team test passes end to end (branch feat/handoff)
+- Did: four fixes found only by running a real team (separate instance, own `--user-data-dir`, throwaway folder,
+  Haiku low): (1) agents launched as the shell's command, not typed (earlier entry); (2) `cleanEnv`: tabs no longer
+  inherit agent-host variables (33 `CLAUDE*` vars incl. session id, messaging socket/token, account email) so agents
+  register their own session file; (3) `completeLines`: the first inbox message is no longer skipped; (4) the
+  commander starts in Pointsman's data folder instead of `~` (home-folder trust is per session). Tests for each.
+- Checked: run 4, real agents: lieutenant created hello.txt and asked for a soldier → Pointsman started soldier-1 →
+  soldier-1 checked the file and messaged "PASS …" → delivered to the lieutenant (idle) → lieutenant messaged the
+  commander "Mission done … verified by soldier-1" (queued only because that test commander sat on the home-folder
+  trust question; fixed by (4)). ~20 s, all through the inbox, stamped, logged. Trust questions were answered by the
+  owner, never by Pointsman. Test agents stopped and folders removed. tests (all), typecheck, lint, build pass.
+- Next: landing page review; owner merges feat/handoff.

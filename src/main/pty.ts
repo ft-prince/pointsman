@@ -1,7 +1,7 @@
 // The embedded console: real login shells in pseudo-terminals. Anything the renderer types goes to
 // the shell as visible terminal input; nothing is ever run through a hidden shell.
 
-import { statSync } from 'node:fs'
+import { mkdirSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
 import { spawn, type IPty } from 'node-pty'
@@ -20,6 +20,11 @@ export type Send = (channel: string, ...args: unknown[]) => void
 
 const ptys = new Map<string, { pty: IPty; info: PtyInfo }>()
 let nextId = 1
+
+const ensureDir = (path: string): string => {
+  mkdirSync(path, { recursive: true })
+  return path
+}
 
 function isDirectory(path: string): boolean {
   try {
@@ -61,6 +66,20 @@ const startupInput = (req: PtyRequest): string =>
 export const shellArgs = (req: PtyRequest): string[] =>
   req.agent ? ['-l', '-i', '-c', `exec ${agentCommand(req.agent)}`] : ['-l']
 
+/**
+ * The environment for a new tab: Pointsman's own, minus anything an agent host set (session ids, messaging sockets,
+ * tokens, account details). Otherwise an agent started here thinks it's a child of whatever launched Pointsman and
+ * never registers as its own session. The login shell re-reads the user's own config, so their settings come back.
+ */
+export function cleanEnv(env: NodeJS.ProcessEnv): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(env)) {
+    if (v === undefined || /^(CLAUDE|ANTHROPIC_)/i.test(k)) continue
+    out[k] = v
+  }
+  return out
+}
+
 const kindOf = (req: PtyRequest): PtyKind =>
   req.agent?.assistant ? 'assistant' : req.agent ? 'agent' : 'shell'
 
@@ -70,7 +89,10 @@ export const ptyForPids = (pids: number[]): string | undefined =>
 
 export function createPty(req: PtyRequest, send: Send): PtyInfo {
   if (req.cwd && !isDirectory(req.cwd)) throw new Error(`That folder no longer exists: ${req.cwd}`)
-  const cwd = req.cwd || homedir()
+  // the commander works from Pointsman's own folder (where its reports are): trusted once and remembered, unlike
+  // the home folder, which the agent asks about again every session
+  const cwd =
+    req.cwd || (req.agent?.assistant && commanderDir() ? ensureDir(commanderDir()) : homedir())
   const id = String(nextId++)
   const pty = spawn(
     process.env.SHELL || DEFAULT_SHELL,
@@ -80,7 +102,7 @@ export function createPty(req: PtyRequest, send: Send): PtyInfo {
       cols: DEFAULT_COLS,
       rows: DEFAULT_ROWS,
       cwd,
-      env: process.env
+      env: cleanEnv(process.env)
     }
   )
   const info: PtyInfo = {

@@ -55,6 +55,12 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   on both Agents layouts (list and wall). The commander's report lists battalions first.
 - **Agents start as the shell's command** (`shellArgs` in pty.ts: `$SHELL -l -i -c 'exec claude …'`), not typed into
   a shell: typing raced shell startup and long team instructions lost their Enter (found in a real team test).
+- New tabs get a scrubbed environment (`cleanEnv` in pty.ts drops every `CLAUDE*` / `ANTHROPIC_*` variable): when
+  Pointsman itself is launched from inside an agent session, agents it starts would otherwise inherit that host's
+  session id, messaging socket and token and never register as their own session (no `~/.claude/sessions/<pid>.json`).
+- The commander runs in Pointsman's data folder, not `~`: the agent asks to trust the home folder again every session.
+- Team inbox: only newline-terminated lines count (`completeLines`); an empty inbox used to count as one line and the
+  first message was skipped.
 - A team member with no session 15 s after its tab started shows "Needs you in its tab" (`isAskingInTab`): the agent's
   first-run "trust this folder?" question in a new folder looks exactly like that. Pointsman never answers it.
 - Transcript history (journeys, task lists) is read incrementally (`history.ts`, `history-keep.ts`): ~1.6 ms per

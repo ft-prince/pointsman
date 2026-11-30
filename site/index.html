@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pointsman: every coding agent you run, on one signal panel</title>
+  <meta name="description" content="Pointsman is a free, local Mac app that watches every coding agent you run and shows who's working, who's stuck, who needs you, and when two are about to edit the same file.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Pointsman">
+  <meta property="og:description" content="One signal panel for every coding agent on your Mac. Free, local, open source.">
+  <meta property="og:image" content="assets/preview-hero.png">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="shared.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="chain.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#top">
+      <img src="assets/logo.svg" width="30" height="30" alt="">
+      <span>Pointsman</span>
+    </a>
+    <nav class="head-nav" aria-label="Sections">
+      <a href="#what">What it does</a>
+      <a href="#command">Chain of command</a>
+      <a href="#private">Privacy</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <a class="btn btn--ink btn--small" href="https://github.com/ft-prince/pointsman/releases">Download</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ Hero: the signal box ============ -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-copy">
+      <h1 id="hero-title">Every coding agent you run, on one signal panel.</h1>
+      <div class="hero-side">
+        <p class="lede">Pointsman is a free Mac app that watches your coding agents, in the terminal or the desktop app. One window shows who's working, who's stuck, who needs you, and when two are about to edit the same file.</p>
+        <div class="cta-row">
+          <a class="btn btn--ink" href="https://github.com/ft-prince/pointsman/releases">
+            <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9 10 13.5 14.5 9M4 16.5h12"/></svg>
+            Download for macOS
+          </a>
+          <a class="btn btn--line" href="https://github.com/ft-prince/pointsman">
+            <svg class="i i--fill" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            View on GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <form class="box" id="box" aria-label="A working model of Pointsman" autocomplete="off">
+        <div class="board" id="board">
+          <div class="board-top">
+            <span class="board-name">Pointsman signal box</span>
+            <span class="legend" aria-hidden="true">
+              <span class="legend-item"><i class="lg lg--unit"></i>working</span>
+              <span class="legend-item"><i class="lg lg--stuck"></i>needs you</span>
+              <span class="legend-item"><i class="lg lg--token"></i>message</span>
+            </span>
+          </div>
+          <svg id="diagram" class="diagram" role="img" aria-labelledby="diagram-desc"></svg>
+          <p id="diagram-desc" class="sr-only">A track diagram. Each project is a line: api and web belong to Battalion Launch, docs and infra are solo agents. Each agent is a small box moving along its own track. When one gets stuck its box turns red and an entry appears in the register.</p>
+          <span class="screw screw--tl" aria-hidden="true"></span><span class="screw screw--tr" aria-hidden="true"></span>
+          <span class="screw screw--bl" aria-hidden="true"></span><span class="screw screw--br" aria-hidden="true"></span>
+        </div>
+
+        <div class="register">
+          <h2 class="register-head">Train register</h2>
+          <ol class="register-list" id="register"></ol>
+        </div>
+
+        <div class="frame">
+          <div class="levers" role="group" aria-label="Lever frame">
+            <div class="lever-col">
+              <span class="lamp" id="lamp-send" aria-hidden="true"></span>
+              <button type="submit" class="lever" id="lever-send">
+                <span class="lever-slot" aria-hidden="true"></span>
+                <span class="lever-rod" aria-hidden="true"></span>
+                <span class="lever-handle" aria-hidden="true"></span>
+                <span class="lever-plate"><b>1</b> Send order</span>
+              </button>
+            </div>
+            <div class="lever-col">
+              <span class="lamp lamp--quiet" aria-hidden="true"></span>
+              <button type="button" class="lever" id="lever-points" aria-pressed="false">
+                <span class="lever-slot" aria-hidden="true"></span>
+                <span class="lever-rod" aria-hidden="true"></span>
+                <span class="lever-handle" aria-hidden="true"></span>
+                <span class="lever-plate"><b>2</b> Points</span>
+              </button>
+            </div>
+            <div class="lever-col lever-col--spare" aria-hidden="true">
+              <span class="lamp lamp--quiet"></span>
+              <span class="lever lever--spare"><span class="lever-slot"></span><span class="lever-rod"></span><span class="lever-handle"></span><span class="lever-plate"><b>3</b> Spare</span></span>
+            </div>
+            <div class="lever-col lever-col--spare" aria-hidden="true">
+              <span class="lamp lamp--quiet"></span>
+              <span class="lever lever--spare"><span class="lever-slot"></span><span class="lever-rod"></span><span class="lever-handle"></span><span class="lever-plate"><b>4</b> Spare</span></span>
+            </div>
+          </div>
+
+          <div class="slip">
+            <span class="slip-clip" aria-hidden="true"></span>
+            <p class="slip-from" id="slip-from">Your order</p>
+            <label class="slip-label" for="order">Order for <strong id="slip-target">docs · docs-writer</strong></label>
+            <input class="slip-input" id="order" name="order" maxlength="120" spellcheck="false" value="Explain what you're doing in two lines.">
+            <div class="chips" role="group" aria-label="Quick orders">
+              <button type="button" class="chip" data-order="Continue.">Continue</button>
+              <button type="button" class="chip" data-order="Run the tests and tell me what fails.">Run the tests</button>
+              <button type="button" class="chip" data-order="Explain what you're doing in two lines.">Explain what you're doing</button>
+            </div>
+          </div>
+
+          <div class="pm">
+            <p class="bubble" id="bubble" aria-live="polite">psst. I'm Points. I keep your agents off each other's tracks.</p>
+            <svg class="pm-figure" viewBox="0 0 80 96" aria-hidden="true">
+              <ellipse cx="40" cy="92" rx="24" ry="3.5" class="pm-shadow"/>
+              <path class="pm-coat" d="M18 92c0-20 6-34 22-34s22 14 22 34z"/>
+              <path class="pm-shirt" d="M34 58h12l-6 12z"/>
+              <path class="pm-coat-line" d="M40 70v20"/>
+              <circle class="pm-button" cx="40" cy="76" r="1.4"/><circle class="pm-button" cx="40" cy="83" r="1.4"/>
+              <g class="pm-arm">
+                <path class="pm-coat" d="M58 66c6 2 9 8 8 16l-6 1c0-6-1-9-5-11z"/>
+                <rect class="pm-lamp-body" x="58" y="80" width="11" height="12" rx="2"/>
+                <circle class="pm-lamp-lens" id="pm-lens" cx="63.5" cy="86" r="3.3"/>
+                <path class="pm-lamp-handle" d="M59.5 80c0-4 8-4 8 0"/>
+              </g>
+              <circle class="pm-face" cx="40" cy="42" r="15"/>
+              <circle class="pm-face" cx="25.5" cy="43" r="3"/><circle class="pm-face" cx="54.5" cy="43" r="3"/>
+              <g class="pm-eyes"><ellipse cx="34.5" cy="42" rx="1.7" ry="2.1"/><ellipse cx="45.5" cy="42" rx="1.7" ry="2.1"/></g>
+              <path class="pm-tache" d="M31 49.5c3-3 6-2.4 9-.8 3-1.6 6-2.2 9 .8-3 1.6-6 1.4-9-.2-3 1.6-6 1.8-9 .2z"/>
+              <path class="pm-cap" d="M24 33c0-9 7-14 16-14s16 5 16 14z"/>
+              <path class="pm-visor" d="M22 33.5h36c-2 3.6-7 4.8-18 4.8s-16-1.2-18-4.8z"/>
+              <rect class="pm-badge" x="36.5" y="25" width="7" height="4.5" rx="1"/>
+            </svg>
+          </div>
+        </div>
+      </form>
+      <p class="hint">Pull a lever with a click, or focus it and press Space. Start typing anywhere to write the order. Click an agent's box to send it orders instead.</p>
+    </div>
+  </section>
+
+  <!-- ============ What it does ============ -->
+  <section class="section" id="what" aria-labelledby="what-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="what-title">What it does</h2>
+        <p>A working timetable for the box. Each lever does one job, and the ones that need you are the only things in colour.</p>
+      </div>
+
+      <ol class="timetable">
+        <li class="tt-row">
+          <span class="tt-plate">1</span>
+          <div class="tt-body"><h3>See every agent</h3><p>Every session on your Mac, from any terminal or the desktop app, grouped by project. Each row says what it's working on, which file, and which model it runs on.</p></div>
+          <span class="tt-where">Agents list</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">2</span>
+          <div class="tt-body"><h3>Needs you, first <span class="tt-lamp" aria-hidden="true"></span></h3><p>Agents waiting for you or stuck rise to the top. The menu bar shows how many, and a notification tells you the moment one starts waiting.</p></div>
+          <span class="tt-where">List, menu bar, notifications</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">3</span>
+          <div class="tt-body"><h3>Two on one file</h3><p>When two agents edit the same file, you see it before their changes collide.</p></div>
+          <span class="tt-where">Agents list, wall</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">4</span>
+          <div class="tt-body"><h3>Go</h3><p>One click takes you to that agent: its tab in Pointsman, its Terminal or iTerm tab, or its app window.</p></div>
+          <span class="tt-where">Every row</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">5</span>
+          <div class="tt-body"><h3>Send orders</h3><p>Type an order, or tap Continue, Run the tests or Explain what you're doing. It goes straight to that agent, and only when the agent is at its prompt.</p></div>
+          <span class="tt-where">Wall tiles</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">6</span>
+          <div class="tt-body"><h3>The wall</h3><p>A wall of live tiles, one per agent: its latest steps, errors and replies as they happen, and a live screen for agents running inside Pointsman.</p></div>
+          <span class="tt-where">Agents, Wall</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">7</span>
+          <div class="tt-body"><h3>A commander</h3><p>An assistant agent that watches the whole board and proposes orders. Each one waits for your Send.</p></div>
+          <span class="tt-where">Top of Agents</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">8</span>
+          <div class="tt-body"><h3>Teams and battalions</h3><p>A lieutenant agent with a mission calls in soldier agents. They message each other through Pointsman, and battalions group teams under one objective.</p></div>
+          <span class="tt-where">Teams</span>
+        </li>
+      </ol>
+
+      <div class="box-list">
+        <div><h3 class="box-list-title">Also in the box</h3><p class="box-list-note">The smaller things that make it something you keep open all day.</p></div>
+        <dl class="parts">
+          <div><dt>Cost per agent</dt><dd>Tokens and an estimated price for each session.</dd></div>
+          <div><dt>Ports</dt><dd>Every port open on your Mac, which agent started it. Open it or stop it.</dd></div>
+          <div><dt><kbd>⌘K</kbd> find anything</dt><dd>An agent, a port, a view, an action.</dd></div>
+          <div><dt>Ended recently</dt><dd>Sessions from the last week, one click from picking up where they left off.</dd></div>
+          <div><dt>Model and effort advice</dt><dd>Describe a task, get a model and effort with the reason and the price.</dd></div>
+          <div><dt>Discover</dt><dd>New plugins, skills and tools on GitHub, and a box to find one for a task.</dd></div>
+          <div><dt>Copy brief</dt><dd>A handoff note for any agent, to paste into another.</dd></div>
+          <div><dt>Menu bar and dark mode</dt><dd>Who needs you, from the menu bar. Dark mode follows your Mac.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Chain of command ============ -->
+  <section class="section section--command" id="command" aria-labelledby="command-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="command-title">The chain of command</h2>
+        <p>Give a team a mission. Its lieutenant plans the work and calls in soldiers. They talk to each other through Pointsman, and every message carries a stamp with who said it.</p>
+      </div>
+
+      <div class="command">
+        <div class="tree-wrap" id="tree-wrap">
+          <ol class="tree" id="tree">
+            <li data-node="commander" data-name="commander" data-role="commander">
+              <div class="node"><span class="desc">commander</span><p class="note"><strong>Commander.</strong> Watches every agent and proposes orders. You approve each one.</p></div>
+              <ol>
+                <li data-node="battalion" data-name="Battalion Launch" data-role="battalion">
+                  <div class="node"><span class="desc desc--plate">Battalion Launch</span><p class="note"><strong>Objective:</strong> ship sign-in for v1.</p></div>
+                  <ol>
+                    <li data-node="api-lt" data-name="lieutenant" data-role="lieutenant" data-team="Team api">
+                      <div class="node"><span class="desc">lieutenant</span><p class="note"><strong>Team api.</strong> Mission: move sessions to signed cookies.</p></div>
+                      <ol>
+                        <li data-node="api-s1" data-name="soldier-1" data-role="soldier" data-team="Team api"><div class="node"><span class="desc">soldier-1</span><p class="note">Writes the migration.</p></div></li>
+                        <li data-node="api-s2" data-name="soldier-2" data-role="soldier" data-team="Team api"><div class="node"><span class="desc">soldier-2</span><p class="note">Updates the tests.</p></div></li>
+                      </ol>
+                    </li>
+                    <li data-node="web-lt" data-name="lieutenant" data-role="lieutenant" data-team="Team web">
+                      <div class="node"><span class="desc">lieutenant</span><p class="note"><strong>Team web.</strong> Mission: a new sign-in screen.</p></div>
+                      <ol>
+                        <li data-node="web-s1" data-name="soldier-1" data-role="soldier" data-team="Team web"><div class="node"><span class="desc">soldier-1</span><p class="note">Builds the form.</p></div></li>
+                      </ol>
+                    </li>
+                  </ol>
+                </li>
+              </ol>
+            </li>
+          </ol>
+          <span class="chain-token" id="chain-token" aria-hidden="true"></span>
+        </div>
+
+        <div class="wire">
+          <div class="mode">
+            <span class="mode-label" id="mode-label">Messages between members</span>
+            <div class="switch" role="group" aria-labelledby="mode-label">
+              <button type="button" class="switch-btn" data-mode="auto" aria-pressed="true">Auto</button>
+              <button type="button" class="switch-btn" data-mode="ask" aria-pressed="false">Ask</button>
+            </div>
+            <p class="mode-note" id="mode-note">Auto: messages go straight through, stamped and guarded.</p>
+          </div>
+          <ol class="wire-list" id="wire" aria-label="Messages through Pointsman"></ol>
+        </div>
+      </div>
+
+      <ul class="guards">
+        <li><h3>Only at the prompt</h3><p>A message is typed into an agent only when it's idle at its prompt, never into a permission question. Busy agents get it when they're done.</p></li>
+        <li><h3>Loops are held</h3><p>Two agents bouncing the same message, or more than six a minute, and Pointsman stops passing them on.</p></li>
+        <li><h3>Always stamped</h3><p>Nothing reaches an agent without a stamp saying who sent it, like <span class="stamp">[Message from soldier-2 (soldier) via Pointsman]</span>.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ Private ============ -->
+  <section class="section" id="private" aria-labelledby="private-title">
+    <div class="wrap private">
+      <div class="section-head">
+        <h2 id="private-title">Nothing leaves your Mac.</h2>
+        <p>The line ends here. Pointsman reads the files your agents already keep and draws them on your screen. There's no account and no server to send them to.</p>
+      </div>
+      <div class="route" role="img" aria-label="Session files on your Mac go to Pointsman, then to your screen, and the line ends. A side line to GitHub search is used only when you ask.">
+        <div class="route-main">
+          <div class="stop"><span class="stop-mark"></span><strong>Session files</strong><span>already in your home folder</span></div>
+          <div class="stop stop--box"><span class="stop-mark stop-mark--box"><img src="assets/logo.svg" alt="" width="26" height="26"></span><strong>Pointsman</strong><span>reads them, never writes</span></div>
+          <div class="stop"><span class="stop-mark"></span><strong>Your screen</strong><span>and nowhere else</span></div>
+          <div class="buffer" aria-hidden="true">
+            <svg viewBox="0 0 40 48"><path d="M6 44V10h28v34M6 18h28M10 10V4h20v6" /><rect x="2" y="44" width="36" height="3" rx="1.5"/></svg>
+          </div>
+        </div>
+        <div class="route-spur"><span class="spur-line" aria-hidden="true"></span><p><strong>GitHub search</strong>, through your own <code>gh</code>, only when you ask. Google searches open in your browser.</p></div>
+      </div>
+      <ul class="facts">
+        <li>No account, no telemetry.</li>
+        <li>It never runs an install for you. Suggested commands are copied for you to paste.</li>
+        <li>It only reads your agents' folder. It never writes to it.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ How it works ============ -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="how-title">How it works</h2></div>
+      <ol class="stations">
+        <li><span class="station-mark" aria-hidden="true"></span><h3>Open Pointsman</h3><p>Download it and open it. It sits in your menu bar too.</p></li>
+        <li><span class="station-mark" aria-hidden="true"></span><h3>Run agents your usual way</h3><p>Any terminal, or the desktop app. Pointsman finds them within two seconds, nothing to set up.</p></li>
+        <li><span class="station-mark station-mark--lit" aria-hidden="true"></span><h3>Act when a lamp lights</h3><p>Go to the agent, send it an order, or approve what the commander suggests.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-wrap">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details><summary>Is it free?</summary><p>Yes. Pointsman is open source under the MIT license. No account, no paid tier.</p></details>
+        <details><summary>Which agents does it see?</summary><p>Every session of the coding agent CLI it reads today, started from any terminal or from its desktop app. Adapters for more coding agents are on the roadmap.</p></details>
+        <details><summary>Does it send my code or prompts anywhere?</summary><p>No. It reads session files on your Mac and shows them on your screen. The only network use is GitHub search through your own <code>gh</code>, when you ask for it.</p></details>
+        <details><summary>Can it type into my agents without me?</summary><p>Orders you type go to the agent you picked. The commander's ideas wait for your Send. Team members message each other on their own only in Auto mode, always stamped, and only when the receiver is at its prompt. Switch a team to Ask and every message waits for you.</p></details>
+        <details><summary>How does it know an agent is stuck?</summary><p>Three failed tool calls in a row, or the same file edited five times in twenty steps. It's a rule of thumb, and it lights the lamp so you can take a look.</p></details>
+        <details><summary>Does it install anything?</summary><p>Never on its own. When it suggests a plugin or a tool, it copies the command for you to paste, and the built-in assistant asks before it runs anything.</p></details>
+        <details><summary>Windows or Linux?</summary><p>macOS comes first. Windows and Linux builds exist but haven't been tested yet.</p></details>
+        <details><summary>Why the name?</summary><p>A pointsman switches the railway tracks so trains don't collide. Your agents are the trains.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Download ============ -->
+  <section class="section section--get" id="download" aria-labelledby="get-title">
+    <div class="wrap">
+      <div class="sign">
+        <span class="screw screw--tl" aria-hidden="true"></span><span class="screw screw--tr" aria-hidden="true"></span>
+        <span class="screw screw--bl" aria-hidden="true"></span><span class="screw screw--br" aria-hidden="true"></span>
+        <img class="sign-logo" src="assets/logo.svg" width="72" height="72" alt="">
+        <h2 id="get-title">Keep every agent on its own track.</h2>
+        <p>Free and open source. Get the latest release for your Mac, or build it yourself with npm.</p>
+        <div class="cta-row cta-row--center">
+          <a class="btn btn--cream" href="https://github.com/ft-prince/pointsman/releases">
+            <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 9 10 13.5 14.5 9M4 16.5h12"/></svg>
+            Download for macOS
+          </a>
+          <a class="btn btn--ghost" href="https://github.com/ft-prince/pointsman">View on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <div class="foot-brand">
+      <img src="assets/logo.svg" width="26" height="26" alt="">
+      <p><strong>Pointsman</strong>. Named after the railway pointsman who switches the tracks so trains don't collide.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Project">
+      <a href="https://github.com/ft-prince/pointsman">GitHub</a>
+      <a href="https://github.com/ft-prince/pointsman/releases">Releases</a>
+      <a href="https://github.com/ft-prince/pointsman/blob/main/LICENSE">MIT license</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

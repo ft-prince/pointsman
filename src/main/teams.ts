@@ -288,7 +288,7 @@ export async function tickTeams(): Promise<Team[]> {
     // queued messages go in once their target is idle
     for (const q of team.log.filter((m) => m.status === 'queued'))
       team = log(team, tryDeliver(team, q))
-    const lines = (await readFile(pathsOf(id).inbox, 'utf8').catch(() => '')).split('\n')
+    const lines = completeLines(await readFile(pathsOf(id).inbox, 'utf8').catch(() => ''))
     const from = handled.get(id) ?? 0
     handled.set(id, lines.length)
     lines.slice(from).forEach((line, i) => {
@@ -312,6 +312,15 @@ export async function tickTeams(): Promise<Team[]> {
     }
   }
   return [...teams.values()]
+}
+
+/**
+ * Only lines that end in a newline: an empty inbox is zero lines (counting it as one skipped the first message),
+ * and a line still being written is left for the next tick.
+ */
+export function completeLines(text: string): string[] {
+  const parts = text.split('\n')
+  return parts.slice(0, -1)
 }
 
 /** For the commander's situation report. */
