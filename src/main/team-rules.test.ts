@@ -60,6 +60,20 @@ describe('parseLine', () => {
     expect(parseLine('not json', team(), 'x', 5)).toBeUndefined()
   })
 
+  it("lets lieutenants address another team's lieutenant, soldiers not", () => {
+    expect(
+      parseLine(
+        '{"from":"lieutenant","to":"lieutenant@web-9c1d","text":"API ready"}',
+        team(),
+        'x',
+        5
+      )?.to
+    ).toBe('lieutenant@web-9c1d')
+    expect(
+      parseLine('{"from":"soldier-1","to":"lieutenant@web-9c1d","text":"hi"}', team(), 'x', 5)
+    ).toBeUndefined()
+  })
+
   it('lets only the lieutenant ask for a soldier', () => {
     expect(parseLine('{"from":"lieutenant","spawn":"write docs"}', team(), 'x', 5)?.spawn).toBe(
       'write docs'

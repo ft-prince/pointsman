@@ -11,6 +11,7 @@ import type {
   ModelAlias,
   Effort,
   RepoFilter,
+  Battalion,
   Team,
   TeamMode,
   TrendingTopic,
@@ -44,7 +45,8 @@ export interface PointsmanApi {
     create(
       cwd: string,
       mission: string,
-      start?: { model?: ModelAlias; effort?: Effort }
+      start?: { model?: ModelAlias; effort?: Effort },
+      battalion?: Battalion
     ): Promise<Team>
     /** add a soldier under the team's lieutenant (max 4 per team) */
     addSoldier(teamId: string, task?: string): Promise<void>

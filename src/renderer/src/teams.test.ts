@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionView, Team, TeamMember, TeamMessage } from '../../shared/types'
 import {
+  isAskingInTab,
+  groupByBattalion,
   canAddSoldier,
   LOG_PREVIEW,
   logLine,
@@ -237,5 +239,48 @@ describe('queued messages', () => {
         status: 'queued'
       })
     ).toBe('Queued: goes in when it’s back at its prompt')
+  })
+})
+
+describe('groupByBattalion', () => {
+  it('puts teams under their battalion, loose teams last', () => {
+    const t = (id: string, battalion?: string): Team =>
+      ({
+        id,
+        battalion,
+        mission: id,
+        cwd: '/x',
+        project: 'x',
+        mode: 'auto',
+        members: [],
+        log: []
+      }) as Team
+    const groups = groupByBattalion(
+      [t('a', 'Launch'), t('b'), t('c', 'Launch')],
+      [{ name: 'Launch', objective: 'Ship' }]
+    )
+    expect(groups.map((g) => [g.name, g.objective, g.teams.map((x) => x.id)])).toEqual([
+      ['Launch', 'Ship', ['a', 'c']],
+      [undefined, undefined, ['b']]
+    ])
+  })
+})
+
+describe('isAskingInTab', () => {
+  const m = {
+    name: 'lieutenant',
+    role: 'lieutenant' as const,
+    ptyId: '1',
+    pid: 7,
+    alive: true,
+    startedAt: 0
+  }
+  it('flags a member with no session long after it started', () => {
+    expect(isAskingInTab(m, [], 20_000)).toBe(true)
+  })
+  it('stays quiet while it is starting, once it has a session, or after it ended', () => {
+    expect(isAskingInTab(m, [], 5_000)).toBe(false)
+    expect(isAskingInTab(m, [{ pid: 7 } as SessionView], 20_000)).toBe(false)
+    expect(isAskingInTab({ ...m, alive: false }, [], 20_000)).toBe(false)
   })
 })

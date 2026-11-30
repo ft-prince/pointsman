@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type {
+  Battalion,
   Effort,
   ModelAlias,
   PtyInfo,
@@ -24,6 +25,7 @@ import {
   decide,
   MAX_SOLDIERS,
   memberPrompt,
+  otherTeam,
   parseLine,
   rosterText,
   stamped,
@@ -48,6 +50,17 @@ const teams = new Map<string, Team>()
 /** inbox lines already handled, per team */
 const handled = new Map<string, number>()
 const rosters = new Map<string, string>()
+const battalions = new Map<string, Battalion>()
+
+export const listBattalions = (): Battalion[] => [...battalions.values()]
+
+const battalionOf = (team: Team): { objective?: string; teams: Team[] } | undefined =>
+  team.battalion
+    ? {
+        objective: battalions.get(team.battalion)?.objective,
+        teams: [...teams.values()].filter((t) => t.battalion === team.battalion)
+      }
+    : undefined
 
 export const initTeams = (d: TeamDeps): void => {
   deps = d
@@ -85,7 +98,7 @@ function member(
       model: start.model,
       effort: start.effort,
       name: `${team.project} ${name}`,
-      system: memberPrompt(team, name, role, pathsOf(team.id))
+      system: memberPrompt(team, name, role, pathsOf(team.id), battalionOf(team))
     }
   })
   const m: TeamMember = {
@@ -95,7 +108,8 @@ function member(
     pid: info.pid,
     parent: role === 'soldier' ? 'lieutenant' : undefined,
     task,
-    alive: true
+    alive: true,
+    startedAt: Date.now()
   }
   return put({ ...team, members: [...team.members, m] })
 }
@@ -103,8 +117,16 @@ function member(
 export async function createTeam(
   cwd: string,
   mission: string,
-  start: { model?: ModelAlias; effort?: Effort } = {}
+  start: { model?: ModelAlias; effort?: Effort } = {},
+  battalion?: Battalion
 ): Promise<Team> {
+  if (battalion) {
+    const known = battalions.get(battalion.name)
+    battalions.set(battalion.name, {
+      name: battalion.name,
+      objective: battalion.objective || known?.objective
+    })
+  }
   const project = basename(cwd) || cwd
   const id = `${project
     .toLowerCase()
@@ -112,7 +134,16 @@ export async function createTeam(
     .slice(0, 24)}-${randomBytes(2).toString('hex')}`
   await mkdir(join(commanderDir(), 'teams', id), { recursive: true })
   await writeFile(pathsOf(id).inbox, '')
-  const team = put({ id, mission, cwd, project, mode: 'auto', members: [], log: [] })
+  const team = put({
+    id,
+    battalion: battalion?.name,
+    mission,
+    cwd,
+    project,
+    mode: 'auto',
+    members: [],
+    log: []
+  })
   return member(team, 'lieutenant', 'lieutenant', mission, start)
 }
 
@@ -174,8 +205,35 @@ function targetTab(team: Team, to: string): { ptyId: string; pid: number } | und
   return m && { ptyId: m.ptyId, pid: m.pid }
 }
 
+/** lieutenant@<team>: only between teams of the same battalion, typed into that team's lieutenant. */
+function deliverAcross(team: Team, msg: TeamMessage, targetId: string): TeamMessage {
+  const target = teams.get(targetId)
+  if (!target || !team.battalion || target.battalion !== team.battalion)
+    return { ...msg, status: 'held', note: `${targetId} isn't a team in this battalion` }
+  const lieutenant = target.members.find((m) => m.role === 'lieutenant' && m.alive)
+  if (!lieutenant) return { ...msg, status: 'held', note: `${targetId} has no lieutenant running` }
+  const state = need()
+    .sessions()
+    .find((s) => s.pid === lieutenant.pid)?.status
+  if (state !== 'idle')
+    return { ...msg, status: 'queued', note: `${targetId}'s lieutenant is busy` }
+  const d = need()
+  d.write(lieutenant.ptyId, stamped({ ...msg, from: `lieutenant@${team.id}` }, 'lieutenant'))
+  setTimeout(() => d.write(lieutenant.ptyId, '\r'), SUBMIT_DELAY_MS)
+  log(target, {
+    ...msg,
+    id: `x${team.id}-${msg.id}`,
+    from: `lieutenant@${team.id}`,
+    to: 'lieutenant',
+    status: 'delivered'
+  })
+  return { ...msg, status: 'delivered', note: undefined }
+}
+
 /** Type it in when the target is idle at its prompt; otherwise it stays queued for a later tick. */
 function tryDeliver(team: Team, msg: TeamMessage): TeamMessage {
+  const across = otherTeam(msg.to)
+  if (across) return deliverAcross(team, msg, across)
   if (msg.spawn) {
     addSoldier(team.id, msg.spawn)
     return { ...msg, status: 'delivered' }

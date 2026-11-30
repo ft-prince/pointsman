@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agentCommand, shellQuote } from './pty'
+import { agentCommand, shellArgs, shellQuote } from './pty'
 
 describe('shellQuote', () => {
   it('wraps plain text in single quotes', () => {
@@ -46,5 +46,20 @@ describe('agentCommand', () => {
     const cmd = agentCommand({ assistant: true, model: 'sonnet' })
     expect(cmd).toContain("--name 'Commander'")
     expect(cmd).toContain('--append-system-prompt')
+  })
+})
+
+describe('shellArgs', () => {
+  it('hands an agent to the shell as its command instead of typing it', () => {
+    expect(shellArgs({ agent: { model: 'haiku' } })).toEqual([
+      '-l',
+      '-i',
+      '-c',
+      'exec claude --model haiku'
+    ])
+  })
+
+  it('starts a plain interactive login shell for a terminal tab', () => {
+    expect(shellArgs({})).toEqual(['-l'])
   })
 })

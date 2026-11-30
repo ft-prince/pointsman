@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { MODEL_ALIASES } from '../../../shared/types'
-import type { Effort, ModelAlias } from '../../../shared/types'
+import type { Effort, ModelAlias, Battalion } from '../../../shared/types'
 import { advise, MODEL_INFO } from '../advisor'
 import { folderLabel, plainError } from '../format'
 import { Icon } from './Icon'
@@ -11,8 +11,15 @@ interface Props {
   /** folders of running agents, most recent first */
   folders: string[]
   initialFolder?: string
-  onStart: (cwd: string, mission: string, start: { model?: ModelAlias; effort?: Effort }) => void
+  onStart: (
+    cwd: string,
+    mission: string,
+    start: { model?: ModelAlias; effort?: Effort },
+    battalion?: Battalion
+  ) => void
   onClose: () => void
+  /** battalions that exist, to join one */
+  battalions?: Battalion[]
 }
 
 /** Follow the advisor: the default. */
@@ -21,6 +28,7 @@ const MODEL_OPTIONS = [AUTO, ...MODEL_ALIASES] as const
 type ModelOption = (typeof MODEL_OPTIONS)[number]
 
 export function NewTeamDialog({
+  battalions,
   folders,
   initialFolder,
   onStart,
@@ -33,6 +41,9 @@ export function NewTeamDialog({
 
   const [folder, setFolder] = useState(initialFolder ?? folders[0] ?? '')
   const [mission, setMission] = useState('')
+  const [unit, setUnit] = useState('')
+  const [objective, setObjective] = useState('')
+  const known = battalions?.find((b) => b.name === unit.trim())
   const [modelChoice, setModelChoice] = useState<ModelAlias | null>(null)
   const [pickError, setPickError] = useState<string | null>(null)
 
@@ -68,7 +79,13 @@ export function NewTeamDialog({
   const submit = (e: React.FormEvent): void => {
     e.preventDefault()
     if (!folder || !trimmedMission) return
-    onStart(folder, trimmedMission, { model: modelChoice ?? advice.model, effort: advice.effort })
+    const name = unit.trim()
+    onStart(
+      folder,
+      trimmedMission,
+      { model: modelChoice ?? advice.model, effort: advice.effort },
+      name ? { name, objective: objective.trim() || known?.objective } : undefined
+    )
   }
 
   const pickModel = (option: ModelOption): void => setModelChoice(option === AUTO ? null : option)
@@ -134,6 +151,40 @@ export function NewTeamDialog({
             value={mission}
             onChange={(e) => setMission(e.target.value)}
           />
+        </div>
+
+        <div className="dlg-field">
+          <label className="dlg-label" htmlFor={`${missionId}-unit`}>
+            Battalion{' '}
+            <span className="muted">
+              (optional: teams in one battalion share an objective and talk)
+            </span>
+          </label>
+          <input
+            id={`${missionId}-unit`}
+            className="input"
+            list={`${missionId}-units`}
+            placeholder="e.g. Launch"
+            maxLength={60}
+            value={unit}
+            onChange={(e) => setUnit(e.target.value)}
+          />
+          <datalist id={`${missionId}-units`}>
+            {(battalions ?? []).map((b) => (
+              <option key={b.name} value={b.name} />
+            ))}
+          </datalist>
+          {unit.trim() && !known && (
+            <input
+              className="input"
+              placeholder="Its objective, e.g. Ship the new checkout by Friday"
+              maxLength={300}
+              value={objective}
+              onChange={(e) => setObjective(e.target.value)}
+              aria-label="Battalion objective"
+            />
+          )}
+          {known?.objective && <p className="note">Objective: {known.objective}</p>}
         </div>
 
         <div className="dlg-advice" aria-live="polite">

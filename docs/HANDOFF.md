@@ -49,6 +49,17 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 - **Ports:** `lsof -nP -iTCP -sTCP:LISTEN` parsed by `parseLsof`; command/cwd/agent per pid cached 30 s; the agent is
   found by walking the program's parent processes to a live session pid. `ports.stop` re-lists, only accepts a pid
   that holds a port, asks natively, then SIGTERM. Demo mode shows `DEMO_PORTS` and never stops anything.
+- **Battalions**: a named group of teams with one objective (`Battalion`, `Team.battalion`, `RadarSnapshot.battalions`;
+  New team has an optional battalion field). Lieutenants in a battalion message each other as `lieutenant@<team id>`
+  (`otherTeam` in team-rules.ts, `deliverAcross` in teams.ts, same battalion only). Teams show grouped by battalion
+  on both Agents layouts (list and wall). The commander's report lists battalions first.
+- **Agents start as the shell's command** (`shellArgs` in pty.ts: `$SHELL -l -i -c 'exec claude …'`), not typed into
+  a shell: typing raced shell startup and long team instructions lost their Enter (found in a real team test).
+- A team member with no session 15 s after its tab started shows "Needs you in its tab" (`isAskingInTab`): the agent's
+  first-run "trust this folder?" question in a new folder looks exactly like that. Pointsman never answers it.
+- Transcript history (journeys, task lists) is read incrementally (`history.ts`, `history-keep.ts`): ~1.6 ms per
+  update on a 120 MB transcript instead of ~414 ms; state pruned with the other caches.
+- `marketing/`: messaging, GitHub copy, launch posts, demo script, og-image (no vendor name anywhere).
 - **Teams** (`src/main/teams.ts` state + routing, `team-rules.ts` pure rules + tests; UI `components/Teams.tsx`,
   `NewTeamDialog.tsx`, `teams.ts`): a team = a lieutenant agent with a mission + up to 4 soldiers, all dock tabs started
   by main (announced to the renderer over `pty:created`). Each member gets standing instructions (`memberPrompt`,

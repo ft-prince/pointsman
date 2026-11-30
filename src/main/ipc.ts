@@ -36,7 +36,7 @@ import { addSoldier, approve, createTeam, dismiss, initTeams, setMode, stopTeam 
 import { getJourney, getPlans } from './history'
 import { createPty, killPty, listPtys, ptyForPids, resizePty, writePty, type Send } from './pty'
 import { inventory, rescan } from './toolbox'
-import { type RadarSnapshot } from '../shared/types'
+import type { Battalion, RadarSnapshot } from '../shared/types'
 
 /** Log with context, then rethrow so the renderer's promise rejects. */
 function logged<A extends unknown[], R>(name: string, fn: (...args: A) => Promise<R> | R) {
@@ -290,6 +290,20 @@ function registerDiscover(): void {
 }
 
 const MAX_MISSION_LENGTH = 4000
+const MAX_BATTALION_NAME = 60
+const MAX_OBJECTIVE = 300
+
+function battalion(v: unknown): Battalion | undefined {
+  if (v === undefined || v === null) return undefined
+  if (typeof v !== 'object') return fail('battalion')
+  const b = v as Record<string, unknown>
+  const name = oneLine(str(b.name, 'battalion name', MAX_BATTALION_NAME, 1))?.trim()
+  if (!name) return fail('battalion name (empty)')
+  return {
+    name,
+    objective: oneLine(optStr(b.objective, 'objective', MAX_OBJECTIVE))?.trim() || undefined
+  }
+}
 
 function registerTeams(
   getWindow: () => BrowserWindow | null,
@@ -310,13 +324,13 @@ function registerTeams(
   const teamId = (v: unknown): string => str(v, 'team id', MAX_ID_LENGTH, 1)
   ipcMain.handle(
     'teams:create',
-    logged('teams.create', async (c: unknown, m: unknown, st: unknown) => {
+    logged('teams.create', async (c: unknown, m: unknown, st: unknown, b: unknown) => {
       const cwd = str(c, 'path', MAX_PATH_LENGTH, 1)
       if (!isDirectory(cwd)) return fail('path (not a directory)')
       const mission = oneLine(str(m, 'mission', MAX_MISSION_LENGTH, 1))?.trim()
       if (!mission) return fail('mission (empty)')
       const start = agentStart(st) ?? {}
-      return createTeam(cwd, mission, { model: start.model, effort: start.effort })
+      return createTeam(cwd, mission, { model: start.model, effort: start.effort }, battalion(b))
     })
   )
   ipcMain.handle(

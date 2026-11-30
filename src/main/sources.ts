@@ -15,6 +15,7 @@ import {
   type TranscriptSummary
 } from './radar'
 import type { RadarSnapshot, SessionView } from '../shared/types'
+import { pruneHistory } from './history'
 import { pruneUsage, sessionUsage } from './usage'
 
 export const AGENT_DIR = join(homedir(), '.claude')
@@ -156,6 +157,7 @@ export async function takeSnapshot(now = Date.now()): Promise<RadarSnapshot> {
   )
   for (const path of [...cache.keys()]) if (!live.has(path)) cache.delete(path)
   pruneUsage(live)
+  pruneHistory(live)
   return {
     at: now,
     sessions,

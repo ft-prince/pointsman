@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Pointsman OG image. Warm neutrals from styles/app.css, one signal colour (#d9441f) for the lamp that needs you. -->
+  <rect width="1200" height="630" fill="#f5f4f1"/>
+
+  <!-- logo + wordmark -->
+  <g transform="translate(80 72) scale(0.875)">
+    <rect width="64" height="64" rx="15" fill="#1d1b18"/>
+    <g stroke="#f3efe6" stroke-linecap="round" fill="none">
+      <path d="M14 50h14M14 43h14" stroke-width="2.5" opacity="0.45"/>
+      <path d="M21 58V8" stroke-width="5"/>
+      <path d="M21 40c0-14 16-16 18-32" stroke-width="5"/>
+      <path d="M47 50v8" stroke-width="3"/>
+    </g>
+    <circle cx="47" cy="42" r="7" fill="#ff5a1f"/>
+    <circle cx="45" cy="40" r="2.2" fill="#ffd2bf"/>
+  </g>
+  <text x="152" y="113" font-family="Overpass, -apple-system, 'SF Pro Display', system-ui, sans-serif" font-size="34" font-weight="800" letter-spacing="-0.5" fill="#1c1b19">Pointsman</text>
+
+  <!-- pitch -->
+  <text font-family="Overpass, -apple-system, 'SF Pro Display', system-ui, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.6" fill="#1c1b19">
+    <tspan x="76" y="236">One calm desk for every</tspan>
+    <tspan x="76" y="314">coding agent you run.</tspan>
+  </text>
+  <text x="80" y="372" font-family="Overpass, -apple-system, 'SF Pro Text', system-ui, sans-serif" font-size="26" font-weight="400" fill="#57534d">Free and open source, for Mac. Your sessions never leave it.</text>
+
+  <!-- signal-box panel: a track diagram, one lamp lit -->
+  <rect x="80" y="404" width="1040" height="180" rx="14" fill="#ffffff" stroke="#e7e4de" stroke-width="1.5"/>
+  <g font-family="'Overpass Mono', ui-monospace, 'SF Mono', Menlo, monospace" font-size="15" fill="#6f6a62">
+    <!-- tracks: main line, a passing loop below, a siding above ending at a buffer stop -->
+    <g stroke="#1c1b19" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M116 500H1084"/>
+      <path d="M300 500c40 0 50 40 90 40H560c40 0 50-40 90-40"/>
+      <path d="M740 500c40 0 50-40 90-40H1000"/>
+      <path d="M1000 450v20"/>
+    </g>
+    <g stroke="#d6d2ca" stroke-width="2" stroke-linecap="round">
+      <path d="M116 490v20M132 490v20M148 490v20"/>
+      <path d="M1052 490v20M1068 490v20M1084 490v20"/>
+    </g>
+
+    <!-- trains (agents) -->
+    <rect x="186" y="493" width="64" height="14" rx="7" fill="#57534d"/>
+    <rect x="420" y="533" width="64" height="14" rx="7" fill="#57534d"/>
+    <rect x="860" y="453" width="64" height="14" rx="7" fill="#1c1b19"/>
+
+    <!-- lamps: clear ones unlit, the one that needs you lit -->
+    <circle cx="700" cy="500" r="7" fill="#f5f4f1" stroke="#d6d2ca" stroke-width="2"/>
+    <circle cx="520" cy="540" r="7" fill="#f5f4f1" stroke="#d6d2ca" stroke-width="2"/>
+    <circle cx="962" cy="460" r="15" fill="#fbe9e2"/>
+    <circle cx="962" cy="460" r="8" fill="#d9441f"/>
+    <circle cx="959.5" cy="457.5" r="2.4" fill="#ffd2bf"/>
+
+    <!-- labels -->
+    <text x="186" y="478">orders pagination · working</text>
+    <text x="420" y="572">refund webhooks · working</text>
+    <text x="1084" y="440" text-anchor="end" fill="#d9441f" font-weight="700">new hero section · needs you</text>
+  </g>
+</svg>

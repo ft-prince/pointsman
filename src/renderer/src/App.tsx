@@ -226,6 +226,7 @@ export default function App(): React.JSX.Element {
                   onSent={(p) => showToast(`Sent to ${p.name}.`)}
                 />
                 <Teams
+                  battalions={snap?.battalions ?? []}
                   teams={snap?.teams ?? []}
                   sessions={snap?.sessions ?? []}
                   onOpenTab={showTab}
@@ -249,11 +250,21 @@ export default function App(): React.JSX.Element {
                 onError={showToast}
                 switcher={switcher}
                 above={
-                  <Orders
-                    proposals={snap?.proposals ?? []}
-                    onError={showToast}
-                    onSent={(p) => showToast(`Sent to ${p.name}.`)}
-                  />
+                  <>
+                    <Orders
+                      proposals={snap?.proposals ?? []}
+                      onError={showToast}
+                      onSent={(p) => showToast(`Sent to ${p.name}.`)}
+                    />
+                    <Teams
+                      battalions={snap?.battalions ?? []}
+                      teams={snap?.teams ?? []}
+                      sessions={snap?.sessions ?? []}
+                      onOpenTab={showTab}
+                      onNewTeam={() => setTeamDialog(true)}
+                      onError={showToast}
+                    />
+                  </>
                 }
                 ptys={term.ptys}
                 openTab={showTab}
@@ -308,11 +319,11 @@ export default function App(): React.JSX.Element {
           <NewTeamDialog
             folders={folders}
             onClose={() => setTeamDialog(false)}
-            onStart={(cwd, mission, start) => {
+            onStart={(cwd, mission, start, battalion) => {
               setTeamDialog(false)
               updateLayout({ open: true })
               void api.teams
-                .create(cwd, mission, start)
+                .create(cwd, mission, start, battalion)
                 .then((t) => showToast(`Team ${t.project} started: the lieutenant is on it.`))
                 .catch((err: unknown) => showToast(`Couldn't start the team: ${plainError(err)}`))
             }}

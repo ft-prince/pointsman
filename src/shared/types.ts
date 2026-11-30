@@ -80,6 +80,7 @@ export interface RadarSnapshot {
   /** the commander's pending order proposals (only for live sessions) */
   proposals?: Proposal[]
   teams?: Team[]
+  battalions?: Battalion[]
 }
 
 // ---------- journey ----------
@@ -218,6 +219,8 @@ export interface TeamMember {
   task?: string
   /** false once its tab ended */
   alive: boolean
+  /** when its tab started (ms); an agent that has no session a while later is stuck on a question in its tab */
+  startedAt?: number
 }
 
 export interface TeamMessage {
@@ -235,8 +238,16 @@ export interface TeamMessage {
   spawn?: string
 }
 
+/** A group of teams working toward one objective; their lieutenants can message each other. */
+export interface Battalion {
+  name: string
+  objective?: string
+}
+
 export interface Team {
   id: string
+  /** the battalion it belongs to, by name */
+  battalion?: string
   mission: string
   cwd: string
   project: string

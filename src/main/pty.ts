@@ -49,11 +49,17 @@ export function agentCommand(a: AgentStart): string {
   return parts.filter(Boolean).join(' ')
 }
 
-function startupInput(req: PtyRequest): string {
-  const command = req.command ? req.command + (req.run ? '\r' : '') : ''
-  // exec: when the agent quits, the tab ends too, so nothing is ever typed into a bare shell by mistake
-  return req.agent ? `${command}exec ${agentCommand(req.agent)}\r` : command
-}
+/** Typed into a plain shell tab (a suggested command; Enter only when asked). */
+const startupInput = (req: PtyRequest): string =>
+  req.command ? req.command + (req.run ? '\r' : '') : ''
+
+/**
+ * How the tab's shell starts. An agent is handed to the shell as its command (`-l -i -c 'exec claude …'`), never
+ * typed: typing raced the shell's startup (long team instructions lost their Enter and sat at a prompt). exec: when
+ * the agent quits, the tab ends too, so nothing is ever typed into a bare shell by mistake.
+ */
+export const shellArgs = (req: PtyRequest): string[] =>
+  req.agent ? ['-l', '-i', '-c', `exec ${agentCommand(req.agent)}`] : ['-l']
 
 const kindOf = (req: PtyRequest): PtyKind =>
   req.agent?.assistant ? 'assistant' : req.agent ? 'agent' : 'shell'
@@ -66,13 +72,17 @@ export function createPty(req: PtyRequest, send: Send): PtyInfo {
   if (req.cwd && !isDirectory(req.cwd)) throw new Error(`That folder no longer exists: ${req.cwd}`)
   const cwd = req.cwd || homedir()
   const id = String(nextId++)
-  const pty = spawn(process.env.SHELL || DEFAULT_SHELL, ['-l'], {
-    name: 'xterm-256color',
-    cols: DEFAULT_COLS,
-    rows: DEFAULT_ROWS,
-    cwd,
-    env: process.env
-  })
+  const pty = spawn(
+    process.env.SHELL || DEFAULT_SHELL,
+    isDemo && req.agent ? ['-l'] : shellArgs(req),
+    {
+      name: 'xterm-256color',
+      cols: DEFAULT_COLS,
+      rows: DEFAULT_ROWS,
+      cwd,
+      env: process.env
+    }
+  )
   const info: PtyInfo = {
     id,
     title: req.title || basename(cwd) || cwd,

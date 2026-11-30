@@ -6,6 +6,7 @@ import { basename } from 'node:path'
 import type {
   FeedItem,
   PortInfo,
+  Battalion,
   Proposal,
   Team,
   PtyInfo,
@@ -220,6 +221,7 @@ export const DEMO_PROPOSALS = (now: number): Proposal[] => [
 export const DEMO_TEAMS = (now: number): Team[] => [
   {
     id: 'shop-api-3f2a',
+    battalion: 'Launch',
     mission: 'Ship cursor pagination for orders, with tests and API docs',
     cwd: SHOP,
     project: 'shop-api',
@@ -289,4 +291,8 @@ export const DEMO_TEAMS = (now: number): Team[] => [
       }
     ]
   }
+]
+
+export const DEMO_BATTALIONS: Battalion[] = [
+  { name: 'Launch', objective: 'Ship the new checkout by Friday: API, landing page and docs' }
 ]

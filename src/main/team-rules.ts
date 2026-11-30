@@ -17,7 +17,17 @@ export interface Paths {
   inbox: string
 }
 
-export function memberPrompt(team: Team, name: string, role: Role, paths: Paths): string {
+/** "lieutenant@shop-api-3f2a" → the lieutenant of another team (same battalion only; checked when routing). */
+export const otherTeam = (to: string): string | undefined =>
+  /^lieutenant@([a-z0-9-]{1,40})$/.exec(to)?.[1]
+
+export function memberPrompt(
+  team: Team,
+  name: string,
+  role: Role,
+  paths: Paths,
+  battalion?: { objective?: string; teams: Team[] }
+): string {
   const common = [
     `You are ${name}, the ${role} of team ${team.id}, working in ${team.cwd}. Team mission: ${team.mission}`,
     `The roster (everyone's name, role, task and state) is at ${paths.roster}; read it before you message anyone.`,
@@ -26,6 +36,16 @@ export function memberPrompt(team: Team, name: string, role: Role, paths: Paths)
     'Check the roster for files a teammate is editing and do not edit the same file at the same time.',
     'Keep messages short and only send them when they move the work forward.'
   ]
+  const others = (battalion?.teams ?? []).filter((t) => t.id !== team.id)
+  const unit =
+    team.battalion && role === 'lieutenant'
+      ? [
+          `Your team is part of battalion ${team.battalion}${battalion?.objective ? `, objective: ${battalion.objective}` : ''}.`,
+          others.length
+            ? `Coordinate with the other teams' lieutenants by messaging "lieutenant@<team id>": ${others.map((t) => `${t.id} (${t.mission})`).join('; ')}.`
+            : 'Other teams may join the battalion later; their lieutenants are reachable as "lieutenant@<team id>".'
+        ]
+      : []
   const duty =
     role === 'lieutenant'
       ? [
@@ -36,7 +56,7 @@ export function memberPrompt(team: Team, name: string, role: Role, paths: Paths)
       : [
           'Do the task you were given. Report results or blockers to the lieutenant; ask a teammate directly when you need something from them.'
         ]
-  return [...common, ...duty].join(' ')
+  return [...common, ...unit, ...duty].join(' ')
 }
 
 /** Markdown the members read. */
@@ -86,7 +106,10 @@ export function parseLine(
   }
   const to = clean(raw.to)
   const text = clean(raw.text)
-  const known = to === COMMANDER || team.members.some((m) => m.name === to)
+  const known =
+    to === COMMANDER ||
+    team.members.some((m) => m.name === to) ||
+    (sender?.role === 'lieutenant' && !!otherTeam(to))
   if (!text || !known || to === from) return undefined
   return { id, from, to, text, at: now, status: 'waiting' }
 }

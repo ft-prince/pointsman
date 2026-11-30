@@ -306,3 +306,16 @@ Every step, newest at the bottom. Format:
 - Checked: tests (212), typecheck, lint, build; demo wall and list render.
 - Next: owner tries a real team and merges feat/handoff when happy. Still open from the review: journey/plans read
   whole transcripts (incremental reading), scrollback lost after closing the window, IPC validator tests.
+
+## 2026-11-30 · Battalions, real team test, launch fix, faster history, marketing kit (branch feat/handoff)
+- Did: battalions (contract, routing across a battalion's lieutenants, UI grouping, New team field, commander report);
+  Teams on the wall layout too; agents launched as `$SHELL -l -i -c 'exec claude …'` instead of typed (`shellArgs` +
+  tests); "Needs you in its tab" for team members stuck before starting (`isAskingInTab` + tests); incremental
+  `history.ts` (helper agent; 414 ms → 1.6 ms per update on a 120 MB transcript, equivalence tests); `pruneHistory`
+  wired; `marketing/` launch kit (helper agent).
+- Why: owner asked for battalions, to test everything for real first, optimise, and marketing.
+- Checked: tests, typecheck, lint, build. REAL test (separate instance, its own data folder `--user-data-dir`, throwaway
+  folder /tmp/pm-team-test, Haiku low): run 1 found the typing race (lieutenant never started); run 2 after the fix:
+  the agent starts, then waits on its own "trust this folder?" question for the new folder, which Pointsman must not
+  answer for the user. The test continues once the owner answers it in the test window.
+- Next: finish the real test (soldier spawn, messages, report to commander); landing page (helper running).

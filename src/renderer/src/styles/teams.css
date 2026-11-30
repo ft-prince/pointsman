@@ -38,3 +38,10 @@
 .team-msg.waiting .team-msg-text { color: var(--ink); }
 .team-msg.waiting .team-msg-status { color: var(--signal); font-weight: 550; }
 .team-more { margin-top: 4px; height: 26px; padding: 0 8px; font-size: 12.5px; }
+
+/* a battalion: teams grouped under one objective */
+.battalion { margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--line-strong); }
+.battalion-head { display: flex; align-items: baseline; gap: 10px; padding: 10px 4px 2px; font-size: 13.5px; }
+.battalion-head svg { align-self: center; color: var(--ink-2); }
+.battalion-head .battalion-count { margin-left: auto; font-size: 12.5px; }
+.team-member .asking-note { color: var(--signal); font-weight: 600; }

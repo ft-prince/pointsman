@@ -23,7 +23,8 @@ const api: PointsmanApi = {
     end: (sessionId) => ipcRenderer.invoke('sessions:end', sessionId)
   },
   teams: {
-    create: (cwd, mission, start) => ipcRenderer.invoke('teams:create', cwd, mission, start),
+    create: (cwd, mission, start, battalion) =>
+      ipcRenderer.invoke('teams:create', cwd, mission, start, battalion),
     addSoldier: (teamId, task) => ipcRenderer.invoke('teams:addSoldier', teamId, task),
     setMode: (teamId, mode) => ipcRenderer.invoke('teams:setMode', teamId, mode),
     approve: (teamId, messageId) => ipcRenderer.invoke('teams:approve', teamId, messageId),

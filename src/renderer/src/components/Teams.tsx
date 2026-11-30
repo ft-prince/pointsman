@@ -3,9 +3,17 @@
 
 import { useState } from 'react'
 import { TEAM_MODES } from '../../../shared/types'
-import type { SessionView, Team, TeamMember, TeamMessage, TeamMode } from '../../../shared/types'
+import type {
+  SessionView,
+  Team,
+  TeamMember,
+  TeamMessage,
+  TeamMode,
+  Battalion
+} from '../../../shared/types'
 import {
   canAddSoldier,
+  isAskingInTab,
   LOG_PREVIEW,
   logLine,
   MAX_SOLDIERS,
@@ -13,7 +21,8 @@ import {
   memberTree,
   statusLabel,
   visibleLog,
-  type MemberNode
+  type MemberNode,
+  groupByBattalion
 } from '../teams'
 import { plainError } from '../format'
 import { Icon } from './Icon'
@@ -21,6 +30,7 @@ import { Icon } from './Icon'
 const api = window.pointsman
 
 interface Props {
+  battalions?: Battalion[]
   teams: Team[]
   /** live sessions, to show each member's state (match by pid: member.pid === session.pid) */
   sessions: SessionView[]
@@ -38,6 +48,7 @@ const MODE_INFO: Record<TeamMode, { label: string; hint: string }> = {
 }
 
 export function Teams({
+  battalions = [],
   teams,
   sessions,
   onOpenTab,
@@ -60,14 +71,28 @@ export function Teams({
           other through Pointsman.
         </p>
       ) : (
-        teams.map((t) => (
-          <TeamBlock
-            key={t.id}
-            team={t}
-            sessions={sessions}
-            onOpenTab={onOpenTab}
-            onError={onError}
-          />
+        groupByBattalion(teams, battalions).map((g) => (
+          <div key={g.name ?? '·'} className={g.name ? 'battalion' : undefined}>
+            {g.name && (
+              <div className="battalion-head">
+                <Icon name="wall" size={14} />
+                <b>Battalion {g.name}</b>
+                {g.objective && <span className="muted">{g.objective}</span>}
+                <span className="muted battalion-count">
+                  {g.teams.length} team{g.teams.length === 1 ? '' : 's'}
+                </span>
+              </div>
+            )}
+            {g.teams.map((t) => (
+              <TeamBlock
+                key={t.id}
+                team={t}
+                sessions={sessions}
+                onOpenTab={onOpenTab}
+                onError={onError}
+              />
+            ))}
+          </div>
         ))
       )}
     </section>
@@ -209,22 +234,32 @@ function MemberBranch(props: {
   )
 }
 
+/** read once per render of a row; the 2 s snapshot re-renders it */
+const clock = (): number => Date.now()
+
 function MemberRow(props: {
   m: TeamMember
   sessions: SessionView[]
   onOpenTab: (ptyId: string) => void
 }): React.JSX.Element {
   const { m, sessions, onOpenTab } = props
-  const light = memberLight(m, sessions)
+  const asking = isAskingInTab(m, sessions, clock())
+  const light = asking ? 'waiting' : memberLight(m, sessions)
   return (
-    <div className={`team-member ${m.alive ? '' : 'ended'}`}>
+    <div className={`team-member ${m.alive ? '' : 'ended'} ${asking ? 'asking' : ''}`}>
       <span className={`lamp ${light}`} title={light === 'ended' ? 'Ended' : light} />
       <span className="team-member-name">{m.name}</span>
       <span className="muted">{m.role}</span>
-      <span className="team-member-task" title={m.task}>
-        {m.task}
+      <span className="team-member-task" title={asking ? undefined : m.task}>
+        {asking ? (
+          <b className="asking-note">
+            Needs you in its tab: it hasn&apos;t started (a question like “trust this folder?”)
+          </b>
+        ) : (
+          m.task
+        )}
       </span>
-      <button className="btn quiet" onClick={() => onOpenTab(m.ptyId)}>
+      <button className={`btn ${asking ? 'hot' : 'quiet'}`} onClick={() => onOpenTab(m.ptyId)}>
         Open
       </button>
     </div>

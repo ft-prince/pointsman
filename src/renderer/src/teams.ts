@@ -1,5 +1,12 @@
 // Pure helpers for the Teams section: member tree, soldier limit, log lines. No I/O, no state.
-import type { Light, SessionView, Team, TeamMember, TeamMessage } from '../../shared/types'
+import type {
+  Light,
+  SessionView,
+  Team,
+  TeamMember,
+  TeamMessage,
+  Battalion
+} from '../../shared/types'
 
 /** A team's lieutenant can call in at most this many soldiers (main enforces it too). */
 export const MAX_SOLDIERS = 4
@@ -67,4 +74,40 @@ export function statusLabel(msg: TeamMessage): string {
 /** The last `LOG_PREVIEW` messages, or all of them; newest last either way. */
 export function visibleLog(log: readonly TeamMessage[], showAll: boolean): TeamMessage[] {
   return showAll ? [...log] : log.slice(-LOG_PREVIEW)
+}
+
+export interface BattalionGroup {
+  /** undefined for teams outside any battalion */
+  name?: string
+  objective?: string
+  teams: Team[]
+}
+
+/** Battalions in the order they appear, their teams under them; teams without one come last. */
+export function groupByBattalion(
+  teams: readonly Team[],
+  battalions: readonly Battalion[]
+): BattalionGroup[] {
+  const names = [...new Set(teams.map((t) => t.battalion).filter((b): b is string => !!b))]
+  const groups: BattalionGroup[] = names.map((name) => ({
+    name,
+    objective: battalions.find((b) => b.name === name)?.objective,
+    teams: teams.filter((t) => t.battalion === name)
+  }))
+  const loose = teams.filter((t) => !t.battalion)
+  return loose.length ? [...groups, { teams: loose }] : groups
+}
+
+/** An agent normally writes its session file within seconds; if it hasn't, it's waiting on a question in its tab. */
+export const ASKING_AFTER_MS = 15_000
+
+/** True when a running member has no session yet, long after it started (e.g. "do you trust this folder?"). */
+export function isAskingInTab(
+  member: TeamMember,
+  sessions: readonly SessionView[],
+  now: number
+): boolean {
+  if (!member.alive || member.startedAt === undefined) return false
+  if (sessions.some((s) => s.pid === member.pid)) return false
+  return now - member.startedAt > ASKING_AFTER_MS
 }
