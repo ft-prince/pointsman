@@ -332,3 +332,14 @@ Every step, newest at the bottom. Format:
   trust question; fixed by (4)). ~20 s, all through the inbox, stamped, logged. Trust questions were answered by the
   owner, never by Pointsman. Test agents stopped and folders removed. tests (all), typecheck, lint, build pass.
 - Next: landing page review; owner merges feat/handoff.
+
+## 2026-11-30 · Landing page (branch feat/handoff)
+- Did: `site/` (helper agent): a signal-box landing page whose hero is an interactive toy teaching the product (stuck
+  agent → lamp → pull the lever → stamped order travels → agent moves; file clash → points switch; team messages hop
+  between tracks), chain-of-command section with Auto/Ask and the guards, timetable of features, privacy line,
+  how it works, FAQ, download. Railway enamel palette with one signal colour, Overpass. Here: short-desktop media rule
+  so the whole control deck fits above the fold at 1440×900; reviewed at 1440×900 and a 375-wide phone viewport.
+- Why: owner asked for a unique landing page at the craft level of mechforall.space, not AI-looking.
+- Checked: rendered in Chrome desktop and mobile emulation; no vendor or model names in site/. Still rough: a stamp
+  token briefly overlaps a label mid-flight; Safari untested; no hosting yet.
+- Next: owner reviews the page (`python3 -m http.server 8765 --directory site`) and merges feat/handoff.

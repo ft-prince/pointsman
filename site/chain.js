@@ -114,7 +114,7 @@
       const status = el('p', 'wire-state', 'On its way')
       li.appendChild(status)
       wire.appendChild(li)
-      while (wire.children.length > 5) wire.firstElementChild.remove()
+      while (wire.children.length > 4) wire.firstElementChild.remove()
       return { li, status }
     }
 
@@ -242,8 +242,13 @@
     ).observe(wrap)
 
     // a first message already on the wire, so the panel isn't empty before it scrolls in
-    const seed = addEntry({ from: 'api-lt', to: 'api-s1', text: 'Write the cookie migration.' })
-    seed.status.textContent = 'Delivered, stamped.'
+    ;[
+      { from: 'commander', to: 'battalion', text: 'Objective: ship sign-in for v1.', proposal: true, note: 'Sent by you.' },
+      { from: 'api-lt', to: 'api-s1', text: 'Write the cookie migration.' },
+    ].forEach((evt) => {
+      const seed = addEntry(evt)
+      seed.status.textContent = evt.note || 'Delivered, stamped.'
+    })
   }
 
   initChain()

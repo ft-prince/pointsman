@@ -65,6 +65,12 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   first-run "trust this folder?" question in a new folder looks exactly like that. Pointsman never answers it.
 - Transcript history (journeys, task lists) is read incrementally (`history.ts`, `history-keep.ts`): ~1.6 ms per
   update on a 120 MB transcript instead of ~414 ms; state pruned with the other caches.
+- `site/`: the landing page (static, no build: `python3 -m http.server --directory site`). Concept: the visitor is the
+  commander at a railway signal box; the hero is a working toy (agents on lines, a stuck one lights a lamp, pull a
+  lever to send a stamped order, points switch on a file clash, teammates message each other). Railway palette
+  (stone, green enamel, cream, brass) + the one signal colour; Overpass. Sections: what it does (timetable), chain of
+  command, private by design, how it works, FAQ, download sign. Checked in Chrome at 1440/1024/390, dark, reduced
+  motion; not checked in Safari. Not hosted yet.
 - `marketing/`: messaging, GitHub copy, launch posts, demo script, og-image (no vendor name anywhere).
 - **Teams** (`src/main/teams.ts` state + routing, `team-rules.ts` pure rules + tests; UI `components/Teams.tsx`,
   `NewTeamDialog.tsx`, `teams.ts`): a team = a lieutenant agent with a mission + up to 4 soldiers, all dock tabs started

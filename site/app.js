@@ -47,13 +47,13 @@
   const LAYOUTS = {
     wide: {
       W: 900,
-      H: 410,
+      H: 352,
       vertical: false,
       start: 205,
       end: 900,
-      first: 74,
-      inBundle: 38,
-      gap: 62,
+      first: 64,
+      inBundle: 34,
+      gap: 52,
       box: [92, 22]
     },
     tall: {
@@ -143,7 +143,7 @@
       }))
     )
     const unitById = Object.fromEntries(units.map((u) => [u.id, u]))
-    const label = (u) => `${u.line} · ${u.name}`
+    const label = (u) => `${u.name} on ${u.line}`
 
     const state = {
       layout: LAYOUTS.wide,
@@ -762,6 +762,8 @@
       stage.after(4.2 + (n % 3) * 0.9, cycle)
     }
 
+    write({ text: ' docs-writer started on docs. Solo agent.' })
+    write({ text: ' Team web started. lieutenant called in soldier-1.' })
     write({ text: ' Team api started. lieutenant called in soldier-1 and soldier-2.' })
     write({ stamp: '[lieutenant → soldier-1 via Pointsman]', text: ' Write the cookie migration.' })
 
