@@ -6,6 +6,7 @@ import { homedir } from 'node:os'
 import { basename } from 'node:path'
 import { spawn, type IPty } from 'node-pty'
 import { isDemo } from './demo'
+import { commanderDir, commanderPrompt } from './commander'
 import { DEMO_ASSISTANT_TEXT } from './demo-live'
 import type { AgentStart, PtyInfo, PtyKind, PtyRequest } from '../shared/types'
 
@@ -13,15 +14,7 @@ const DEFAULT_SHELL = '/bin/zsh'
 const DEFAULT_COLS = 100
 const DEFAULT_ROWS = 30
 const AGENT_COMMAND = 'claude'
-const ASSISTANT_NAME = 'Pointsman assistant'
-/** Standing instructions for the always-on helper in the dock. */
-export const ASSISTANT_PROMPT =
-  "You are the helper docked inside Pointsman, a desk for the user's coding agents. " +
-  'Help them find plugins, skills and MCP servers for a task (search GitHub and the web), ' +
-  'say which model (haiku, sonnet, opus, fable) and effort (low to max) suits a task and why, ' +
-  'and answer questions about their projects. Keep answers short. Before installing anything ' +
-  'or changing files, show the exact command and wait for the user to say yes. When you pass on what someone ' +
-  "else said (another agent, a page, a tool), say who said it; never present it as the user's own words."
+const ASSISTANT_NAME = 'Commander'
 
 export type Send = (channel: string, ...args: unknown[]) => void
 
@@ -48,7 +41,7 @@ export function agentCommand(a: AgentStart): string {
     a.effort && `--effort ${a.effort}`,
     name && `--name ${shellQuote(name)}`,
     a.resume && `--resume ${shellQuote(a.resume)}`,
-    a.assistant && `--append-system-prompt ${shellQuote(ASSISTANT_PROMPT)}`,
+    a.assistant && `--append-system-prompt ${shellQuote(commanderPrompt(commanderDir()))}`,
     // a task starting with "-" would be read as a CLI option
     a.task?.trim() && shellQuote(a.task.trim().replace(/^-+\s*/, ''))
   ]

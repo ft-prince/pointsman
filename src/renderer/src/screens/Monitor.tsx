@@ -26,6 +26,8 @@ interface Props {
   onError: (message: string) => void
   /** the List / Wall switch, shown top right */
   switcher: React.ReactNode
+  /** shown above the tiles (the commander's orders) */
+  above?: React.ReactNode
   /** dock tabs: an agent running in one gets a live screen */
   ptys: PtyInfo[]
   openTab: (ptyId: string) => void
@@ -46,6 +48,7 @@ export function Monitor({
   end,
   onError,
   switcher,
+  above,
   ptys,
   openTab
 }: Props): React.JSX.Element {
@@ -77,6 +80,7 @@ export function Monitor({
           {switcher}
         </span>
       </header>
+      {above}
       {shown.length === 0 ? (
         <p className="note">Nobody needs you right now.</p>
       ) : (

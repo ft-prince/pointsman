@@ -22,6 +22,9 @@ const api: PointsmanApi = {
     send: (sessionId, text) => ipcRenderer.invoke('sessions:send', sessionId, text),
     end: (sessionId) => ipcRenderer.invoke('sessions:end', sessionId)
   },
+  commander: {
+    dismiss: (id) => ipcRenderer.invoke('commander:dismiss', id)
+  },
   recent: {
     list: () => ipcRenderer.invoke('recent:list')
   },

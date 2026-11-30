@@ -40,7 +40,7 @@ export function useTerminals(onError: (message: string) => void): Terminals {
   )
 
   const startAssistant = useCallback(
-    () => void open({ agent: ASSISTANT, title: 'Assistant' }),
+    () => void open({ agent: ASSISTANT, title: 'Commander' }),
     [open]
   )
 
@@ -81,7 +81,7 @@ export function useTerminals(onError: (message: string) => void): Terminals {
       if (starting.current) return
       starting.current = open({
         agent: { ...ASSISTANT, task: prompt },
-        title: 'Assistant'
+        title: 'Commander'
       }).finally(() => (starting.current = null))
       return
     }

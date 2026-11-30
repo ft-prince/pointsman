@@ -1,6 +1,7 @@
 import './styles/app.css'
 import './styles/dialog.css'
 import './styles/palette.css'
+import './styles/orders.css'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

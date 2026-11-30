@@ -322,3 +322,7 @@ a.btn { text-decoration: none; color: inherit; }
 .detail .plan li { display: flex; align-items: center; gap: 6px; }
 .detail .plan li.completed { color: var(--muted); text-decoration: line-through; }
 .detail .plan li.in_progress { color: var(--ink); font-weight: 550; }
+
+/* the lieutenant line under a project header: one plain sentence, the problem part in the signal colour */
+.lt-line { padding: 6px 4px; font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lt-line .hot { color: var(--signal); font-weight: 550; }

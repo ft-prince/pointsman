@@ -6,6 +6,7 @@ import type {
   RecentSession,
   SessionView
 } from '../../shared/types'
+import { Orders } from './components/Orders'
 import { Palette } from './components/Palette'
 import { RecentSessions } from './components/RecentSessions'
 import { Summary } from './components/Summary'
@@ -223,6 +224,11 @@ export default function App(): React.JSX.Element {
                   <p className="note">Grouped by project. Go takes you to each one.</p>
                   <span className="end">{switcher}</span>
                 </div>
+                <Orders
+                  proposals={snap?.proposals ?? []}
+                  onError={showToast}
+                  onSent={(p) => showToast(`Sent to ${p.name}.`)}
+                />
                 <Agents
                   snap={snap}
                   go={go}
@@ -239,6 +245,13 @@ export default function App(): React.JSX.Element {
                 end={end}
                 onError={showToast}
                 switcher={switcher}
+                above={
+                  <Orders
+                    proposals={snap?.proposals ?? []}
+                    onError={showToast}
+                    onSent={(p) => showToast(`Sent to ${p.name}.`)}
+                  />
+                }
                 ptys={term.ptys}
                 openTab={showTab}
               />

@@ -60,11 +60,25 @@ export interface SharedFolder {
   sessionIds: string[]
 }
 
+/** An order the commander proposes for one agent. Nothing is sent until the user presses Send. */
+export interface Proposal {
+  id: string
+  sessionId: string
+  /** the agent's name, filled in by Pointsman from the live session */
+  name: string
+  text: string
+  /** why the commander wants it, in its words */
+  reason?: string
+  at: number
+}
+
 export interface RadarSnapshot {
   at: number
   sessions: SessionView[]
   collisions: FileCollision[]
   sharedFolders: SharedFolder[]
+  /** the commander's pending order proposals (only for live sessions) */
+  proposals?: Proposal[]
 }
 
 // ---------- journey ----------

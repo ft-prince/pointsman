@@ -42,9 +42,9 @@ describe('agentCommand', () => {
     expect(agentCommand({})).toBe('claude')
   })
 
-  it('gives the assistant its name and standing instructions', () => {
+  it('gives the commander its name and standing instructions', () => {
     const cmd = agentCommand({ assistant: true, model: 'sonnet' })
-    expect(cmd).toContain("--name 'Pointsman assistant'")
+    expect(cmd).toContain("--name 'Commander'")
     expect(cmd).toContain('--append-system-prompt')
   })
 })

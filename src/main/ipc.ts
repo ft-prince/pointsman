@@ -9,6 +9,7 @@ import { focusSession, sendToSession } from './focus'
 import { installCommand, MAX_QUERY_LENGTH, search, trending } from './github'
 import { isStoppable, listPorts } from './ports'
 import { listRecent } from './recent'
+import { dropProposal } from './commander'
 import { getJourney, getPlans } from './history'
 import { createPty, killPty, listPtys, ptyForPids, resizePty, writePty, type Send } from './pty'
 import { inventory, rescan } from './toolbox'
@@ -321,6 +322,14 @@ function registerStops(
       if (!yes) return { ended: false }
       if (!isDemo) terminate(session.pid)
       return { ended: true }
+    })
+  )
+  ipcMain.handle(
+    'commander:dismiss',
+    logged('commander.dismiss', async (id: unknown) => {
+      const proposal = str(id, 'proposal id', MAX_ID_LENGTH, 1)
+      const snap = getSnapshot()
+      if (!isDemo && snap) await dropProposal(proposal, snap)
     })
   )
   ipcMain.handle(

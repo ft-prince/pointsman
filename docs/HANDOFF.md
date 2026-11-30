@@ -49,6 +49,14 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 - **Ports:** `lsof -nP -iTCP -sTCP:LISTEN` parsed by `parseLsof`; command/cwd/agent per pid cached 30 s; the agent is
   found by walking the program's parent processes to a live session pid. `ports.stop` re-lists, only accepts a pid
   that holds a port, asks natively, then SIGTERM. Demo mode shows `DEMO_PORTS` and never stops anything.
+- **Commander / lieutenants / soldiers.** The docked assistant is the **Commander** (`src/main/commander.ts`): every 5
+  ticks Pointsman writes `situation.md` (all agents by project: state, session id, stuck reason, last step, tasks,
+  edited files, clashes) to its data folder (`app.getPath('userData')`, `-demo` suffix in demo mode; never ~/.claude),
+  and reads `proposals.jsonl`, where the commander appends `{"sessionId","text","reason"}` lines. Valid proposals for
+  live sessions ride on the snapshot (`RadarSnapshot.proposals`) and show as **From the commander** at the top of
+  Agents (list and wall, `components/Orders.tsx`) with Send (goes through `sessions.send`, same safety checks) and
+  Dismiss (`commander.dismiss` removes the line). The commander never types into a session itself. **Lieutenant** =
+  one status line per project (`lieutenant.ts projectStatus`, problems first), computed, not another agent.
 - **Copy brief** (`brief.ts` + tests, `components/CopyBrief.tsx`; on opened rows and wall tiles): a markdown handoff
   note per agent (folder, branch, state, last request marked as the user's own words, its task list, files touched,
   last reply marked as the agent's unchecked claim) to paste into another agent. Agents' task lists (`plans.get`,

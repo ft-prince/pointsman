@@ -268,3 +268,15 @@ Every step, newest at the bottom. Format:
 - Checked: tests (167), typecheck, lint, build; demo instance on port 9335: opened row shows the task list and Copy brief.
   Not done: clicking Copy brief (would overwrite the owner's clipboard).
 - Next: owner merges feat/handoff into main when ready.
+
+## 2026-11-30 · Commander, lieutenants, soldiers (branch feat/handoff)
+- Did: `src/main/commander.ts` (+ tests): situation report, proposals inbox, commander prompt; index.ts writes the report
+  every 5 ticks and attaches proposals to the snapshot; ipc `commander:dismiss`; dock tab and session name "Commander".
+  `components/Orders.tsx` + `styles/orders.css`: "From the commander" with Send / Dismiss on both Agents layouts.
+  `lieutenant.ts` (+ 8 tests, helper agent): one status line per project under its header. Demo: a proposal, and its
+  own data folder (`Pointsman-demo`) so demo reports never reach a real commander.
+- Why: owner: an always-on commander that monitors and orders without affecting sessions, lieutenants per project,
+  soldiers per session.
+- Checked: tests (178), typecheck, lint, build; demo instance (port 9335): Commander tab, the proposal with Send /
+  Dismiss, lieutenant lines; demo situation.md content read back.
+- Next: a fresh whole-app review is running; fix what it finds.

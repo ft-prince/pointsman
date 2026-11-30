@@ -13,7 +13,10 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { lightsOf, newAlerts } from './alerts'
-import { demoSnapshot, isDemo } from './demo'
+import { readProposals, setCommanderDir, writeSituation } from './commander'
+import { demoPlans, demoSnapshot, isDemo } from './demo'
+import { DEMO_PROPOSALS } from './demo-live'
+import { getPlans } from './history'
 import { registerIpc } from './ipc'
 import { focusSession } from './focus'
 import { killAllPtys, listPtys, ptyForPids } from './pty'
@@ -146,9 +149,26 @@ function notify(snap: RadarSnapshot): void {
   }
 }
 
+/** The situation report is rewritten every few ticks (task lists read whole transcripts). */
+const SITUATION_EVERY_TICKS = 5
+let ticks = 0
+
+/** Keep the commander's picture fresh; a failure here never stops the radar. */
+async function brief(snap: RadarSnapshot): Promise<void> {
+  if (ticks++ % SITUATION_EVERY_TICKS !== 0) return
+  try {
+    await writeSituation(snap, isDemo ? demoPlans() : await getPlans())
+  } catch (err) {
+    console.error('pointsman: situation report failed:', err)
+  }
+}
+
 async function tick(): Promise<void> {
   try {
-    const snap = isDemo ? demoSnapshot(Date.now(), listPtys()) : await takeSnapshot()
+    const raw = isDemo ? demoSnapshot(Date.now(), listPtys()) : await takeSnapshot()
+    const proposals = isDemo ? DEMO_PROPOSALS(raw.at) : await readProposals(raw).catch(() => [])
+    const snap = { ...raw, proposals }
+    void brief(snap)
     lastSnap = snap
     updateTray(snap)
     notify(snap)
@@ -158,8 +178,12 @@ async function tick(): Promise<void> {
   }
 }
 
+// demo mode keeps its own data folder, so its made-up situation report never reaches a real commander
+if (isDemo) app.setPath('userData', `${app.getPath('userData')}-demo`)
+
 app.whenReady().then(() => {
   electronApp.setAppUserModelId(APP_ID)
+  setCommanderDir(app.getPath('userData'))
   app.on('browser-window-created', (_, w) => optimizer.watchWindowShortcuts(w))
 
   registerIpc(

@@ -3,7 +3,14 @@
 
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
-import type { FeedItem, PortInfo, PtyInfo, RecentSession, SessionView } from '../shared/types'
+import type {
+  FeedItem,
+  PortInfo,
+  Proposal,
+  PtyInfo,
+  RecentSession,
+  SessionView
+} from '../shared/types'
 
 export const MIN = 60 * 1000
 export const SHOP = '~/code/shop-api'
@@ -84,7 +91,7 @@ export function dockSession(p: PtyInfo, now: number): SessionView {
   return {
     pid: p.pid,
     sessionId: `demo-tab-${p.id}`,
-    name: assistant ? 'Pointsman assistant' : p.title,
+    name: assistant ? 'Commander' : p.title,
     // never the real home folder's path or name in demo screenshots
     cwd: p.cwd === homedir() ? '~' : p.cwd,
     project: p.cwd === homedir() ? 'home' : basename(p.cwd),
@@ -102,7 +109,7 @@ export function dockSession(p: PtyInfo, now: number): SessionView {
 
 /** What the docked assistant shows in demo mode, instead of starting a real agent. */
 export const DEMO_ASSISTANT_TEXT = [
-  '\x1b[1mPointsman assistant\x1b[0m  \x1b[2mSonnet · medium\x1b[0m',
+  '\x1b[1mCommander\x1b[0m  \x1b[2mSonnet · medium\x1b[0m',
   '',
   '\x1b[2m›\x1b[0m Find a plugin to test my React app',
   '  in a real browser.',
@@ -192,5 +199,18 @@ export const DEMO_RECENT = (now: number): RecentSession[] => [
     lastActivityAt: now - 3 * 24 * 60 * MIN,
     model: 'claude-haiku-5-5',
     prompts: 2
+  }
+]
+
+/** A made-up order from the commander, waiting for the user's yes. */
+export const DEMO_PROPOSALS = (now: number): Proposal[] => [
+  {
+    id: 'demo-1',
+    sessionId: ID.refunds,
+    name: 'refund webhooks',
+    text: 'Order the rows by (created_at, id) so duplicate timestamps stop tripping the cursor, then rerun the refund tests.',
+    reason:
+      'The same 2 tests failed 3 times on duplicate created_at; orders pagination already fixed this.',
+    at: now
   }
 ]

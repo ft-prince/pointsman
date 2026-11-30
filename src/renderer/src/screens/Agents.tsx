@@ -4,6 +4,7 @@ import { CopyBrief } from '../components/CopyBrief'
 import { Icon } from '../components/Icon'
 import { planProgress } from '../brief'
 import { PlansContext } from '../hooks'
+import { projectStatus } from '../lieutenant'
 import {
   describeState,
   cleanPrompt,
@@ -83,6 +84,7 @@ function Project({
   end,
   newAgent
 }: ProjectProps): React.JSX.Element {
+  const status = projectStatus(group, useContext(PlansContext))
   return (
     <section className="section">
       <header className="section-head">
@@ -107,6 +109,10 @@ function Project({
           </button>
         </span>
       </header>
+      <p className="lt-line">
+        {status.hot && <span className="hot">{status.problem}</span>}
+        {status.text.slice(status.problem.length)}
+      </p>
       {group.sessions.map((s) => (
         <AgentRow
           key={s.sessionId}
