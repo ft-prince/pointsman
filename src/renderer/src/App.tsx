@@ -10,7 +10,15 @@ import { Palette } from './components/Palette'
 import { RecentSessions } from './components/RecentSessions'
 import { Summary } from './components/Summary'
 import { paletteItems } from './paletteItems'
-import { plainError, useInventory, usePorts, useRecent, useToast } from './hooks'
+import {
+  plainError,
+  PlansContext,
+  useInventory,
+  usePlans,
+  usePorts,
+  useRecent,
+  useToast
+} from './hooks'
 import { DropZones, Dock, Splitter } from './components/Dock'
 import { useDockLayout } from './dockLayout'
 import { Icon } from './components/Icon'
@@ -53,6 +61,7 @@ export default function App(): React.JSX.Element {
   const term = useTerminals(showToast)
   const ports = usePorts()
   const recent = useRecent()
+  const plans = usePlans()
   const [paletteOpen, setPaletteOpen] = useState(false)
 
   useEffect(() => api.radar.onSnapshot(setSnap), [])
@@ -155,158 +164,160 @@ export default function App(): React.JSX.Element {
   ]
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <span className="brand">
-          <Logo size={22} /> Pointsman
-        </span>
-        <nav className="views" aria-label="Views">
-          {VIEWS.map((v, i) => (
+    <PlansContext.Provider value={plans}>
+      <div className="app">
+        <header className="topbar">
+          <span className="brand">
+            <Logo size={22} /> Pointsman
+          </span>
+          <nav className="views" aria-label="Views">
+            {VIEWS.map((v, i) => (
+              <button
+                key={v.id}
+                title={`${v.label} (⌘${i + 1})`}
+                aria-current={view === v.id ? 'page' : undefined}
+                onClick={() => setView(v.id)}
+              >
+                {v.label}
+                {v.id === 'ports' && ports.ports && ports.ports.length > 0 && (
+                  <span className="count">{new Set(ports.ports.map((p) => p.port)).size}</span>
+                )}
+              </button>
+            ))}
+          </nav>
+          <Summary sessions={snap?.sessions ?? []} />
+          <span className="actions">
+            {api.system.isDemo && <span className="demo-badge">Demo data</span>}
             <button
-              key={v.id}
-              title={`${v.label} (⌘${i + 1})`}
-              aria-current={view === v.id ? 'page' : undefined}
-              onClick={() => setView(v.id)}
+              className="icon-btn"
+              aria-pressed={layout.open}
+              title={layout.open ? 'Hide the dock (⌘J)' : 'Show the assistant and terminals (⌘J)'}
+              aria-label="Assistant and terminals"
+              onClick={() => updateLayout({ open: !layout.open })}
             >
-              {v.label}
-              {v.id === 'ports' && ports.ports && ports.ports.length > 0 && (
-                <span className="count">{new Set(ports.ports.map((p) => p.port)).size}</span>
-              )}
+              <Icon
+                name={
+                  layout.side === 'left'
+                    ? 'dockLeft'
+                    : layout.side === 'bottom'
+                      ? 'dockBottom'
+                      : 'dockRight'
+                }
+              />
             </button>
-          ))}
-        </nav>
-        <Summary sessions={snap?.sessions ?? []} />
-        <span className="actions">
-          {api.system.isDemo && <span className="demo-badge">Demo data</span>}
-          <button
-            className="icon-btn"
-            aria-pressed={layout.open}
-            title={layout.open ? 'Hide the dock (⌘J)' : 'Show the assistant and terminals (⌘J)'}
-            aria-label="Assistant and terminals"
-            onClick={() => updateLayout({ open: !layout.open })}
-          >
-            <Icon
-              name={
-                layout.side === 'left'
-                  ? 'dockLeft'
-                  : layout.side === 'bottom'
-                    ? 'dockBottom'
-                    : 'dockRight'
-              }
-            />
-          </button>
-          <button className="btn primary" title="New agent (⌘N)" onClick={() => setDialog({})}>
-            <Icon name="plus" size={14} /> New agent
-          </button>
-        </span>
-      </header>
+            <button className="btn primary" title="New agent (⌘N)" onClick={() => setDialog({})}>
+              <Icon name="plus" size={14} /> New agent
+            </button>
+          </span>
+        </header>
 
-      <div
-        className={`workspace dock-${layout.side} ${layout.open ? '' : 'no-dock'}`}
-        style={{ '--dock-size': `${layout.size}px` } as React.CSSProperties}
-      >
-        <main className="page">
-          {view === 'agents' && agentsLayout === 'list' && (
-            <div className="page-inner">
-              <div className="view-top">
-                <h1 className="page-title">Agents</h1>
-                <p className="note">Grouped by project. Go takes you to each one.</p>
-                <span className="end">{switcher}</span>
+        <div
+          className={`workspace dock-${layout.side} ${layout.open ? '' : 'no-dock'}`}
+          style={{ '--dock-size': `${layout.size}px` } as React.CSSProperties}
+        >
+          <main className="page">
+            {view === 'agents' && agentsLayout === 'list' && (
+              <div className="page-inner">
+                <div className="view-top">
+                  <h1 className="page-title">Agents</h1>
+                  <p className="note">Grouped by project. Go takes you to each one.</p>
+                  <span className="end">{switcher}</span>
+                </div>
+                <Agents
+                  snap={snap}
+                  go={go}
+                  end={end}
+                  newAgent={(cwd) => setDialog({ folder: cwd })}
+                />
+                <RecentSessions sessions={recent.recent} onResume={resume} />
               </div>
-              <Agents
+            )}
+            {view === 'agents' && agentsLayout === 'wall' && (
+              <Monitor
                 snap={snap}
                 go={go}
                 end={end}
-                newAgent={(cwd) => setDialog({ folder: cwd })}
+                onError={showToast}
+                switcher={switcher}
+                ptys={term.ptys}
+                openTab={showTab}
               />
-              <RecentSessions sessions={recent.recent} onResume={resume} />
-            </div>
-          )}
-          {view === 'agents' && agentsLayout === 'wall' && (
-            <Monitor
-              snap={snap}
-              go={go}
-              end={end}
-              onError={showToast}
-              switcher={switcher}
+            )}
+            {view === 'ports' && (
+              <Ports
+                ports={ports.ports}
+                error={ports.error}
+                refresh={ports.refresh}
+                onError={showToast}
+              />
+            )}
+            {view === 'discover' && <Discover onAskAssistant={ask} />}
+            {view === 'tools' && <Toolbox inventory={inventory} rescan={rescan} />}
+          </main>
+          {layout.open && <Splitter layout={layout} update={updateLayout} />}
+          {layout.open && (
+            <Dock
+              layout={layout}
+              update={updateLayout}
               ptys={term.ptys}
-              openTab={showTab}
+              active={term.active}
+              exited={term.exited}
+              onActivate={term.setActive}
+              onClose={term.close}
+              onNewShell={() => void term.open({})}
+              onNewAgent={() => setDialog({})}
+              onStartAssistant={term.startAssistant}
+              onDragging={setDragging}
             />
           )}
-          {view === 'ports' && (
-            <Ports
-              ports={ports.ports}
-              error={ports.error}
-              refresh={ports.refresh}
-              onError={showToast}
+          {dragging && (
+            <DropZones
+              onDrop={(side) => {
+                setDragging(false)
+                updateLayout({ side })
+              }}
             />
           )}
-          {view === 'discover' && <Discover onAskAssistant={ask} />}
-          {view === 'tools' && <Toolbox inventory={inventory} rescan={rescan} />}
-        </main>
-        {layout.open && <Splitter layout={layout} update={updateLayout} />}
-        {layout.open && (
-          <Dock
-            layout={layout}
-            update={updateLayout}
-            ptys={term.ptys}
-            active={term.active}
-            exited={term.exited}
-            onActivate={term.setActive}
-            onClose={term.close}
-            onNewShell={() => void term.open({})}
-            onNewAgent={() => setDialog({})}
-            onStartAssistant={term.startAssistant}
-            onDragging={setDragging}
+        </div>
+
+        {dialog && (
+          <NewAgentDialog
+            folders={folders}
+            initialFolder={dialog.folder}
+            onStart={startAgent}
+            onClose={() => setDialog(undefined)}
           />
         )}
-        {dragging && (
-          <DropZones
-            onDrop={(side) => {
-              setDragging(false)
-              updateLayout({ side })
-            }}
+        {paletteOpen && (
+          <Palette
+            onClose={() => setPaletteOpen(false)}
+            items={paletteItems({
+              sessions: snap?.sessions ?? [],
+              ports: ports.ports ?? [],
+              recent: recent.recent ?? [],
+              now: snap?.at ?? 0,
+              setView,
+              setLayout: chooseLayout,
+              newAgent: () => setDialog({}),
+              newTerminal: () => {
+                updateLayout({ open: true })
+                void term.open({})
+              },
+              toggleDock: () => updateLayout({ open: !layout.open }),
+              go,
+              end,
+              openPort: (port) => window.open(`http://localhost:${port}`),
+              stopPort,
+              resume
+            })}
           />
+        )}
+        {toast && (
+          <div className="toast" role="status">
+            {toast}
+          </div>
         )}
       </div>
-
-      {dialog && (
-        <NewAgentDialog
-          folders={folders}
-          initialFolder={dialog.folder}
-          onStart={startAgent}
-          onClose={() => setDialog(undefined)}
-        />
-      )}
-      {paletteOpen && (
-        <Palette
-          onClose={() => setPaletteOpen(false)}
-          items={paletteItems({
-            sessions: snap?.sessions ?? [],
-            ports: ports.ports ?? [],
-            recent: recent.recent ?? [],
-            now: snap?.at ?? 0,
-            setView,
-            setLayout: chooseLayout,
-            newAgent: () => setDialog({}),
-            newTerminal: () => {
-              updateLayout({ open: true })
-              void term.open({})
-            },
-            toggleDock: () => updateLayout({ open: !layout.open }),
-            go,
-            end,
-            openPort: (port) => window.open(`http://localhost:${port}`),
-            stopPort,
-            resume
-          })}
-        />
-      )}
-      {toast && (
-        <div className="toast" role="status">
-          {toast}
-        </div>
-      )}
-    </div>
+    </PlansContext.Provider>
   )
 }

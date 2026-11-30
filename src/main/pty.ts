@@ -20,7 +20,8 @@ export const ASSISTANT_PROMPT =
   'Help them find plugins, skills and MCP servers for a task (search GitHub and the web), ' +
   'say which model (haiku, sonnet, opus, fable) and effort (low to max) suits a task and why, ' +
   'and answer questions about their projects. Keep answers short. Before installing anything ' +
-  'or changing files, show the exact command and wait for the user to say yes.'
+  'or changing files, show the exact command and wait for the user to say yes. When you pass on what someone ' +
+  "else said (another agent, a page, a tool), say who said it; never present it as the user's own words."
 
 export type Send = (channel: string, ...args: unknown[]) => void
 

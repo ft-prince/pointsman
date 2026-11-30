@@ -49,6 +49,11 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 - **Ports:** `lsof -nP -iTCP -sTCP:LISTEN` parsed by `parseLsof`; command/cwd/agent per pid cached 30 s; the agent is
   found by walking the program's parent processes to a live session pid. `ports.stop` re-lists, only accepts a pid
   that holds a port, asks natively, then SIGTERM. Demo mode shows `DEMO_PORTS` and never stops anything.
+- **Copy brief** (`brief.ts` + tests, `components/CopyBrief.tsx`; on opened rows and wall tiles): a markdown handoff
+  note per agent (folder, branch, state, last request marked as the user's own words, its task list, files touched,
+  last reply marked as the agent's unchecked claim) to paste into another agent. Agents' task lists (`plans.get`,
+  polled every 10 s in `hooks.ts usePlans`, shared via `PlansContext`) show in opened rows and as "tasks 3/5 done" on
+  tiles. The assistant's standing prompt now says to name who said anything it relays.
 - **⌘K command box** (`components/Palette.tsx`, ranking in `palette.ts`, commands in `paletteItems.ts`): go to / end
   agents, actions, views, open / stop ports, resume recent sessions.
 - **Ended recently** (under the Agents list, `components/RecentSessions.tsx`; `src/main/recent.ts listRecent`): sessions

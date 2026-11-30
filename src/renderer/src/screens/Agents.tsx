@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import type { FileCollision, Journey, RadarSnapshot, SessionView } from '../../../shared/types'
+import { CopyBrief } from '../components/CopyBrief'
 import { Icon } from '../components/Icon'
+import { planProgress } from '../brief'
+import { PlansContext } from '../hooks'
 import {
   describeState,
   cleanPrompt,
@@ -244,6 +247,7 @@ function Detail({
   s: SessionView
   journey: Journey | null | undefined
 }): React.JSX.Element {
+  const plan = useContext(PlansContext).find((p) => p.sessionId === s.sessionId)
   if (journey === undefined) return <div className="detail note">Reading its history…</div>
   const last = journey?.stops.at(-1)
   if (!last) return <div className="detail note">No history found for this agent yet.</div>
@@ -273,6 +277,21 @@ function Detail({
       <div>
         <h3>Its last reply</h3>
         <p className="said">{last.reply ?? 'Still working, no reply yet.'}</p>
+        {plan && plan.items.length > 0 && (
+          <>
+            <h3 style={{ marginTop: 16 }}>Its task list · {planProgress(plan)}</h3>
+            <ul className="plan">
+              {plan.items.map((i) => (
+                <li key={i.id} className={i.status}>
+                  <Icon name={i.status === 'completed' ? 'check' : 'list'} size={14} /> {i.subject}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <div className="buttons">
+          <CopyBrief s={s} />
+        </div>
       </div>
     </div>
   )

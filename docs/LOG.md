@@ -256,3 +256,15 @@ Every step, newest at the bottom. Format:
   demo build: ⌘K "shop" lists agents, ports and resumable sessions; Ended recently under the list; dark mode. Not
   clicked: the menu-bar menu (native menus block automation).
 - Next: owner tries Resume on a real ended session and the menu-bar menu.
+
+## 2026-11-30 · Handoff briefs, task lists, relay marking (branch feat/handoff, worktree ../claudeforus-next)
+- Did: `brief.ts` (+ tests) and `CopyBrief.tsx`: "Copy brief" on opened rows (button) and wall tiles (icon) copies a
+  handoff note that labels where each fact comes from. `usePlans` + `PlansContext` (hooks.ts): agents' own task lists
+  in the opened row (done items struck through) and "tasks N/M done" on tiles. `ASSISTANT_PROMPT`: relayed words must
+  name their source.
+- Why: feedback from agents the owner runs: no handoff note, no idea which files a peer touches or what's verified vs
+  claimed, relayed messages looked like the user's words. Built in a separate worktree so the owner's running app on
+  main wasn't disturbed.
+- Checked: tests (167), typecheck, lint, build; demo instance on port 9335: opened row shows the task list and Copy brief.
+  Not done: clicking Copy brief (would overwrite the owner's clipboard).
+- Next: owner merges feat/handoff into main when ready.

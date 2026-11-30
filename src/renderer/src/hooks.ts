@@ -1,7 +1,7 @@
 // App-level data hooks: toasts, toolbox inventory, listening ports, recent sessions.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Inventory, PortInfo, RecentSession } from '../../shared/types'
+import { createContext, useCallback, useEffect, useRef, useState } from 'react'
+import type { AgentPlan, Inventory, PortInfo, RecentSession } from '../../shared/types'
 
 const TOAST_MS = 4000
 const RECENT_EVERY_MS = 60_000
@@ -76,4 +76,24 @@ export function useRecent(): { recent: RecentSession[] | null; refresh: () => vo
     return () => clearInterval(t)
   }, [refresh])
   return { recent, refresh }
+}
+
+const PLANS_EVERY_MS = 10_000
+
+/** Each live agent's own task list (what it recorded), shared with rows and tiles without prop threading. */
+export const PlansContext = createContext<AgentPlan[]>([])
+
+export function usePlans(): AgentPlan[] {
+  const [plans, setPlans] = useState<AgentPlan[]>([])
+  useEffect(() => {
+    const load = (): void =>
+      void api.plans
+        .get()
+        .then(setPlans)
+        .catch((err: unknown) => console.error('pointsman: plans failed', err))
+    load()
+    const t = setInterval(load, PLANS_EVERY_MS)
+    return () => clearInterval(t)
+  }, [])
+  return plans
 }

@@ -1,7 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FeedItem, FeedKind, PtyInfo, RadarSnapshot, SessionView } from '../../../shared/types'
 import { Icon, type IconName } from '../components/Icon'
+import { CopyBrief } from '../components/CopyBrief'
 import { LiveScreen } from '../components/LiveScreen'
+import { planProgress } from '../brief'
+import { PlansContext } from '../hooks'
 import { EndButton } from './Agents'
 import { describeState, modelLabel, needsYou, timeAgo, usageText } from '../format'
 import {
@@ -130,6 +133,7 @@ interface TileProps {
 
 function Tile({ s, now, go, end, onError, ptyId, openTab }: TileProps): React.JSX.Element {
   const [steps, setSteps] = useState(false)
+  const progress = planProgress(useContext(PlansContext).find((p) => p.sessionId === s.sessionId))
   const hot = needsYou(s)
   const [word, rest] = describeState(s)
   const sub = [s.project, modelLabel(s.model), usageText(s.usage)].filter(Boolean).join(' · ')
@@ -155,11 +159,13 @@ function Tile({ s, now, go, end, onError, ptyId, openTab }: TileProps): React.JS
         >
           Go <Icon name="go" size={14} />
         </button>
+        <CopyBrief s={s} compact />
         <EndButton s={s} end={end} />
       </div>
       <p className="mon-state" title={rest || word}>
         <b>{word}</b>
         {rest && ` ${rest}`}
+        {progress && <span className="muted"> · tasks {progress}</span>}
       </p>
       {ptyId && (
         <span className="layout-switch mon-view-switch" role="radiogroup" aria-label="Show">
