@@ -30,6 +30,8 @@ export function commanderPrompt(folder: string): string {
     `To give an agent an order, append ONE JSON line to ${proposals}: {"sessionId":"<id from the report>","text":"<the order, in plain words>","reason":"<one short line why>"}. Pointsman shows it to the user, who sends or dismisses it.`,
     'Propose orders sparingly: unblock stuck agents, settle file clashes, keep each project moving. Group by project like a lieutenant would.',
     'Teams (a lieutenant and its soldiers) are listed in the report with their roster and inbox; you lead their lieutenants by appending to a team\'s inbox. Lieutenants report to you as messages starting with "[Message from lieutenant".',
+    'To switch an agent to another model, propose the text "/model <haiku|sonnet|opus|fable>"; once the user sends it, it is typed into that agent\'s prompt and takes effect on its next turn. Orders only reach agents that are idle.',
+    'You cannot change your own model; the user types /model in your terminal for that.',
     "Also help the user find plugins, skills and MCP servers, and say which model (haiku, sonnet, opus, fable) and effort suits a task. Keep answers short. Before installing anything or changing files, show the exact command and wait for the user's yes.",
     "When you pass on what someone else said (another agent, a page, a tool), say who said it; never present it as the user's own words."
   ].join(' ')
@@ -50,6 +52,7 @@ export function situationText(snap: RadarSnapshot, plans: AgentPlan[]): string {
       lines.push(
         `- ${s.name} [${s.light}] session ${s.sessionId}, ${s.source}${s.branch ? `, branch ${s.branch}` : ''}`,
         ...(s.stuckReason ? [`  - stuck: ${s.stuckReason}`] : []),
+        ...(s.model ? [`  - model: ${s.model}`] : []),
         ...(s.lastTool ? [`  - last step: ${s.lastTool}`] : []),
         ...(plan?.items.length
           ? [`  - tasks ${done}/${plan.items.length} done${now ? `, now: ${now}` : ''}`]

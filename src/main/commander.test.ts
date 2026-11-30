@@ -16,7 +16,14 @@ const s = (id: string, over: Partial<SessionView> = {}): SessionView => ({
 })
 const snap: RadarSnapshot = {
   at: 0,
-  sessions: [s('a', { light: 'stuck', stuckReason: '3 failed tool calls in a row' }), s('b')],
+  sessions: [
+    s('a', {
+      light: 'stuck',
+      stuckReason: '3 failed tool calls in a row',
+      model: 'claude-opus-5-5'
+    }),
+    s('b')
+  ],
   collisions: [{ file: '/code/shop/q.ts', sessionIds: ['a', 'b'] }],
   sharedFolders: []
 }
@@ -35,6 +42,7 @@ describe('situationText', () => {
     expect(text).toContain('- agent a [stuck] session a, terminal')
     expect(text).toContain('  - stuck: 3 failed tool calls in a row')
     expect(text).toContain('  - tasks 1/1 done')
+    expect(text).toContain('  - model: claude-opus-5-5')
     expect(text).toContain('Clash: /code/shop/q.ts is edited by sessions a, b')
   })
 })

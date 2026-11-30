@@ -343,3 +343,13 @@ Every step, newest at the bottom. Format:
 - Checked: rendered in Chrome desktop and mobile emulation; no vendor or model names in site/. Still rough: a stamp
   token briefly overlaps a label mid-flight; Safari untested; no hosting yet.
 - Next: owner reviews the page (`python3 -m http.server 8765 --directory site`) and merges feat/handoff.
+
+## 2026-11-30 · Commander can switch an agent's model
+- Did: `src/main/commander.ts`: the situation report now lists each agent's model, and the commander's standing
+  instructions say it can switch an agent's model by proposing the order `/model <haiku|sonnet|opus|fable>`; when the
+  user presses Send it is typed into that agent's prompt like any order (idle agents only). It also says it can't
+  change its own model (the user types /model in its terminal). Test: `commander.test.ts` checks the model line.
+- Why: owner asked the docked commander to switch models and it said it couldn't, though orders already reach agents.
+- Checked: test, typecheck, lint, build. Not yet tried live: needs the app restarted (main-process change) and a new
+  commander. `/effort` left out: not confirmed as a typed command.
+- Next: owner restarts the app, starts the assistant, asks it to move an idle agent to another model.
