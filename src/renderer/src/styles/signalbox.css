@@ -30,9 +30,9 @@
 .views button[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--cream); border-radius: 5px 5px 2px 2px; }
 .views .count { font-family: var(--font-mono); }
 .topbar .summary { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.01em; }
-/* red on green fails contrast, so "needs you" is a lit indicator: cream-on-signal plate */
+/* red text on olive fails contrast, so "needs you" is a lit plate in the on-olive red */
 .topbar .summary .hot {
-  padding: 2px 7px; border-radius: 4px; background: var(--signal); color: #fff; font-weight: 700;
+  padding: 2px 7px; border-radius: 4px; background: var(--signal-on-enamel); color: #1b1c19; font-weight: 700;
 }
 .topbar .btn.primary { background: var(--brass); color: var(--brass-ink); box-shadow: var(--shadow-key); }
 .topbar .btn.primary:hover { background: var(--brass-hover); }
@@ -90,7 +90,7 @@
 .splitter { background: var(--line-strong); }
 
 /* ---------- toast: a dispatch slip ---------- */
-.toast { background: var(--iron); color: var(--iron-ink); font-family: var(--font-mono); font-size: 12.5px; border-left: 4px solid var(--brass); }
+.toast { background: var(--iron); color: var(--iron-ink); font-family: var(--font-mono); font-size: 12.5px; border: 1px solid var(--brass); }
 
 /* at night the olive patch sinks into the ground: a khaki patch instead */
 @media (prefers-color-scheme: dark) {

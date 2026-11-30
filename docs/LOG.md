@@ -381,3 +381,13 @@ Every step, newest at the bottom. Format:
 - Why: owner asked for the landing page's track view in the app: control the terminals and see how much each worked.
 - Checked: test (233), typecheck, lint, build; demo screenshots of the Map in light and dark; boxes stay on the line at
   both ends (anchored by their own width).
+
+## 2026-11-30 · Contrast and polish fixes from a design review
+- Did: light `--signal` is now #b83615 (red text passed only 3.4-3.9:1 before; now 5.2 on surface, 4.57 on ground,
+  white on it 5.87). New `--signal-on-enamel` #ffa184 (one red for "needs you" on olive: top-bar pill, Wall tiles,
+  Map) and `--enamel-hover`, replacing hard-coded values. Map: the selection ring is a box-shadow and the label moved
+  down so it no longer covers "32M tokens"; the board is a painted slab (4px radius, hard edge) not a card; the legend
+  is plain mono; the project label's hover shows name and folder. Removed the side-bar accents flagged by the design
+  hook (advice slip in `dialog.css`, roster sheets in `screens.css`, Map slip, toast): full outlines instead.
+- Why: a read-only review by another session measured WCAG fails; the side bars read as AI-made.
+- Checked: test (233), typecheck, lint, build. Not re-screenshotted on main.

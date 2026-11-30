@@ -53,7 +53,7 @@ export function FieldMap({ snap, go, onError, switcher, above }: Props): React.J
           </div>
           {lines.map((line) => (
             <div key={line.cwd} className={`fmap-line ${line.needsYou ? 'hot' : ''}`}>
-              <div className="fmap-label" title={line.cwd}>
+              <div className="fmap-label" title={`${line.project} · ${line.cwd}`}>
                 <b>{line.project}</b>
                 <span>
                   {line.agents.length} agent{line.agents.length === 1 ? '' : 's'}

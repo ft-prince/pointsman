@@ -33,7 +33,7 @@
   --primary-bg: var(--cream);
   --primary-bg-hover: #f6f0e1;
   --primary-ink: var(--enamel-deep);
-  --signal: #ffa184; /* 4.7:1 on the olive tile, more on the darker feed */
+  --signal: var(--signal-on-enamel); /* 4.7:1 on the olive tile, more on the darker feed */
   --signal-soft: rgba(255, 161, 132, 0.22);
   --signal-hover: #ffb59d;
   --on-signal: #1b1c19;

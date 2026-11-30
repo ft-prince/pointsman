@@ -8,16 +8,16 @@
   --track: rgba(235, 227, 207, 0.78);
   position: relative; margin-top: 18px; padding: 44px 28px 18px;
   background: var(--enamel); color: var(--cream);
-  border-radius: var(--radius); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  border-radius: 4px; border: 1px solid var(--enamel-deep);
 }
 .fmap-legend {
   position: absolute; top: 14px; right: 22px; display: flex; gap: 16px;
-  font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--cream-dim);
+  font: 11.5px var(--font-mono); color: var(--cream-dim);
 }
 .fmap-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .fmap-legend i { display: inline-block; width: 18px; height: 9px; border-radius: 2px; border: 1.5px solid var(--cream); }
 .fmap-legend i.working { background: var(--enamel-deep); }
-.fmap-legend i.hot { background: #ffa184; border-color: #ffa184; }
+.fmap-legend i.hot { background: var(--signal-on-enamel); border-color: var(--signal-on-enamel); }
 .fmap-legend i.idle { border-style: dashed; }
 
 .fmap-line {
@@ -30,7 +30,7 @@
 .fmap-label span { font: 11.5px var(--font-mono); color: var(--cream-dim); }
 
 /* one painted line per agent, a buffer tick at the start */
-.fmap-track { position: relative; height: 46px; }
+.fmap-track { position: relative; height: 52px; }
 .fmap-track::before {
   content: ''; position: absolute; left: 0; right: 0; top: 16px; height: 3px; border-radius: 2px; background: var(--track);
 }
@@ -43,14 +43,14 @@
   background: var(--enamel-deep); color: var(--cream); border: 1.5px solid var(--cream);
   transition: left 0.8s ease, transform 0.8s ease;
 }
-.fmap-agent:hover { background: #20261a; }
+.fmap-agent:hover { background: var(--enamel-hover); }
 .fmap-agent.idle { border-style: dashed; color: var(--cream-dim); }
 /* lighter red so it reads on olive (about 4.7:1 with the dark text) */
-.fmap-agent.hot { background: #ffa184; border-color: #ffa184; color: #1b1c19; }
-.fmap-agent[aria-pressed='true'] { outline: 2px solid var(--cream); outline-offset: 3px; }
+.fmap-agent.hot { background: var(--signal-on-enamel); border-color: var(--signal-on-enamel); color: #1b1c19; }
+.fmap-agent[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--enamel), 0 0 0 4px var(--cream); }
 .fmap-agent:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
 .fmap-at {
-  position: absolute; top: 33px; white-space: nowrap;
+  position: absolute; top: 37px; white-space: nowrap;
   font: 11px var(--font-mono); color: var(--cream-dim); pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) { .fmap-agent { transition: none; } }
@@ -59,9 +59,9 @@
 .fmap-slip {
   display: grid; gap: 10px; max-width: 720px; margin-top: 16px; padding: 16px 18px;
   background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-1);
-  border-left: 4px solid var(--brass);
+  border: 1.5px solid var(--brass);
 }
-.fmap-slip.hot { border-left-color: var(--signal); }
+.fmap-slip.hot { border-color: var(--signal); }
 .fmap-slip-head { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .fmap-slip-head b { font-size: 16px; font-weight: 750; }
 .fmap-slip-head .btn { margin-left: auto; align-self: center; }

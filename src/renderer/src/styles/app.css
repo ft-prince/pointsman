@@ -12,9 +12,9 @@
   --line: #d6d2c8;
   --line-strong: #bcb7ab;
   --hover: rgba(27, 28, 25, 0.045);
-  --signal: #d9441f;
-  --signal-soft: rgba(217, 68, 31, 0.12);
-  --signal-hover: #c63c19;
+  --signal: #b83615;
+  --signal-soft: rgba(184, 54, 21, 0.12);
+  --signal-hover: #a8310f;
   --on-signal: #fff;
 
   /* paper: terminals and feeds (matches the terminal background in termRegistry.ts) */
@@ -41,6 +41,9 @@
   --rank: #6f6530;
   --iron: #2a2926;
   --iron-ink: #ecebe6;
+  /* "needs you" on olive: 4.7:1 against it, 8.7:1 with ink text. One value in both themes */
+  --signal-on-enamel: #ffa184;
+  --enamel-hover: #20261a;
 
   --radius: 10px;
   --radius-sm: 7px;
