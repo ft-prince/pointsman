@@ -31,6 +31,7 @@
     </a>
     <nav class="head-nav" aria-label="Sections">
       <a href="#what">What it does</a>
+      <a href="#taskboard">The board</a>
       <a href="#command">Chain of command</a>
       <a href="#private">Privacy</a>
       <a href="#faq">Questions</a>
@@ -199,15 +200,20 @@
         </li>
         <li class="tt-row">
           <span class="tt-plate">8</span>
-          <div class="tt-body"><h3>Teams and battalions</h3><p>A lieutenant agent with a mission calls in soldier agents. They message each other through Pointsman, and battalions group teams under one objective.</p></div>
+          <div class="tt-body"><h3>Squads</h3><p>A team is a lieutenant agent with a mission that calls in up to four soldier agents. They message each other through Pointsman, and battalions put several teams under one objective.</p></div>
           <span class="tt-where">Teams</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">9</span>
+          <div class="tt-body"><h3>Skills and tools</h3><p>Every skill, plugin and MCP server you have installed, with how often your agents use each one, and the tools they tried to run that aren't installed yet.</p></div>
+          <span class="tt-where">Tools</span>
         </li>
       </ol>
 
       <div class="box-list">
         <div><h3 class="box-list-title">Also in the box</h3><p class="box-list-note">The smaller things that make it something you keep open all day.</p></div>
         <dl class="parts">
-          <div><dt>Cost per agent</dt><dd>Tokens and an estimated price for each session.</dd></div>
+          <div><dt>Cost per agent, card and project</dt><dd>Tokens and an estimated price for each session, each card and each project.</dd></div>
           <div><dt>Ports</dt><dd>Every port open on your Mac, which agent started it. Open it or stop it.</dd></div>
           <div><dt><kbd>⌘K</kbd> find anything</dt><dd>An agent, a port, a view, an action.</dd></div>
           <div><dt>Ended recently</dt><dd>Sessions from the last week, one click from picking up where they left off.</dd></div>
@@ -217,6 +223,44 @@
           <div><dt>Menu bar and dark mode</dt><dd>Who needs you, from the menu bar. Dark mode follows your Mac.</dd></div>
         </dl>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ The board ============ -->
+  <section class="section" id="taskboard" aria-labelledby="board-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="board-title">The board</h2>
+        <p>Hand work to agents the way you'd hand it to a teammate. File a task as a card, an agent takes it, and it comes back to you for review. Nothing counts as done until you say so.</p>
+      </div>
+
+      <ol class="timetable">
+        <li class="tt-row">
+          <span class="tt-plate">1</span>
+          <div class="tt-body"><h3>File a card</h3><p>Describe the task and pick a folder. Start it now or leave it in Todo. Its agent opens in a tab inside Pointsman, on the model and effort the task needs.</p></div>
+          <span class="tt-where">Board, New card</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">2</span>
+          <div class="tt-body"><h3>Your inbox <span class="tt-lamp" aria-hidden="true"></span></h3><p>When its agent stops, the card moves to Review on its own, and the Board tab counts what's waiting for you. Running cards that need an answer light up.</p></div>
+          <span class="tt-where">Review column</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">3</span>
+          <div class="tt-body"><h3>Handoffs that keep the context</h3><p>Open a card for its changes and its full run log: every prompt, command, error and reply. Accept it, or send it back with a note and the same agent picks up where it stopped. Copy brief writes a handoff note for any agent.</p></div>
+          <span class="tt-where">Card, Agents list</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">4</span>
+          <div class="tt-body"><h3>Its own branch</h3><p>In a git project, each card works in its own worktree on its own branch. Cards running side by side never touch your files or each other's. Accepted work stays on its branch until you merge it.</p></div>
+          <span class="tt-where">Every card</span>
+        </li>
+        <li class="tt-row">
+          <span class="tt-plate">5</span>
+          <div class="tt-body"><h3>Autopilots</h3><p>Repeat work on a schedule: every day, on weekdays or once a week. Each run files a card, starts it on its own branch, and lands in Review for you.</p></div>
+          <span class="tt-where">Board, Autopilots</span>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -325,7 +369,7 @@
         <details><summary>Is it free?</summary><p>Yes. Pointsman is open source under the MIT license. No account, no paid tier.</p></details>
         <details><summary>Which agents does it see?</summary><p>Every session of the coding agent CLI it reads today, started from any terminal or from its desktop app. Adapters for more coding agents are on the roadmap.</p></details>
         <details><summary>Does it send my code or prompts anywhere?</summary><p>No. It reads session files on your Mac and shows them on your screen. The only network use is GitHub search through your own <code>gh</code>, when you ask for it.</p></details>
-        <details><summary>Can it type into my agents without me?</summary><p>Orders you type go to the agent you picked. The commander's ideas wait for your Send. Team members message each other on their own only in Auto mode, always stamped, and only when the receiver is at its prompt. Switch a team to Ask and every message waits for you.</p></details>
+        <details><summary>Can it type into my agents without me?</summary><p>Orders you type go to the agent you picked. The commander's ideas wait for your Send. Team members message each other on their own only in Auto mode, always stamped, and only when the receiver is at its prompt. Switch a team to Ask and every message waits for you. Autopilots start cards only at the times you set, each on its own branch, and their work waits in Review.</p></details>
         <details><summary>How does it know an agent is stuck?</summary><p>Three failed tool calls in a row, or the same file edited five times in twenty steps. It's a rule of thumb, and it lights the lamp so you can take a look.</p></details>
         <details><summary>Does it install anything?</summary><p>Never on its own. When it suggests a plugin or a tool, it copies the command for you to paste, and the built-in assistant asks before it runs anything.</p></details>
         <details><summary>Windows or Linux?</summary><p>macOS comes first. Windows and Linux builds exist but haven't been tested yet.</p></details>

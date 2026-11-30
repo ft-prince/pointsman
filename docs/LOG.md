@@ -477,3 +477,13 @@ Every step, newest at the bottom. Format:
   commit on the branch. Test branch deleted afterwards.
 - Next: a fresh worktree has no node_modules / .env: agents that need them install or copy them (their choice,
   visible in the tab). Live sessions in a worktree show under the card id as project on the Agents list.
+
+## 2026-12-01 · Landing page: the board, inbox, handoffs, squads, skills
+- Did: `site/index.html`: new section "The board" (`#taskboard`, in the top nav): file a card, your inbox (Review
+  and the tab count), handoffs that keep the context (changes, run log, Send back, Copy brief), its own branch,
+  autopilots. "Teams and battalions" is now "Squads"; new timetable row "Skills and tools" (Tools screen); cost
+  covers cards and projects; the FAQ on typing into agents mentions autopilots. Only what the app does today.
+- Why: owner (relayed by the commander) asked the site to show the new inbox, handoffs, squads and skills.
+- Checked: served `site/` locally, screenshots of the new section in light and dark at 1440 px. The id `board` was
+  already the hero's signal box (`app.js`), so the section uses `taskboard`.
+- Next: README and docs, version bump, installers.
