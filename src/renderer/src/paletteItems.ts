@@ -15,6 +15,7 @@ export interface PaletteContext {
   setView: (v: View) => void
   setLayout: (l: AgentsLayout) => void
   newAgent: () => void
+  newTeam: () => void
   newTerminal: () => void
   toggleDock: () => void
   go: (s: SessionView) => void
@@ -54,6 +55,12 @@ export function paletteItems(c: PaletteContext): PaletteItem[] {
   ])
   const actions: PaletteItem[] = [
     { id: 'new-agent', group: 'Actions', label: 'New agent', hint: '⌘N', run: c.newAgent },
+    {
+      id: 'new-team',
+      group: 'Actions',
+      label: 'New team (a lieutenant and soldiers)',
+      run: c.newTeam
+    },
     { id: 'new-terminal', group: 'Actions', label: 'New terminal', hint: '⌘T', run: c.newTerminal },
     { id: 'dock', group: 'Actions', label: 'Show or hide the dock', hint: '⌘J', run: c.toggleDock },
     {

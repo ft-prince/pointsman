@@ -6,7 +6,9 @@ import type {
   RecentSession,
   SessionView
 } from '../../shared/types'
+import { NewTeamDialog } from './components/NewTeamDialog'
 import { Orders } from './components/Orders'
+import { Teams } from './components/Teams'
 import { Palette } from './components/Palette'
 import { RecentSessions } from './components/RecentSessions'
 import { Summary } from './components/Summary'
@@ -64,6 +66,7 @@ export default function App(): React.JSX.Element {
   const recent = useRecent()
   const plans = usePlans()
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [teamDialog, setTeamDialog] = useState(false)
 
   useEffect(() => api.radar.onSnapshot(setSnap), [])
 
@@ -229,6 +232,13 @@ export default function App(): React.JSX.Element {
                   onError={showToast}
                   onSent={(p) => showToast(`Sent to ${p.name}.`)}
                 />
+                <Teams
+                  teams={snap?.teams ?? []}
+                  sessions={snap?.sessions ?? []}
+                  onOpenTab={showTab}
+                  onNewTeam={() => setTeamDialog(true)}
+                  onError={showToast}
+                />
                 <Agents
                   snap={snap}
                   go={go}
@@ -301,6 +311,20 @@ export default function App(): React.JSX.Element {
             onClose={() => setDialog(undefined)}
           />
         )}
+        {teamDialog && (
+          <NewTeamDialog
+            folders={folders}
+            onClose={() => setTeamDialog(false)}
+            onStart={(cwd, mission, start) => {
+              setTeamDialog(false)
+              updateLayout({ open: true })
+              void api.teams
+                .create(cwd, mission, start)
+                .then((t) => showToast(`Team ${t.project} started: the lieutenant is on it.`))
+                .catch((err: unknown) => showToast(`Couldn't start the team: ${plainError(err)}`))
+            }}
+          />
+        )}
         {paletteOpen && (
           <Palette
             onClose={() => setPaletteOpen(false)}
@@ -312,6 +336,7 @@ export default function App(): React.JSX.Element {
               setView,
               setLayout: chooseLayout,
               newAgent: () => setDialog({}),
+              newTeam: () => setTeamDialog(true),
               newTerminal: () => {
                 updateLayout({ open: true })
                 void term.open({})

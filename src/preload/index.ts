@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { PointsmanApi } from '../shared/api'
-import type { RadarSnapshot, UiCommand } from '../shared/types'
+import type { PtyInfo, RadarSnapshot, UiCommand } from '../shared/types'
 
 // The renderer gets this API and nothing else: no fs, no shell, no Node.
 
@@ -21,6 +21,14 @@ const api: PointsmanApi = {
     focus: (sessionId) => ipcRenderer.invoke('sessions:focus', sessionId),
     send: (sessionId, text) => ipcRenderer.invoke('sessions:send', sessionId, text),
     end: (sessionId) => ipcRenderer.invoke('sessions:end', sessionId)
+  },
+  teams: {
+    create: (cwd, mission, start) => ipcRenderer.invoke('teams:create', cwd, mission, start),
+    addSoldier: (teamId, task) => ipcRenderer.invoke('teams:addSoldier', teamId, task),
+    setMode: (teamId, mode) => ipcRenderer.invoke('teams:setMode', teamId, mode),
+    approve: (teamId, messageId) => ipcRenderer.invoke('teams:approve', teamId, messageId),
+    dismiss: (teamId, messageId) => ipcRenderer.invoke('teams:dismiss', teamId, messageId),
+    stop: (teamId) => ipcRenderer.invoke('teams:stop', teamId)
   },
   commander: {
     dismiss: (id) => ipcRenderer.invoke('commander:dismiss', id)
@@ -58,7 +66,8 @@ const api: PointsmanApi = {
     kill: (id) => ipcRenderer.send('pty:kill', id),
     list: () => ipcRenderer.invoke('pty:list'),
     onData: (cb) => on<[string, string]>('pty:data', cb),
-    onExit: (cb) => on<[string, number]>('pty:exit', cb)
+    onExit: (cb) => on<[string, number]>('pty:exit', cb),
+    onCreated: (cb) => on<[PtyInfo]>('pty:created', cb)
   },
   system: {
     openPath: (path) => ipcRenderer.invoke('system:openPath', path),

@@ -7,6 +7,7 @@ import type {
   FeedItem,
   PortInfo,
   Proposal,
+  Team,
   PtyInfo,
   RecentSession,
   SessionView
@@ -212,5 +213,80 @@ export const DEMO_PROPOSALS = (now: number): Proposal[] => [
     reason:
       'The same 2 tests failed 3 times on duplicate created_at; orders pagination already fixed this.',
     at: now
+  }
+]
+
+/** A made-up team for screenshots (shown only while no real demo team exists). */
+export const DEMO_TEAMS = (now: number): Team[] => [
+  {
+    id: 'shop-api-3f2a',
+    mission: 'Ship cursor pagination for orders, with tests and API docs',
+    cwd: SHOP,
+    project: 'shop-api',
+    mode: 'auto',
+    members: [
+      {
+        name: 'lieutenant',
+        role: 'lieutenant',
+        ptyId: 'demo-l',
+        pid: 41201,
+        task: 'Lead the mission',
+        alive: true
+      },
+      {
+        name: 'soldier-1',
+        role: 'soldier',
+        ptyId: 'demo-s1',
+        pid: 41388,
+        parent: 'lieutenant',
+        task: 'Fix the refund retry tests',
+        alive: true
+      },
+      {
+        name: 'soldier-2',
+        role: 'soldier',
+        ptyId: 'demo-s2',
+        pid: 52144,
+        parent: 'lieutenant',
+        task: 'Update docs/api/orders.md',
+        alive: true
+      }
+    ],
+    log: [
+      {
+        id: 'd1',
+        from: 'lieutenant',
+        to: 'team',
+        text: 'Fix the refund retry tests',
+        spawn: 'Fix the refund retry tests',
+        at: now - 9 * MIN,
+        status: 'delivered'
+      },
+      {
+        id: 'd2',
+        from: 'soldier-1',
+        to: 'lieutenant',
+        text: 'Tests fail on duplicate created_at. Should I add id as the tiebreak?',
+        at: now - 4 * MIN,
+        status: 'delivered'
+      },
+      {
+        id: 'd3',
+        from: 'lieutenant',
+        to: 'soldier-1',
+        text: 'Yes, order by (created_at, id). orders pagination already did this.',
+        at: now - 3 * MIN,
+        status: 'delivered'
+      },
+      {
+        id: 'd4',
+        from: 'soldier-2',
+        to: 'lieutenant',
+        text: 'Docs updated. Want me to open the draft PR?',
+        at: now - 1 * MIN,
+        status: 'queued',
+        note: "lieutenant is busy; goes in when it's at its prompt"
+      }
+    ]
   }
 ]

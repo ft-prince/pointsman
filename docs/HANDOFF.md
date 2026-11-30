@@ -49,6 +49,15 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
 - **Ports:** `lsof -nP -iTCP -sTCP:LISTEN` parsed by `parseLsof`; command/cwd/agent per pid cached 30 s; the agent is
   found by walking the program's parent processes to a live session pid. `ports.stop` re-lists, only accepts a pid
   that holds a port, asks natively, then SIGTERM. Demo mode shows `DEMO_PORTS` and never stops anything.
+- **Teams** (`src/main/teams.ts` state + routing, `team-rules.ts` pure rules + tests; UI `components/Teams.tsx`,
+  `NewTeamDialog.tsx`, `teams.ts`): a team = a lieutenant agent with a mission + up to 4 soldiers, all dock tabs started
+  by main (announced to the renderer over `pty:created`). Each member gets standing instructions (`memberPrompt`,
+  passed as `AgentStart.system`, main-only) naming the roster (`<data>/teams/<id>/roster.md`, rewritten on change) and
+  the inbox (`inbox.jsonl`) where members (and the commander) append `{"from","to","text"}` or, lieutenant only,
+  `{"from","spawn":"<task>"}`. Each tick Pointsman reads new lines, `decide`s (auto: deliver; ask: wait for the user;
+  guards hold loops, > 6/min floods, ended targets, a 5th soldier) and types delivered messages stamped
+  "[Message from X (role) via Pointsman]", only when the target's session is idle (else queued). Team state is in
+  memory. Stop team asks natively then kills every member.
 - **Commander / lieutenants / soldiers.** The docked assistant is the **Commander** (`src/main/commander.ts`): every 5
   ticks Pointsman writes `situation.md` (all agents by project: state, session id, stuck reason, last step, tasks,
   edited files, clashes) to its data folder (`app.getPath('userData')`, `-demo` suffix in demo mode; never ~/.claude),
@@ -57,6 +66,7 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   Agents (list and wall, `components/Orders.tsx`) with Send (goes through `sessions.send`, same safety checks) and
   Dismiss (`commander.dismiss` removes the line). The commander never types into a session itself. **Lieutenant** =
   one status line per project (`lieutenant.ts projectStatus`, problems first), computed, not another agent.
+- IPC argument checks now live in `src/main/ipc-validate.ts` (pure); `ipc.ts` only wires handlers.
 - **Copy brief** (`brief.ts` + tests, `components/CopyBrief.tsx`; on opened rows and wall tiles): a markdown handoff
   note per agent (folder, branch, state, last request marked as the user's own words, its task list, files touched,
   last reply marked as the agent's unchecked claim) to paste into another agent. Agents' task lists (`plans.get`,

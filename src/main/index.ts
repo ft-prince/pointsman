@@ -14,8 +14,9 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { lightsOf, newAlerts } from './alerts'
 import { readProposals, setCommanderDir, writeSituation } from './commander'
+import { tickTeams } from './teams'
 import { demoPlans, demoSnapshot, isDemo } from './demo'
-import { DEMO_PROPOSALS } from './demo-live'
+import { DEMO_PROPOSALS, DEMO_TEAMS } from './demo-live'
 import { getPlans } from './history'
 import { registerIpc } from './ipc'
 import { focusSession } from './focus'
@@ -167,7 +168,12 @@ async function tick(): Promise<void> {
   try {
     const raw = isDemo ? demoSnapshot(Date.now(), listPtys()) : await takeSnapshot()
     const proposals = isDemo ? DEMO_PROPOSALS(raw.at) : await readProposals(raw).catch(() => [])
-    const snap = { ...raw, proposals }
+    const teams = await tickTeams().catch((err: unknown) => {
+      console.error('pointsman: teams tick failed:', err)
+      return []
+    })
+    const shownTeams = isDemo && teams.length === 0 ? DEMO_TEAMS(raw.at) : teams
+    const snap = { ...raw, proposals, teams: shownTeams }
     void brief(snap)
     lastSnap = snap
     updateTray(snap)

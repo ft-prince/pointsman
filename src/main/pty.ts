@@ -42,6 +42,7 @@ export function agentCommand(a: AgentStart): string {
     name && `--name ${shellQuote(name)}`,
     a.resume && `--resume ${shellQuote(a.resume)}`,
     a.assistant && `--append-system-prompt ${shellQuote(commanderPrompt(commanderDir()))}`,
+    !a.assistant && a.system && `--append-system-prompt ${shellQuote(a.system)}`,
     // a task starting with "-" would be read as a CLI option
     a.task?.trim() && shellQuote(a.task.trim().replace(/^-+\s*/, ''))
   ]

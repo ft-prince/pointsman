@@ -280,3 +280,16 @@ Every step, newest at the bottom. Format:
 - Checked: tests (178), typecheck, lint, build; demo instance (port 9335): Commander tab, the proposal with Send /
   Dismiss, lieutenant lines; demo situation.md content read back.
 - Next: a fresh whole-app review is running; fix what it finds.
+
+## 2026-11-30 · Teams: lieutenants and soldiers that talk (branch feat/handoff)
+- Did: contract (`Role`, `TeamMode`, `TeamMember`, `TeamMessage`, `Team`, `RadarSnapshot.teams`, `teams.*`,
+  `pty.onCreated`, `AgentStart.system`, `PtyInfo.team`). `team-rules.ts` (+ 7 tests): member prompts, roster, inbox
+  parsing (only members / commander; spawn only from the lieutenant), guards. `teams.ts`: create, add soldier, Auto/Ask,
+  approve/dismiss, stop, per-tick routing that delivers only to idle targets (else queued). ipc: team handlers (Stop
+  asks natively); validators moved to `ipc-validate.ts` (ipc.ts was 401 lines). Commander's report lists teams with
+  roster/inbox paths. UI (helper agent): Teams tree, message log with Send/Dismiss for waiting, New team dialog; ⌘K
+  "New team"; demo team.
+- Why: owner: a tree of agents where soldiers talk, lieutenants order and the commander checks, continuously.
+- Checked: tests (204), typecheck, lint, build; demo instance: team tree, Auto/Ask, log with a queued message.
+  Not run: a real team of live agents (needs the owner's go; it starts real agent sessions).
+- Next: fix the whole-app review findings.

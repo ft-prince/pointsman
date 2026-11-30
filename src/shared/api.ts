@@ -8,7 +8,11 @@ import type {
   RecentSession,
   UiCommand,
   SendResult,
+  ModelAlias,
+  Effort,
   RepoFilter,
+  Team,
+  TeamMode,
   TrendingTopic,
   Inventory,
   Journey,
@@ -34,6 +38,22 @@ export interface PointsmanApi {
     send(sessionId: string, text: string): Promise<SendResult>
     /** end an agent (terminal or dock; not the desktop app) after a native confirmation; resumable later */
     end(sessionId: string): Promise<{ ended: boolean }>
+  }
+  teams: {
+    /** start a team: a lieutenant agent in `cwd` with this mission (its soldiers come later) */
+    create(
+      cwd: string,
+      mission: string,
+      start?: { model?: ModelAlias; effort?: Effort }
+    ): Promise<Team>
+    /** add a soldier under the team's lieutenant (max 4 per team) */
+    addSoldier(teamId: string, task?: string): Promise<void>
+    setMode(teamId: string, mode: TeamMode): Promise<void>
+    /** ask mode: deliver (or for a spawn request, start) a waiting message */
+    approve(teamId: string, messageId: string): Promise<void>
+    dismiss(teamId: string, messageId: string): Promise<void>
+    /** end every agent in the team (asks natively first) */
+    stop(teamId: string): Promise<{ stopped: boolean }>
   }
   commander: {
     /** drop a proposal (after it was sent, or when the user dismisses it) */
@@ -85,6 +105,8 @@ export interface PointsmanApi {
     list(): Promise<PtyInfo[]>
     onData(cb: (id: string, data: string) => void): () => void
     onExit(cb: (id: string, exitCode: number) => void): () => void
+    /** tabs started by main (team agents), so the dock can show them */
+    onCreated(cb: (info: PtyInfo) => void): () => void
   }
   system: {
     /** reveal a folder in Finder / Explorer */

@@ -45,6 +45,14 @@ export function useTerminals(onError: (message: string) => void): Terminals {
   )
 
   useEffect(() => api.pty.onExit((id) => setExited((prev) => new Set(prev).add(id))), [])
+  // team agents are started by main: show their tabs too (without stealing focus)
+  useEffect(
+    () =>
+      api.pty.onCreated((info) =>
+        setPtys((prev) => (prev.some((p) => p.id === info.id) ? prev : [...prev, info]))
+      ),
+    []
+  )
 
   // after a window reload the shells are still running in main: pick them up; else start the assistant
   useEffect(() => {

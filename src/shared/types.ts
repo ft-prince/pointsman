@@ -79,6 +79,7 @@ export interface RadarSnapshot {
   sharedFolders: SharedFolder[]
   /** the commander's pending order proposals (only for live sessions) */
   proposals?: Proposal[]
+  teams?: Team[]
 }
 
 // ---------- journey ----------
@@ -194,6 +195,55 @@ export interface AgentStart {
   assistant?: boolean
   /** pick up an earlier session where it left off (--resume <id>); a session id (uuid) */
   resume?: string
+  /** main only (never accepted over IPC): extra standing instructions, e.g. a team member's role */
+  system?: string
+}
+
+// ---------- teams ----------
+
+export type Role = 'lieutenant' | 'soldier'
+/** auto: messages and new soldiers go through on their own (within the guards); ask: each waits for the user */
+export type TeamMode = 'auto' | 'ask'
+export const TEAM_MODES: readonly TeamMode[] = ['auto', 'ask']
+
+export interface TeamMember {
+  /** unique within the team, e.g. "lieutenant", "soldier-2"; how agents address each other */
+  name: string
+  role: Role
+  ptyId: string
+  /** the dock shell's pid (the agent is exec'd, so it's also the agent's pid) */
+  pid: number
+  /** who it reports to */
+  parent?: string
+  task?: string
+  /** false once its tab ended */
+  alive: boolean
+}
+
+export interface TeamMessage {
+  id: string
+  from: string
+  to: string
+  text: string
+  at: number
+  /** delivered: typed into the agent; queued: goes in once the agent is back at its prompt; waiting: needs the
+   * user's Send (ask mode); held: stopped by a guard */
+  status: 'delivered' | 'queued' | 'waiting' | 'held'
+  /** why it was held, or what a spawn request asked for */
+  note?: string
+  /** a lieutenant asking for a new soldier with this task */
+  spawn?: string
+}
+
+export interface Team {
+  id: string
+  mission: string
+  cwd: string
+  project: string
+  mode: TeamMode
+  members: TeamMember[]
+  /** newest last, at most 50 */
+  log: TeamMessage[]
 }
 
 export type PtyKind = 'shell' | 'agent' | 'assistant'
@@ -214,6 +264,8 @@ export interface PtyInfo {
   id: string
   title: string
   cwd: string
+  /** set for team agents started by main */
+  team?: string
   /** the shell's process id; agents started in it are its children */
   pid: number
   kind: PtyKind
