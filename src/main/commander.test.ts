@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RadarSnapshot, SessionView } from '../shared/types'
-import { commanderPrompt, parseProposals, situationText } from './commander'
+import { commanderPrompt, markCommander, parseProposals, situationText } from './commander'
 
 const s = (id: string, over: Partial<SessionView> = {}): SessionView => ({
   pid: 1,
@@ -71,5 +71,22 @@ describe('commanderPrompt', () => {
     expect(p).toContain('/data/situation.md')
     expect(p).toContain('/data/proposals.jsonl')
     expect(p).toContain('never type into their sessions')
+  })
+})
+
+describe('markCommander', () => {
+  it('labels the commander and does not count its questions as needing you', () => {
+    const sessions = [
+      s('c', { cwd: '/data/Pointsman', project: 'Pointsman', light: 'waiting' }),
+      s('x', { light: 'waiting' })
+    ]
+    const [c, x] = markCommander(sessions, '/data/Pointsman')
+    expect([c.project, c.light]).toEqual(['Commander', 'idle'])
+    expect(x.light).toBe('waiting')
+  })
+
+  it('leaves everything alone when there is no commander folder', () => {
+    const sessions = [s('x', { cwd: '/p', light: 'waiting' })]
+    expect(markCommander(sessions, '')).toEqual(sessions)
   })
 })

@@ -397,3 +397,11 @@ Every step, newest at the bottom. Format:
   (`orders.css`); Map rows are 56px tall so the label under a box has room (`fieldmap.css`).
 - Why: the re-measure by the reviewing session passed every contrast fix and pointed at these two remaining side bars.
 - Checked: test, lint; no `inset 3px/4px 0 0` side accents left in styles/.
+
+## 2026-11-30 · Fixes from the owner's screenshot of the real app
+- Did: (1) `signalbox.css` is imported from `App.tsx` instead of `main.tsx`: the running dev app kept a stale
+  `main.tsx` and never loaded it (top bar not olive, no stencils) while component-imported CSS updated fine.
+  (2) `markCommander` in `src/main/commander.ts`, applied in the tick (`index.ts`): the commander's own session is
+  labelled "Commander" and its "waiting" (it ends replies with a question) shows as idle, so "need you", the tray,
+  notifications and the Map stop counting it. Tests in `commander.test.ts`.
+- Checked: test (235), typecheck, lint, build. Needs an app restart (main-process change).

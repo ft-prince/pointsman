@@ -3,7 +3,6 @@ import './styles/dialog.css'
 import './styles/palette.css'
 import './styles/orders.css'
 import './styles/teams.css'
-import './styles/signalbox.css'
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

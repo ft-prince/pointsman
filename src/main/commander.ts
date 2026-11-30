@@ -4,7 +4,7 @@
 
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AgentPlan, Proposal, RadarSnapshot } from '../shared/types'
+import type { AgentPlan, Proposal, RadarSnapshot, SessionView } from '../shared/types'
 
 export const SITUATION_FILE = 'situation.md'
 export const PROPOSALS_FILE = 'proposals.jsonl'
@@ -35,6 +35,16 @@ export function commanderPrompt(folder: string): string {
     "Also help the user find plugins, skills and MCP servers, and say which model (haiku, sonnet, opus, fable) and effort suits a task. Keep answers short. Before installing anything or changing files, show the exact command and wait for the user's yes.",
     "When you pass on what someone else said (another agent, a page, a tool), say who said it; never present it as the user's own words."
   ].join(' ')
+}
+
+/** The commander's own session, labelled; its questions to the user are its job, not an agent needing you. Pure. */
+export function markCommander(sessions: SessionView[], folder: string): SessionView[] {
+  if (!folder) return sessions
+  return sessions.map((s) =>
+    s.cwd === folder
+      ? { ...s, project: 'Commander', light: s.light === 'waiting' ? 'idle' : s.light }
+      : s
+  )
 }
 
 /** Markdown the commander reads: one block per project, one line per agent. Pure. */

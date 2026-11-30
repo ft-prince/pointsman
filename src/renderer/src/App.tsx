@@ -1,3 +1,4 @@
+import './styles/signalbox.css'
 import { useEffect, useRef, useState } from 'react'
 import type {
   AgentStart,

@@ -14,7 +14,13 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { lightsOf, newAlerts } from './alerts'
-import { readProposals, setCommanderDir, writeSituation } from './commander'
+import {
+  commanderDir,
+  markCommander,
+  readProposals,
+  setCommanderDir,
+  writeSituation
+} from './commander'
 import { listBattalions, tickTeams } from './teams'
 import { demoPlans, demoSnapshot, isDemo } from './demo'
 import { DEMO_BATTALIONS, DEMO_PROPOSALS, DEMO_TEAMS } from './demo-live'
@@ -174,7 +180,8 @@ async function tick(): Promise<void> {
   if (ticking) return
   ticking = true
   try {
-    const raw = isDemo ? demoSnapshot(Date.now(), listPtys()) : await takeSnapshot()
+    const taken = isDemo ? demoSnapshot(Date.now(), listPtys()) : await takeSnapshot()
+    const raw = { ...taken, sessions: markCommander(taken.sessions, commanderDir()) }
     const proposals = isDemo ? DEMO_PROPOSALS(raw.at) : await readProposals(raw).catch(() => [])
     const teams = await tickTeams().catch((err: unknown) => {
       console.error('pointsman: teams tick failed:', err)
