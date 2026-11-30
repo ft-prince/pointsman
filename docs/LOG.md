@@ -497,3 +497,13 @@ Every step, newest at the bottom. Format:
 - Checked: no vendor name in README or site (`grep -i`). Noticed: at 1280 px the app's top bar wraps the summary and
   the Demo badge onto two lines (not fixed here).
 - Next: version bump and installers.
+
+## 2026-12-01 · Version 1.1.0, leaner installers
+- Did: version 1.1.0 (`package.json`, `package-lock.json`; `electron-builder.yml` takes the version from there and
+  names the DMGs `Pointsman-<version>-<arch>.dmg`). `electron-builder.yml` now leaves repo-only files out of the
+  app: `docs/`, `site/`, `marketing/`, `assets/`, `.githooks/`, `.impeccable/`, `.pointsman/` (card worktrees) and
+  `AGENTS.md` / `CLAUDE.md`. The 1.0.0 app.asar carried all of them (and with them the vendor's name).
+- Why: owner asked to bump the version and builder config and rebuild the installers.
+- Checked: nothing at runtime reads those folders (only a comment in `Logo.tsx` mentions `assets/logo.svg`; the icon
+  comes from `resources/` and `build/`).
+- Next: `npm run build:mac`, check the asar contents.
