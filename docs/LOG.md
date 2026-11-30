@@ -507,3 +507,11 @@ Every step, newest at the bottom. Format:
 - Checked: nothing at runtime reads those folders (only a comment in `Logo.tsx` mentions `assets/logo.svg`; the icon
   comes from `resources/` and `build/`).
 - Next: `npm run build:mac`, check the asar contents.
+
+## 2026-12-01 · Mac installers 1.1.0 built
+- Did: `npm run build:mac` → `dist/Pointsman-1.1.0-arm64.dmg` (133 MB) and `dist/Pointsman-1.1.0-x64.dmg` (137 MB).
+  Unsigned, not notarized (no Developer ID on this Mac): users allow it once in Privacy & Security.
+- Checked: app.asar holds only LICENSE, node_modules, out, package.json, resources (no docs/site/agent notes);
+  Info.plist version 1.1.0; node-pty prebuilds for darwin arm64 and x64 in both apps; the packaged arm64 app
+  launched in demo mode and its Board showed all four columns and six cards.
+- Next: owner decides whether to attach the DMGs to a GitHub release (the site's Download points at /releases).

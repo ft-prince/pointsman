@@ -203,7 +203,7 @@ renderer (React)  ──window.pointsman──▶  preload  ──ipcRenderer─
 - Demo board cards are snapshot-only; their buttons fail with "That card is gone."
 - Send back checks idle from the 2 s snapshot; the recheck before Enter narrows but doesn't close that gap.
 - At 1280 px the top bar wraps the summary and the Demo badge onto two lines.
-- No packaged release yet (`npm run build:mac` untested); Windows/Linux untested.
+- Installers 1.1.0 build with `npm run build:mac` (`dist/Pointsman-1.1.0-{arm64,x64}.dmg`), unsigned; not attached to a GitHub release yet.
 
 - Orders: a tiny gap between the foreground check and the typing (if the agent quits in that moment the text
   reaches the shell). Terminal/iTerm ask for Automation permission the first time.
