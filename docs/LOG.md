@@ -487,3 +487,13 @@ Every step, newest at the bottom. Format:
 - Checked: served `site/` locally, screenshots of the new section in light and dark at 1440 px. The id `board` was
   already the hero's signal box (`app.js`), so the section uses `taskboard`.
 - Next: README and docs, version bump, installers.
+
+## 2026-12-01 · README for the board
+- Did: `README.md`: a "The board" section (cards, inbox, handoffs, own branch, autopilots, cost), squads, skills and
+  Copy brief in "Everything else", ⌘1–⌘5, where the board and worktrees live under "Private by default", a "Get it"
+  section for the DMGs (unsigned: Open Anyway), `npm run build:mac`, the second "How it works" renamed "Under the
+  hood". New `assets/screenshot-board.png` (demo data, 1440 wide, dock hidden so no vendor command is in the shot).
+- Why: the owner asked README and docs to match the new features.
+- Checked: no vendor name in README or site (`grep -i`). Noticed: at 1280 px the app's top bar wraps the summary and
+  the Demo badge onto two lines (not fixed here).
+- Next: version bump and installers.

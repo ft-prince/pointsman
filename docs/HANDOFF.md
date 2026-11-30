@@ -80,7 +80,7 @@ One window: a main view beside a **dock**. Views are tabs in the top bar.
   first-run "trust this folder?" question in a new folder looks exactly like that. Pointsman never answers it.
 - Transcript history (journeys, task lists) is read incrementally (`history.ts`, `history-keep.ts`): ~1.6 ms per
   update on a 120 MB transcript instead of ~414 ms; state pruned with the other caches.
-- `site/`: the landing page (static, no build: `python3 -m http.server --directory site`). Concept: the visitor is the
+- `site/`: the landing page (has a "The board" section, `#taskboard`; the id `board` belongs to the hero's signal box) (static, no build: `python3 -m http.server --directory site`). Concept: the visitor is the
   commander at a railway signal box; the hero is a working toy (agents on lines, a stuck one lights a lamp, pull a
   lever to send a stamped order, points switch on a file clash, teammates message each other). Railway palette
   (stone, green enamel, cream, brass) + the one signal colour; Overpass. Sections: what it does (timetable), chain of
@@ -202,6 +202,7 @@ renderer (React)  ──window.pointsman──▶  preload  ──ipcRenderer─
 - Autopilots only run while Pointsman is open (no launchd job); a missed day catches up once on next launch.
 - Demo board cards are snapshot-only; their buttons fail with "That card is gone."
 - Send back checks idle from the 2 s snapshot; the recheck before Enter narrows but doesn't close that gap.
+- At 1280 px the top bar wraps the summary and the Demo badge onto two lines.
 - No packaged release yet (`npm run build:mac` untested); Windows/Linux untested.
 
 - Orders: a tiny gap between the foreground check and the typing (if the agent quits in that moment the text
