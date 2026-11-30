@@ -415,3 +415,10 @@ Every step, newest at the bottom. Format:
   arm64 app in demo mode with its own data folder: window renders, a terminal opens.
 - Note: `npm run build:mac` rewrites `out/`, which stops a running `npm run dev`; restart it afterwards.
 - Next: owner decides whether to publish a GitHub release (the landing page's Download links point at /releases).
+
+## 2026-11-30 · New logo and app icon
+- Did: the mark keeps the turnout and signal lamp, now on an olive shoulder patch with a khaki edge
+  (`assets/logo.svg`, copied to `site/assets/logo.svg`; `components/Logo.tsx` draws the same; README lockup
+  `assets/logo-lockup.svg` in stencil caps). `build/render-icon.sh` renders it with headless Chrome into
+  `build/icon.png`, `build/icon.icns` (all sizes via iconutil) and `resources/icon.png` (window/tray).
+- Checked: looked at the 1024 icon; lint, typecheck; rebuilt both DMGs with it.
